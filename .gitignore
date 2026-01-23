@@ -4,6 +4,7 @@
 /storage/logs/
 /bootstrap/cache/
 .env
+!.env.example
 .env.*
 /.idea/
 /.vscode/
