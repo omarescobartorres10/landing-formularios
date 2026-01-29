@@ -1,64 +1,879 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <title>Declaración de Activos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Declaración de Impuestos Municipales - Alcaldía La Paz Este</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #02042a;
+            --primary-navy: #191b53;
+            --primary-blue: #195fd3;
+            --primary-gray: #2c3e50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-navy) 50%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo {
+            width: 180px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 5px;
+        }
+
+        .btn-seguimiento {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-top: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-seguimiento:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .success-message {
+            color: #64748b;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .alert-success::before {
+            content: "✓";
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .alert-error ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .alert-error li {
+            padding: 3px 0;
+        }
+
+        /* Section Styles - Simple */
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+            margin-bottom: 25px;
+        }
+
+        .form-section-header {
+            margin-bottom: 20px;
+        }
+
+        .form-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--primary-dark);
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group label .required {
+            color: #ef4444;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(25, 95, 211, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-control:disabled {
+            background: #f3f4f6;
+            color: #6b7280;
+            cursor: not-allowed;
+            border-color: #d1d5db;
+        }
+
+        .form-control.is-valid {
+            border-color: #10b981;
+        }
+
+        .form-control.is-invalid {
+            border-color: #ef4444;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            padding-right: 45px;
+        }
+
+        .form-hint {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .error-message {
+            font-size: 0.8rem;
+            color: #ef4444;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Hide spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .file-upload {
+            position: relative;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary-blue);
+            background: rgba(25, 95, 211, 0.05);
+        }
+
+        .file-upload.dragover {
+            border-color: var(--primary-blue);
+            background: rgba(25, 95, 211, 0.1);
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-text {
+            color: var(--primary-gray);
+            font-size: 0.95rem;
+        }
+
+        .file-upload-hint {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-navy) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(25, 95, 211, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(25, 95, 211, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+    </style>
 </head>
+
 <body>
 
-<h2>Declaración de Activos</h2>
+    <div class="container">
+        <div class="header">
+            <img src="{{ asset('02-100.jpg') }}" alt="Alcaldía La Paz Este" class="logo">
+            <h1>Declaración de Impuestos Municipales en Línea</h1>
+            @if(!session('success'))
+                <p style="color: rgba(255, 255, 255, 0.8); margin-top: 8px;">Complete el formulario para enviar su
+                    declaración</p>
+                
+                {{-- Botón de Seguimiento --}}
+                <a href="{{ route('seguimiento.index') }}" class="btn-seguimiento">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
+                        <path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' 
+                            d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'/>
+                    </svg>
+                    ¿Ya enviaste tu declaración? Consulta tu seguimiento aquí
+                </a>
+            @endif
+        </div>
 
-@if(session('success'))
-    <p style="color:green;">
-        {{ session('success') }}
-    </p>
-@endif
+        @if(session('success'))
+            <div class="success-card">
+                <h2 class="success-title">¡Declaración Recibida!</h2>
+                <div class="success-message">
+                    <p style="font-size: 1.1rem; color: #1e293b; margin-bottom: 10px;">
+                        {{ session('success') }}
+                    </p>
+                    <p style="font-size: 0.95rem; color: #64748b;">
+                        Su información ha sido registrada en nuestro sistema y será procesada por el equipo administrativo.
+                    </p>
+                </div>
+                <a href="{{ route('declaracion.create') }}" class="btn btn-primary"
+                    style="text-decoration: none; display: inline-block; max-width: 250px;">
+                    Realizar Nueva Declaración
+                </a>
+            </div>
+        @else
+            <div class="card">
+                {{-- Error alerts --}}
 
-@if($errors->any())
-    <ul style="color:red;">
-        @foreach($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-@endif
+                @if($errors->any())
+                    <div class="alert alert-error">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-<form method="POST" action="/declaracion" enctype="multipart/form-data">
-    @csrf
+                <form method="POST" action="{{ route('declaracion.store') }}" enctype="multipart/form-data"
+                    id="declaracionForm">
+                    @csrf
 
-    <p>
-        <input type="text" name="nombre_contribuyente" placeholder="Nombre del contribuyente" value="{{ old('nombre_contribuyente') }}" required>
-    </p>
+                    {{-- SECCIÓN: DATOS PERSONALES --}}
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h2 class="form-section-title">Datos Personales</h2>
+                        </div>
 
-    <p>
-        <input type="text" name="direccion_establecimiento" placeholder="Dirección del establecimiento" value="{{ old('direccion_establecimiento') }}" required>
-    </p>
+                        <div class="form-group">
+                            <label for="nombre_contribuyente">
+                                Nombre del Contribuyente <span class="required">*</span>
+                            </label>
+                            <input type="text" id="nombre_contribuyente" name="nombre_contribuyente" class="form-control"
+                                placeholder="Ingrese el nombre completo" value="{{ old('nombre_contribuyente') }}" required>
+                        </div>
 
-    <p>
-        <input type="text" name="nit_dui" placeholder="NIT / DUI" value="{{ old('nit_dui') }}" required>
-    </p>
+                        <div class="form-group">
+                            <label for="tipo_representante">
+                                Apoderado Legal
+                            </label>
+                            <select id="tipo_representante" name="tipo_representante" class="form-control">
+                                <option value="dueno" selected>Dueño</option>
+                                <option value="representante">Representante</option>
+                            </select>
+                        </div>
 
-    <p>
-        <input type="text" name="nrc" placeholder="NRC" value="{{ old('nrc') }}" required>
-    </p>
+                        <div class="form-group" id="container_dui_representante" style="display: none;">
+                            <label for="foto_dui_representante">
+                                Subir Foto del DUI <span class="required">*</span>
+                            </label>
+                            <div class="file-upload" id="fileUploadDui">
+                                <input type="file" id="foto_dui_representante" name="foto_dui_representante" accept="image/*,application/pdf">
+                                <div class="file-upload-text">Haga clic o arrastre la foto del DUI aquí</div>
+                                <div class="file-upload-hint">Máximo 5MB</div>
+                                <div class="file-name" id="fileNameDui"></div>
+                            </div>
+                        </div>
 
-    <p>
-        <input type="number" name="anio" placeholder="Año que declara" value="{{ old('anio') }}" required>
-    </p>
 
-    <p>
-        <input type="number" step="0.01" name="monto_activo" placeholder="Monto de activo declarado" value="{{ old('monto_activo') }}" required>
-    </p>
+                    </div>
 
-    <p>
-        <input type="email" name="correo" placeholder="Correo para notificaciones" value="{{ old('correo') }}" required>
-    </p>
+                    {{-- SECCIÓN: DATOS EMPRESARIALES --}}
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h2 class="form-section-title">Datos Empresariales</h2>
+                        </div>
 
-    <p>
-        <input type="file" name="archivo_pdf" accept="application/pdf" required>
-    </p>
+                        <div class="form-group">
+                            <label for="razon_social">
+                                Razón Social de la Empresa <span class="required">*</span>
+                            </label>
+                            <input type="text" id="razon_social" name="razon_social" class="form-control"
+                                placeholder="Ingrese la razón social legal registrada" 
+                                value="{{ old('razon_social') }}" 
+                                minlength="5" maxlength="200" required>
+                            <div class="form-hint">
+                                Nombre legal registrado en el Ministerio de Hacienda
+                            </div>
+                        </div>
 
-    <button type="submit">Enviar Declaración</button>
-</form>
+                        <div class="form-group">
+                            <label for="nombre_comercial">
+                                Nombre Comercial de la Empresa
+                            </label>
+                            <input type="text" id="nombre_comercial" name="nombre_comercial" class="form-control"
+                                placeholder="Ingrese el nombre público de la empresa (si aplica)" 
+                                value="{{ old('nombre_comercial') }}"
+                                maxlength="150">
+                            <div class="form-hint">
+                                Ej: "Cafetería El Aroma" (si la razón social es "Distribuidora Gastronómica S.A. de C.V.")
+                            </div>
+                            <div class="error-message" id="nombre_comercial_error">
+                                El nombre comercial no puede ser igual a la razón social
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- SECCIÓN: IDENTIFICACIÓN TRIBUTARIA --}}
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h2 class="form-section-title">Identificación Tributaria</h2>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nit_dui">
+                                    NIT / DUI <span class="required">*</span>
+                                </label>
+                                <input type="text" id="nit_dui" name="nit_dui" class="form-control"
+                                    placeholder="0000-000000-000-0 o 00000000-0" value="{{ old('nit_dui') }}" required>
+                                <div class="form-hint">
+                                    Ingrese solo números, el formato se aplicará automáticamente
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nrc">
+                                    NRC <span class="required">*</span>
+                                </label>
+                                <input type="text" id="nrc" name="nrc" class="form-control" placeholder="Ej: 01234567"
+                                    value="{{ old('nrc') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- SECCIÓN: UBICACIÓN GEOGRÁFICA --}}
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h2 class="form-section-title">Ubicación Geográfica</h2>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="distrito_fiscal">
+                                    Municipio <span class="required">*</span>
+                                </label>
+                                <input type="text" id="distrito_fiscal" name="distrito_fiscal_display" class="form-control"
+                                    value="La Paz Este" disabled>
+                                <input type="hidden" name="distrito_fiscal" value="La Paz Este">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="municipio_residencia_fiscal">
+                                    Distrito <span class="required">*</span>
+                                </label>
+                                <select id="municipio_residencia_fiscal" name="municipio_residencia_fiscal" 
+                                    class="form-control" required>
+                                    <option value="">Seleccione su Distrito</option>
+                                    <option value="San Rafael Obrajuelo" {{ old('municipio_residencia_fiscal') == 'San Rafael Obrajuelo' ? 'selected' : '' }}>San Rafael Obrajuelo</option>
+<option value="San Juan Nonualco" {{ old('municipio_residencia_fiscal') == 'San Juan Nonualco' ? 'selected' : '' }}>San Juan Nonualco</option>
+                                    <option value="Zacatecoluca" {{ old('municipio_residencia_fiscal') == 'Zacatecoluca' ? 'selected' : '' }}>Zacatecoluca</option>
+                                </select>
+                                <div class="form-hint">
+                                    Seleccione según su domicilio registrado
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="direccion_establecimiento">
+                                Dirección del Establecimiento <span class="required">*</span>
+                            </label>
+                            <input type="text" id="direccion_establecimiento" name="direccion_establecimiento"
+                                class="form-control" placeholder="Ingrese la dirección completa"
+                                value="{{ old('direccion_establecimiento') }}" required>
+                        </div>
+                    </div>
+
+                    {{-- SECCIÓN: INFORMACIÓN FISCAL --}}
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h2 class="form-section-title">Información Fiscal</h2>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="anio">
+                                    Año que Declara <span class="required">*</span>
+                                </label>
+                                <input type="number" id="anio" name="anio" class="form-control" placeholder="Ej: 2025"
+                                    value="{{ old('anio') }}" min="2000" max="2100" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="monto_activo">
+                                    Monto de Activo ($) <span class="required">*</span>
+                                </label>
+                                <input type="text" id="monto_activo" name="monto_activo" class="form-control"
+                                    placeholder="1,250.50" value="{{ old('monto_activo') }}" required>
+                                <div class="form-hint">
+                                    Ingrese solo valores positivos mayores a cero
+                                </div>
+                                <div class="error-message" id="monto_error">
+                                    El monto debe ser mayor a $0.00
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- SECCIÓN: CONTACTO Y DOCUMENTACIÓN --}}
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <h2 class="form-section-title">Contacto y Documentación</h2>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="correo">
+                                Correo para Notificaciones <span class="required">*</span>
+                            </label>
+                            <input type="email" id="correo" name="correo" class="form-control" placeholder="ejemplo@correo.com"
+                                value="{{ old('correo') }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Archivo PDF de Declaración <span class="required">*</span>
+                            </label>
+                            <div class="file-upload" id="fileUpload">
+                                <input type="file" id="archivo_pdf" name="archivo_pdf" accept="application/pdf" required>
+                                <div class="file-upload-text">Haga clic o arrastre el archivo PDF aquí</div>
+                                <div class="file-upload-hint">Máximo 5MB</div>
+                                <div class="file-name" id="fileName"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Enviar Declaración
+                    </button>
+                </form>
+            </div>
+        @endif
+
+        <div class="footer">
+            © {{ date('Y') }} Alcaldía La Paz Este - Todos los derechos reservados
+        </div>
+    </div>
+
+    <script>
+        // File upload visual feedback
+        const fileInput = document.getElementById('archivo_pdf');
+        const fileUpload = document.getElementById('fileUpload');
+        const fileName = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', function () {
+            if (this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+                fileName.style.display = 'block';
+            } else {
+                fileName.style.display = 'none';
+            }
+        });
+
+        // Drag and drop effects
+        fileUpload.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', function () {
+            this.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', function () {
+            this.classList.remove('dragover');
+        });
+    </script>
+
+    <script>
+        // Validacion y mascara para NIT/DUI
+        const nitDuiInput = document.getElementById('nit_dui');
+
+        nitDuiInput.addEventListener('input', function (e) {
+            let value = this.value.replace(/[^\d]/g, ''); // Solo numeros
+            let formatted = '';
+
+            // Si tiene 9 o menos digitos y parece DUI (o esta escribiendo)
+            if (value.length <= 9) {
+                // Formato DUI: 00000000-0
+                if (value.length > 8) {
+                    formatted = value.substring(0, 8) + '-' + value.substring(8, 9);
+                } else {
+                    formatted = value;
+                }
+            } else {
+                // Formato NIT: 0000-000000-000-0
+                if (value.length > 14) value = value.substring(0, 14);
+
+                if (value.length > 0) formatted += value.substring(0, 4);
+                if (value.length > 4) formatted += '-' + value.substring(4, 10);
+                if (value.length > 10) formatted += '-' + value.substring(10, 13);
+                if (value.length > 13) formatted += '-' + value.substring(13, 14);
+            }
+
+            this.value = formatted;
+        });
+    </script>
+
+    <script>
+        // Monto de Activo - Validación mejorada
+        const montoInput = document.getElementById('monto_activo');
+        const montoError = document.getElementById('monto_error');
+
+        // Formatear número con separadores de miles
+        function formatNumber(num) {
+            if (!num) return '';
+            const parts = num.toString().split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return parts.join('.');
+        }
+
+        // Parsear número eliminando comas
+        function parseNumber(str) {
+            return str.replace(/,/g, '');
+        }
+
+        montoInput.addEventListener('input', function(e) {
+            // Permitir solo números, punto y coma
+            let value = this.value.replace(/[^\d.,]/g, '');
+            
+            // Reemplazar comas por nada temporalmente para validación
+            let numericValue = parseFloat(parseNumber(value));
+            
+            // Validar que sea mayor a 0
+            if (numericValue <= 0 || isNaN(numericValue)) {
+                this.classList.add('is-invalid');
+                this.classList.remove('is-valid');
+                montoError.classList.add('show');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                montoError.classList.remove('show');
+            }
+        });
+
+        // Formatear al salir del campo
+        montoInput.addEventListener('blur', function() {
+            let value = parseNumber(this.value);
+            let numericValue = parseFloat(value);
+            
+            if (!isNaN(numericValue)) {
+                // Si es 0 o negativo, cambiar a 0.01
+                if (numericValue <= 0) {
+                    numericValue = 0.01;
+                }
+                // Convertir negativo a positivo
+                if (numericValue < 0) {
+                    numericValue = Math.abs(numericValue);
+                }
+                // Formatear con 2 decimales y separador de miles
+                this.value = formatNumber(numericValue.toFixed(2));
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                montoError.classList.remove('show');
+            }
+        });
+
+        // Al enfocar, quitar formato de miles para editar
+        montoInput.addEventListener('focus', function() {
+            let value = parseNumber(this.value);
+            if (value) {
+                this.value = value;
+            }
+        });
+
+        // Al enviar formulario, asegurar formato correcto
+        document.getElementById('declaracionForm').addEventListener('submit', function(e) {
+            let value = parseNumber(montoInput.value);
+            montoInput.value = value; // Enviar sin comas
+        });
+    </script>
+
+    <script>
+        // Validación de Municipio
+        const municipioSelect = document.getElementById('municipio_residencia_fiscal');
+
+        municipioSelect.addEventListener('change', function() {
+            if (this.value) {
+                this.classList.add('is-valid');
+                this.classList.remove('is-invalid');
+            } else {
+                this.classList.add('is-invalid');
+                this.classList.remove('is-valid');
+            }
+        });
+    </script>
+
+    <script>
+        // Validación de Nombre Comercial vs Razón Social
+        const razonSocialInput = document.getElementById('razon_social');
+        const nombreComercialInput = document.getElementById('nombre_comercial');
+        const nombreComercialError = document.getElementById('nombre_comercial_error');
+
+        function validateNombreComercial() {
+            const razonSocial = razonSocialInput.value.trim().toLowerCase();
+            const nombreComercial = nombreComercialInput.value.trim().toLowerCase();
+            
+            if (nombreComercial && razonSocial && nombreComercial === razonSocial) {
+                nombreComercialInput.classList.add('is-invalid');
+                nombreComercialInput.classList.remove('is-valid');
+                nombreComercialError.classList.add('show');
+                return false;
+            } else {
+                nombreComercialInput.classList.remove('is-invalid');
+                if (nombreComercial) {
+                    nombreComercialInput.classList.add('is-valid');
+                }
+                nombreComercialError.classList.remove('show');
+                return true;
+            }
+        }
+
+        nombreComercialInput.addEventListener('input', validateNombreComercial);
+        razonSocialInput.addEventListener('input', validateNombreComercial);
+    </script>
+
+    <script>
+        // Lógica para Apoderado Legal / Representante
+        const tipoRepresentanteSelect = document.getElementById('tipo_representante');
+        const duiRepresentanteContainer = document.getElementById('container_dui_representante');
+        const duiRepresentanteInput = document.getElementById('foto_dui_representante');
+        const fileUploadDui = document.getElementById('fileUploadDui');
+        const fileNameDui = document.getElementById('fileNameDui');
+
+        if (tipoRepresentanteSelect) {
+            // Toggle visibilidad
+            tipoRepresentanteSelect.addEventListener('change', function() {
+                if (this.value === 'representante') {
+                    duiRepresentanteContainer.style.display = 'block';
+                    duiRepresentanteInput.required = true;
+                } else {
+                    duiRepresentanteContainer.style.display = 'none';
+                    duiRepresentanteInput.required = false;
+                    duiRepresentanteInput.value = ''; // Limpiar archivo si se oculta
+                    fileNameDui.style.display = 'none'; // Ocultar nombre de archivo
+                }
+            });
+
+            // Visual feedback para el archivo de DUI (similar al PDF)
+            duiRepresentanteInput.addEventListener('change', function () {
+                if (this.files.length > 0) {
+                    fileNameDui.textContent = this.files[0].name;
+                    fileNameDui.style.display = 'block';
+                } else {
+                    fileNameDui.style.display = 'none';
+                }
+            });
+
+            // Drag and drop para DUI
+            fileUploadDui.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            fileUploadDui.addEventListener('dragleave', function () {
+                this.classList.remove('dragover');
+            });
+
+            fileUploadDui.addEventListener('drop', function () {
+                this.classList.remove('dragover');
+            });
+        }
+    </script>
 
 </body>
+
 </html>
