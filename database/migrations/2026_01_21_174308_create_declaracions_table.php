@@ -21,7 +21,7 @@ return new class extends Migration
         $table->decimal('monto_activo', 12, 2);
         $table->string('correo');
         $table->string('archivo_pdf');
-        $table->enum('estado', ['Pendiente', 'Aprobado', 'Observado', 'Denegado'])
+        $table->enum('estado', ['Pendiente', 'Aprobado', 'Observado', 'Denegado', 'En Revisión', 'Subsanado'])
               ->default('Pendiente');
         $table->timestamps();
     });
