@@ -9,8 +9,9 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-  public function up(): void
+    public function up(): void
 {
+    Schema::dropIfExists('declaraciones');
     Schema::create('declaraciones', function (Blueprint $table) {
         $table->id();
         $table->string('nombre_contribuyente');
@@ -32,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('declaracions');
+        Schema::dropIfExists('declaraciones');
     }
 };

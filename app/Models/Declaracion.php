@@ -27,7 +27,11 @@ class Declaracion extends Model
         'correo',
         'archivo_pdf',
         'estado',
-        'observaciones'
+        'observaciones',
+        'tipo_solicitante',
+        'archivo_dui_apoderado',
+        'archivo_poder',
+        'archivo_autorizacion'
     ];
 
     protected $casts = [
