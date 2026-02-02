@@ -437,6 +437,22 @@
             color: var(--primary-dark);
         }
 
+        /* Type Badges */
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .type-propietario { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .type-representante { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .type-apoderado { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
         /* Alerts */
         .alert {
             padding: 15px 20px;
@@ -821,9 +837,26 @@
                             <tr>
                                 <td>#{{ $declaracion->id }}</td>
                                 <td>
-                                    <span class="truncate-text" title="{{ $declaracion->nombre_contribuyente }}">
-                                        {{ $declaracion->nombre_contribuyente }}
-                                    </span>
+                                    @php
+                                        $tipo = $declaracion->tipo_solicitante ?? 'propietario';
+                                        $tipoLabel = ucfirst($tipo);
+                                        $tipoClass = 'type-' . $tipo;
+                                        $icon = '';
+                                        if($tipo == 'propietario') $icon = '👤';
+                                        if($tipo == 'representante') $icon = '⚖️';
+                                        if($tipo == 'apoderado') $icon = '📄';
+                                    @endphp
+                                    <div style="display: flex; align-items: center;">
+                                        <span class="type-badge {{ $tipoClass }}" title="{{ $tipoLabel }}">
+                                            {{ $icon }}
+                                        </span>
+                                        <span class="truncate-text" title="{{ $declaracion->nombre_contribuyente }}">
+                                            {{ $declaracion->nombre_contribuyente }}
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                                        {{ $tipoLabel }}
+                                    </div>
                                 </td>
                                 <td>
                                     <span class="truncate-text text-muted" title="{{ $declaracion->razon_social }}">
@@ -1029,6 +1062,12 @@
                     <div class="detail-value">${data.anio}</div>
                 </div>
                 <div class="detail-item">
+                     <div class="detail-label">Declaración y Balance</div>
+                     <div class="detail-value">
+                        <a href="/storage/${data.archivo_pdf}" target="_blank" class="btn btn-sm btn-outline" style="text-decoration:none;">📄 Ver PDF</a>
+                     </div>
+                </div>
+                <div class="detail-item">
                     <div class="detail-label">Monto de Activo</div>
                     <div class="detail-value">$${parseFloat(data.monto_activo).toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
                 </div>
@@ -1040,6 +1079,20 @@
                     <div class="detail-label">Estado</div>
                     <div class="detail-value"><span class="badge badge-${data.estado.toLowerCase()}">${data.estado}</span></div>
                 </div>
+                <div class="detail-item">
+                     <div class="detail-label">Tipo Solicitante</div>
+                     <div class="detail-value" style="text-transform: capitalize;">${data.tipo_solicitante || 'Propietario'}</div>
+                </div>
+                ${data.tipo_solicitante === 'apoderado' ? `
+                <div class="detail-item" style="grid-column: span 2; background: #fffbeb; border: 1px solid #fcd34d;">
+                    <strong style="display:block; margin-bottom:10px; color:#92400e;">Documentación Apoderado</strong>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        ${data.archivo_dui_apoderado ? `<a href="/storage/${data.archivo_dui_apoderado}" target="_blank" class="btn btn-sm btn-outline">👁️ Ver DUI</a>` : ''}
+                        ${data.archivo_poder ? `<a href="/storage/${data.archivo_poder}" target="_blank" class="btn btn-sm btn-outline">👁️ Ver Poder</a>` : ''}
+                        ${data.archivo_autorizacion ? `<a href="/storage/${data.archivo_autorizacion}" target="_blank" class="btn btn-sm btn-outline">👁️ Ver Autorización</a>` : ''}
+                    </div>
+                </div>
+                ` : ''}
                 ${data.observaciones ? `
                 <div class="detail-item" style="grid-column: span 2;">
                     <div class="detail-label">Observaciones</div>

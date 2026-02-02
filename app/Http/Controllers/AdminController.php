@@ -191,19 +191,48 @@ class AdminController extends Controller
         ]);
     }
 
-    public function download($id)
+    public function download(Request $request, $id)
     {
         $declaracion = Declaracion::findOrFail($id);
 
-        if (!Storage::exists($declaracion->archivo_pdf)) {
+        $type = $request->query('type', 'declaracion');
+        $column = 'archivo_pdf';
+        $label = 'declaracion';
+
+        switch ($type) {
+            case 'dui':
+                $column = 'archivo_dui_apoderado';
+                $label = 'DUI';
+                break;
+            case 'poder':
+                $column = 'archivo_poder';
+                $label = 'Poder';
+                break;
+            case 'autorizacion':
+                $column = 'archivo_autorizacion';
+                $label = 'Autorizacion';
+                break;
+            default:
+                $column = 'archivo_pdf';
+                $label = 'declaracion';
+                break;
+        }
+
+        $path = $declaracion->$column;
+
+        if (!$path || !Storage::exists($path)) {
             return back()->with('error', 'El archivo no existe.');
         }
 
         // Sanitize filename
         $safeName = preg_replace('/[^a-zA-Z0-9\s]/', '', $declaracion->nombre_contribuyente);
-        $filename = "declaración ({$safeName}) y {$declaracion->anio}.pdf";
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $filename = "{$label} ({$safeName}) - {$declaracion->anio}.{$extension}";
 
-        return Storage::download($declaracion->archivo_pdf, $filename);
+        return Storage::response($path, $filename, [
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 
     /**

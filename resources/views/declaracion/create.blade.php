@@ -32,7 +32,7 @@
 
         .container {
             width: 100%;
-            max-width: 650px;
+            max-width: 900px;
         }
 
         .header {
@@ -292,6 +292,19 @@
             }
         }
 
+        .apoderado-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .apoderado-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .file-upload {
             position: relative;
             border: 2px dashed #cbd5e1;
@@ -381,7 +394,7 @@
 
     <div class="container">
         <div class="header">
-            <img src="{{ asset('02-100.jpg') }}" alt="Alcaldía La Paz Este" class="logo">
+            <img src="{{ asset('lpe-blanco.png') }}" alt="Alcaldía La Paz Este" class="logo">
             <h1>Declaración de Impuestos Municipales en Línea</h1>
             @if(!session('success'))
                 <p style="color: rgba(255, 255, 255, 0.8); margin-top: 8px;">Complete el formulario para enviar su
@@ -448,23 +461,54 @@
 
                         <div class="form-group">
                             <label for="tipo_representante">
-                                Apoderado Legal
+                                Identificación de persona jurídica
                             </label>
-                            <select id="tipo_representante" name="tipo_representante" class="form-control">
-                                <option value="dueno" selected>Dueño</option>
-                                <option value="representante">Representante</option>
+                            <select id="tipo_representante" name="tipo_solicitante" class="form-control">
+                                <option value="propietario" selected>Propietario</option>
+                                <option value="representante">Representante Legal</option>
+                                <option value="apoderado">Apoderado Legal</option>
                             </select>
                         </div>
 
-                        <div class="form-group" id="container_dui_representante" style="display: none;">
-                            <label for="foto_dui_representante">
-                                Subir Foto del DUI <span class="required">*</span>
-                            </label>
-                            <div class="file-upload" id="fileUploadDui">
-                                <input type="file" id="foto_dui_representante" name="foto_dui_representante" accept="image/*,application/pdf">
-                                <div class="file-upload-text">Haga clic o arrastre la foto del DUI aquí</div>
-                                <div class="file-upload-hint">Máximo 5MB</div>
-                                <div class="file-name" id="fileNameDui"></div>
+                        {{-- Campos exclusivos para Apoderado Legal --}}
+                        <div id="container_apoderado" class="apoderado-grid" style="display: none;">
+                            <div class="form-group">
+                                <label for="archivo_dui_apoderado">
+                                    Cargar DUI <span class="required">*</span>
+                                </label>
+                                <div class="file-upload" id="fileUploadDui">
+                                    <input type="file" id="archivo_dui_apoderado" name="archivo_dui_apoderado" accept="application/pdf,image/*">
+                                    <div class="file-upload-text">Clic o arrastre foto/PDF del DUI</div>
+                                    <div class="file-upload-hint">Máximo 5MB</div>
+                                    <div class="file-name" id="fileNameDui"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="archivo_poder">
+                                    Subir Poder
+                                </label>
+                                <div class="file-upload" id="fileUploadPoder">
+                                    <input type="file" id="archivo_poder" name="archivo_poder" accept="application/pdf">
+                                    <div class="file-upload-text">Clic o arrastre PDF del Poder</div>
+                                    <div class="file-upload-hint">Máximo 5MB</div>
+                                    <div class="file-name" id="fileNamePoder"></div>
+                                </div>
+                                <div class="form-hint">
+                                    Puede subir solo uno de estos archivos (Poder o Autorización), pero el DUI es obligatorio.
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="archivo_autorizacion">
+                                    Autorización ante notario
+                                </label>
+                                <div class="file-upload" id="fileUploadAutorizacion">
+                                    <input type="file" id="archivo_autorizacion" name="archivo_autorizacion" accept="application/pdf">
+                                    <div class="file-upload-text">Clic o arrastre PDF de Autorización</div>
+                                    <div class="file-upload-hint">Máximo 5MB</div>
+                                    <div class="file-name" id="fileNameAutorizacion"></div>
+                                </div>
                             </div>
                         </div>
 
@@ -570,7 +614,7 @@
 
                         <div class="form-group">
                             <label for="direccion_establecimiento">
-                                Dirección del Establecimiento <span class="required">*</span>
+                                Dirección del Establecimiento, sucursal o casa matriz <span class="required">*</span>
                             </label>
                             <input type="text" id="direccion_establecimiento" name="direccion_establecimiento"
                                 class="form-control" placeholder="Ingrese la dirección completa"
@@ -625,7 +669,7 @@
 
                         <div class="form-group">
                             <label>
-                                Archivo PDF de Declaración <span class="required">*</span>
+                                Archivo PDF de Declaración Jurada y balance general del año anterior <span class="required">*</span>
                             </label>
                             <div class="file-upload" id="fileUpload">
                                 <input type="file" id="archivo_pdf" name="archivo_pdf" accept="application/pdf" required>
@@ -827,50 +871,72 @@
     </script>
 
     <script>
-        // Lógica para Apoderado Legal / Representante
-        const tipoRepresentanteSelect = document.getElementById('tipo_representante');
-        const duiRepresentanteContainer = document.getElementById('container_dui_representante');
-        const duiRepresentanteInput = document.getElementById('foto_dui_representante');
-        const fileUploadDui = document.getElementById('fileUploadDui');
-        const fileNameDui = document.getElementById('fileNameDui');
+        // Lógica para Apoderado Legal
+        const tipoSelect = document.getElementById('tipo_representante');
+        const containerApoderado = document.getElementById('container_apoderado');
+        
+        // Inputs
+        const inputDui = document.getElementById('archivo_dui_apoderado');
+        const inputPoder = document.getElementById('archivo_poder');
+        const inputAutorizacion = document.getElementById('archivo_autorizacion');
 
-        if (tipoRepresentanteSelect) {
-            // Toggle visibilidad
-            tipoRepresentanteSelect.addEventListener('change', function() {
-                if (this.value === 'representante') {
-                    duiRepresentanteContainer.style.display = 'block';
-                    duiRepresentanteInput.required = true;
-                } else {
-                    duiRepresentanteContainer.style.display = 'none';
-                    duiRepresentanteInput.required = false;
-                    duiRepresentanteInput.value = ''; // Limpiar archivo si se oculta
-                    fileNameDui.style.display = 'none'; // Ocultar nombre de archivo
-                }
-            });
+        // Divs Visuales
+        const divDui = document.getElementById('fileUploadDui');
+        const divPoder = document.getElementById('fileUploadPoder');
+        const divAutorizacion = document.getElementById('fileUploadAutorizacion');
 
-            // Visual feedback para el archivo de DUI (similar al PDF)
-            duiRepresentanteInput.addEventListener('change', function () {
+        // Filenames
+        const labelDui = document.getElementById('fileNameDui');
+        const labelPoder = document.getElementById('fileNamePoder');
+        const labelAutorizacion = document.getElementById('fileNameAutorizacion');
+
+        function setupFileUpload(input, label, div) {
+            if(!input) return;
+            
+            input.addEventListener('change', function () {
                 if (this.files.length > 0) {
-                    fileNameDui.textContent = this.files[0].name;
-                    fileNameDui.style.display = 'block';
+                    label.textContent = this.files[0].name;
+                    label.style.display = 'block';
                 } else {
-                    fileNameDui.style.display = 'none';
+                    label.style.display = 'none';
                 }
             });
 
-            // Drag and drop para DUI
-            fileUploadDui.addEventListener('dragover', function (e) {
+            div.addEventListener('dragover', function (e) {
                 e.preventDefault();
                 this.classList.add('dragover');
             });
-
-            fileUploadDui.addEventListener('dragleave', function () {
+            div.addEventListener('dragleave', function () {
                 this.classList.remove('dragover');
             });
-
-            fileUploadDui.addEventListener('drop', function () {
+            div.addEventListener('drop', function () {
                 this.classList.remove('dragover');
             });
+        }
+
+        setupFileUpload(inputDui, labelDui, divDui);
+        setupFileUpload(inputPoder, labelPoder, divPoder);
+        setupFileUpload(inputAutorizacion, labelAutorizacion, divAutorizacion);
+
+        if (tipoSelect) {
+            const toggleApoderado = () => {
+                if (tipoSelect.value === 'apoderado') {
+                    containerApoderado.style.display = 'grid';
+                    inputDui.required = true;
+                    // Poder y Autorización son opcionales entre sí (validado en backend)
+                    inputPoder.required = false;
+                    inputAutorizacion.required = false;
+                } else {
+                    containerApoderado.style.display = 'none';
+                    inputDui.required = false;
+                    inputPoder.required = false;
+                    inputAutorizacion.required = false;
+                    // Limpiar valores si se quiere, o dejarlos
+                }
+            };
+            
+            tipoSelect.addEventListener('change', toggleApoderado);
+            toggleApoderado(); // Init on load
         }
     </script>
 

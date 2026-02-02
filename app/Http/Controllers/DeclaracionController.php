@@ -18,12 +18,11 @@ class DeclaracionController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $reglas = [
             'nombre_contribuyente' => 'required|string|max:255',
             'direccion_establecimiento' => 'required|string|max:255',
             'razon_social' => 'required|string|min:5|max:200',
             'nombre_comercial' => 'nullable|string|max:150|different:razon_social',
-            // NIT: 4 digits - 6 digits - 3 digits - 1 digit (e.g., 0614-241287-102-5)
             'nit_dui' => ['required', 'string', 'regex:/^(\d{4}-\d{6}-\d{3}-\d{1})|(\d{8}-\d{1})$/'],
             'nrc' => 'required|string|max:50',
             'distrito_fiscal' => 'required|string',
@@ -31,8 +30,18 @@ class DeclaracionController extends Controller
             'anio' => 'required|digits:4|integer|min:2000|max:2100',
             'monto_activo' => 'required|numeric|min:0.01|max:999999999.99',
             'correo' => 'required|email|max:255',
-            'archivo_pdf' => 'required|file|mimes:pdf|max:5120', // Max 5MB, strict PDF
-        ], [
+            'archivo_pdf' => 'required|file|mimes:pdf|max:5120',
+            'tipo_solicitante' => 'required|in:propietario,representante,apoderado',
+        ];
+
+        // Reglas condicionales para apoderado
+        if ($request->tipo_solicitante === 'apoderado') {
+            $reglas['archivo_dui_apoderado'] = 'required|file|mimes:pdf,jpeg,png,jpg|max:5120';
+            $reglas['archivo_poder'] = 'required_without:archivo_autorizacion|nullable|file|mimes:pdf|max:5120';
+            $reglas['archivo_autorizacion'] = 'required_without:archivo_poder|nullable|file|mimes:pdf|max:5120';
+        }
+
+        $mensajes = [
             'nit_dui.regex' => 'El formato del NIT (0000-000000-000-0) o DUI (00000000-0) es inválido.',
             'nombre_contribuyente.required' => 'El nombre del contribuyente es obligatorio.',
             'direccion_establecimiento.required' => 'La dirección del establecimiento es obligatoria.',
@@ -50,18 +59,44 @@ class DeclaracionController extends Controller
             'monto_activo.min' => 'El monto debe ser mayor a $0.00.',
             'monto_activo.max' => 'El monto máximo permitido es $999,999,999.99.',
             'correo.required' => 'El correo es obligatorio.',
-            'archivo_pdf.required' => 'Debe adjuntar el archivo PDF.',
-            'archivo_pdf.mimes' => 'El archivo debe ser formato PDF válido.',
+            'archivo_pdf.required' => 'Debe adjuntar el archivo PDF de la declaración.',
+            'archivo_pdf.mimes' => 'El archivo de declaración debe ser formato PDF.',
             'archivo_pdf.max' => 'El archivo no debe pesar más de 5MB.',
-        ]);
+            
+            // Mensajes nuevos
+            'archivo_dui_apoderado.required' => 'El DUI del apoderado es obligatorio.',
+            'archivo_dui_apoderado.mimes' => 'El DUI debe ser PDF o imagen.',
+            'archivo_poder.required_without' => 'Debe subir el Poder Legal o la Autorización notarial.',
+            'archivo_poder.mimes' => 'El Poder debe ser PDF.',
+            'archivo_autorizacion.required_without' => 'Debe subir la Autorización notarial o el Poder Legal.',
+            'archivo_autorizacion.mimes' => 'La autorización debe ser PDF.',
+        ];
+
+        $request->validate($reglas, $mensajes);
 
         try {
             $dbName = DB::connection()->getDatabaseName();
             Log::info("Intento de guardar en BD: {$dbName}");
 
-            // Store in private storage (storage/app/declaraciones)
-            // hashName() is automatically used by store()
-            $path = $request->file('archivo_pdf')->store('declaraciones');
+            // Guardar archivo principal
+            $pathPrincipal = $request->file('archivo_pdf')->store('declaraciones');
+            
+            // Guardar archivos de apoderado si existen
+            $pathDui = null;
+            $pathPoder = null;
+            $pathAutorizacion = null;
+
+            if ($request->tipo_solicitante === 'apoderado') {
+                if ($request->hasFile('archivo_dui_apoderado')) {
+                    $pathDui = $request->file('archivo_dui_apoderado')->store('documentos_legales');
+                }
+                if ($request->hasFile('archivo_poder')) {
+                    $pathPoder = $request->file('archivo_poder')->store('documentos_legales');
+                }
+                if ($request->hasFile('archivo_autorizacion')) {
+                    $pathAutorizacion = $request->file('archivo_autorizacion')->store('documentos_legales');
+                }
+            }
 
             // Generar código de seguimiento único
             $year = date('Y');
@@ -82,18 +117,22 @@ class DeclaracionController extends Controller
                 'anio' => $request->anio,
                 'monto_activo' => $request->monto_activo,
                 'correo' => $request->correo,
-                'archivo_pdf' => $path,
-                // 'estado' => 'Pendiente' (default en BD o create)
+                'archivo_pdf' => $pathPrincipal,
+                
+                // Nuevos campos
+                'tipo_solicitante' => $request->tipo_solicitante,
+                'archivo_dui_apoderado' => $pathDui,
+                'archivo_poder' => $pathPoder,
+                'archivo_autorizacion' => $pathAutorizacion,
             ]);
 
             $msg = "¡Declaración enviada exitosamente!";
 
-            // Intentar enviar correo con try-catch independiente para no bloquear el guardado
+            // Intentar enviar correo
             try {
                 Mail::to($declaracion->correo)->send(new DeclaracionRecibida($declaracion));
             } catch (\Exception $e) {
                 Log::error("Fallo envío correo DeclaracionRecibida: " . $e->getMessage());
-                // No mostramos error de correo al usuario para no confundir, el registro ya se hizo.
             }
 
             return view('declaracion.success', compact('declaracion'));
