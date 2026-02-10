@@ -4,13 +4,26 @@ use App\Http\Controllers\DeclaracionController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SeguimientoController;
+use App\Http\Controllers\EstadoCuentaController;
+use App\Http\Controllers\TramiteController;
+use App\Http\Controllers\UserController;
 
-// Redirigir la raíz a /declaracion
-Route::redirect('/', '/declaracion');
+// Landing page - Servicios en Línea
+Route::get('/', function () {
+    return view('declaracion.landing');
+})->name('landing');
 
 // Rutas públicas (usuario externo)
 Route::get('/declaracion', [DeclaracionController::class, 'create'])->name('declaracion.create');
 Route::post('/declaracion', [DeclaracionController::class, 'store'])->name('declaracion.store');
+
+// Estados de Cuenta en Línea (público)
+Route::get('/estados-cuenta', [EstadoCuentaController::class, 'create'])->name('estados-cuenta.create');
+Route::post('/estados-cuenta', [EstadoCuentaController::class, 'store'])->name('estados-cuenta.store');
+
+// Trámites Municipales (público)
+Route::get('/tramites', [TramiteController::class, 'create'])->name('tramites.create');
+Route::post('/tramites', [TramiteController::class, 'store'])->name('tramites.store');
 
 // Rutas de seguimiento (público)
 Route::get('/seguimiento', [SeguimientoController::class, 'index'])->name('seguimiento.index');
@@ -36,4 +49,23 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/{id}/download', [AdminController::class, 'download'])->name('admin.download');
     Route::get('/admin/{id}/respuesta', [AdminController::class, 'verRespuesta'])->name('admin.respuesta');
     Route::get('/admin/{id}/correcciones', [AdminController::class, 'verCorrecciones'])->name('admin.correcciones');
+    
+    // Estados de Cuenta - Panel Admin
+    Route::get('/admin/estados-cuenta', [EstadoCuentaController::class, 'adminIndex'])->name('admin.estados-cuenta');
+    Route::get('/admin/estados-cuenta/exportar', [EstadoCuentaController::class, 'exportCsv'])->name('admin.estados-cuenta.export');
+    Route::patch('/admin/estados-cuenta/{id}/status', [EstadoCuentaController::class, 'updateStatus'])->name('admin.estados-cuenta.update-status');
+    Route::get('/admin/estados-cuenta/{id}/download/{tipo}', [EstadoCuentaController::class, 'download'])->name('admin.estados-cuenta.download');
+
+    // Trámites Municipales - Panel Admin
+    Route::get('/admin/tramites', [TramiteController::class, 'adminIndex'])->name('admin.tramites');
+    Route::get('/admin/tramites/exportar', [TramiteController::class, 'exportCsv'])->name('admin.tramites.export');
+    Route::patch('/admin/tramites/{id}/status', [TramiteController::class, 'updateStatus'])->name('admin.tramites.update-status');
+    Route::get('/admin/tramites/{id}/download/{tipo}', [TramiteController::class, 'download'])->name('admin.tramites.download');
+
+    // Gestión de Usuarios (solo admin)
+    Route::get('/admin/usuarios', [UserController::class, 'index'])->name('admin.usuarios');
+    Route::post('/admin/usuarios', [UserController::class, 'store'])->name('admin.usuarios.store');
+    Route::put('/admin/usuarios/{id}', [UserController::class, 'update'])->name('admin.usuarios.update');
+    Route::delete('/admin/usuarios/{id}', [UserController::class, 'destroy'])->name('admin.usuarios.destroy');
 });
+
