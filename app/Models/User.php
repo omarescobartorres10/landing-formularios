@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'rol',
+        'distrito',
     ];
 
     /**
@@ -45,4 +47,33 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Check if user is admin
+     */
+    public function isAdmin(): bool
+    {
+        return $this->rol === 'admin';
+    }
+
+    /**
+     * Check if user is delegado
+     */
+    public function isDelegado(): bool
+    {
+        return $this->rol === 'delegado';
+    }
+
+    /**
+     * Check if user can view a specific distrito
+     */
+    public function canViewDistrito(string $distrito): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+        
+        return $this->distrito === $distrito;
+    }
 }
+
