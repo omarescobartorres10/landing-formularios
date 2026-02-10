@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\EstadoCuenta;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class EstadoCuentaSolicitado extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public EstadoCuenta $estadoCuenta;
+
+    public function __construct(EstadoCuenta $estadoCuenta)
+    {
+        $this->estadoCuenta = $estadoCuenta;
+    }
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(
+            subject: 'Solicitud de Estado de Cuenta Recibida - Alcaldía La Paz Este',
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(
+            view: 'emails.estado-cuenta-solicitado',
+        );
+    }
+
+    public function attachments(): array
+    {
+        return [];
+    }
+}
