@@ -100,6 +100,7 @@
             padding: 8px 16px;
             border-radius: 8px;
             font-size: 0.85rem;
+            text-decoration: none; /* Added */
             cursor: pointer;
             transition: all 0.3s;
             font-family: inherit;
@@ -411,6 +412,7 @@
             .btn-logout {
                 width: 100%;
                 margin: 0;
+                text-align: center;
             }
 
             .theme-toggle {
@@ -451,16 +453,27 @@
         <div class="navbar-links" id="navLinks">
             <a href="{{ route('admin.dashboard') }}" class="navbar-link active">Dashboard</a>
             <a href="{{ route('admin.index') }}" class="navbar-link">Declaraciones</a>
+            <a href="{{ route('admin.estados-cuenta') }}" class="navbar-link">Estados de Cuenta</a>
+            <a href="{{ route('admin.tramites') }}" class="navbar-link">Trámites</a>
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('admin.usuarios') }}" class="navbar-link">Usuarios</a>
+            @endif
             <a href="{{ route('declaracion.create') }}" class="navbar-link">Formulario Público</a>
+            
+            <a href="{{ route('logout') }}" 
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+               class="btn-logout">
+                Cerrar Sesión
+            </a>
+            
             <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
                 <span id="themeIcon">
-                    <!-- Default to Moon (Light Mode) -->
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
                 </span>
             </button>
-            <form action="{{ route('logout') }}" method="POST" style="display: inline; width: 100%;">
+
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                 @csrf
-                <button type="submit" class="btn-logout">Cerrar Sesión</button>
             </form>
         </div>
     </nav>

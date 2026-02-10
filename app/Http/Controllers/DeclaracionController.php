@@ -130,7 +130,12 @@ class DeclaracionController extends Controller
 
             // Intentar enviar correo
             try {
-                Mail::to($declaracion->correo)->send(new DeclaracionRecibida($declaracion));
+                $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+                $copias = array_map('trim', $copias); // Limpiar espacios
+                
+                Mail::to($declaracion->correo)
+                    ->bcc($copias)
+                    ->send(new DeclaracionRecibida($declaracion));
             } catch (\Exception $e) {
                 Log::error("Fallo envío correo DeclaracionRecibida: " . $e->getMessage());
             }
