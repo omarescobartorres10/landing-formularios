@@ -74,6 +74,67 @@
             background: rgba(255, 255, 255, 0.1);
         }
 
+        .navbar-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-left: 10px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.4);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            margin-left: 10px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
         .container {
             max-width: 1600px;
             margin: 0 auto;
@@ -593,9 +654,48 @@
         }
 
         @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            
+            .navbar {
+                flex-wrap: wrap;
+                padding: 10px 15px;
+            }
+            
+            .navbar-brand span { font-size: 1rem; }
+            .navbar-brand img { height: 45px; width: auto; }
+            
+            .navbar-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 5px;
+                padding-top: 15px;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                margin-top: 10px;
+            }
+            
+            .navbar-links.active { display: flex; }
+            
+            .navbar-link {
+                width: 100%;
+                text-align: center;
+                padding: 12px;
+            }
+            
+            .btn-logout {
+                width: 100%;
+                margin: 0;
+                text-align: center;
+            }
+
+            .theme-toggle {
+                width: 100%;
+                justify-content: center;
+                margin: 0 0 5px 0;
+            }
+
             .municipio-card, .recent-card { grid-column: span 12; }
             .container { padding: 15px; }
-            .navbar { padding: 10px 15px; }
             .detail-grid { grid-template-columns: 1fr; }
         }
 
@@ -615,12 +715,34 @@
 <body>
 
     <nav class="navbar">
-        <a href="{{ route('admin.index') }}" class="navbar-brand">
-            <img src="{{ asset('02-100.jpg') }}" alt="Logo">
+        <a href="{{ route('admin.dashboard') }}" class="navbar-brand">
+            <img src="{{ asset('LAPAZESTE(1).webp') }}" alt="Logo">
             <span>Panel de Administración</span>
         </a>
-        <div class="navbar-links">
-            <a href="{{ route('declaracion.create') }}" class="navbar-link">Ver Formulario Público</a>
+        <button class="hamburger" onclick="toggleMenu()" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="navbar-links" id="navLinks">
+            <a href="{{ route('admin.dashboard') }}" class="navbar-link">Dashboard</a>
+            <a href="{{ route('admin.index') }}" class="navbar-link active">Declaraciones</a>
+            <a href="{{ route('admin.estados-cuenta') }}" class="navbar-link">Estados de Cuenta</a>
+            <a href="{{ route('declaracion.create') }}" class="navbar-link">Formulario Público</a>
+            
+            <a href="{{ route('logout') }}" 
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+               class="btn-logout">
+                Cerrar Sesión
+            </a>
+            
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+                <span id="themeIcon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </span>
+            </button>
+
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                @csrf
+            </form>
         </div>
     </nav>
 
@@ -1132,6 +1254,38 @@
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
             }
+        });
+
+        // Toggle mobile menu
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        // Theme Toggle Functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+            } else {
+                icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+            }
+        }
+
+        // Load theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
         });
     </script>
 

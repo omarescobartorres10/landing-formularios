@@ -722,6 +722,11 @@
         <div class="navbar-links" id="navLinks">
             <a href="{{ route('admin.dashboard') }}" class="navbar-link">Dashboard</a>
             <a href="{{ route('admin.index') }}" class="navbar-link active">Declaraciones</a>
+            <a href="{{ route('admin.estados-cuenta') }}" class="navbar-link">Estados de Cuenta</a>
+            <a href="{{ route('admin.tramites') }}" class="navbar-link">Trámites</a>
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('admin.usuarios') }}" class="navbar-link">Usuarios</a>
+            @endif
             <a href="{{ route('declaracion.create') }}" class="navbar-link">Formulario Público</a>
             
             <a href="{{ route('logout') }}" 

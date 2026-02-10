@@ -160,13 +160,16 @@ class AdminController extends Controller
         ]);
 
         // Enviar notificación por correo con archivo adjunto opcional
+        $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+        $copias = array_map('trim', $copias);
+
         // SIEMPRE se envía correo, en todos los estados
         $mail = Mail::to($declaracion->correo);
         
         if ($archivoPath) {
-            $mail->send(new EstadoActualizado($declaracion, storage_path('app/public/' . $archivoPath)));
+            $mail->bcc($copias)->send(new EstadoActualizado($declaracion, storage_path('app/public/' . $archivoPath)));
         } else {
-            $mail->send(new EstadoActualizado($declaracion));
+            $mail->bcc($copias)->send(new EstadoActualizado($declaracion));
         }
 
         // Mensaje diferente para el admin según el estado

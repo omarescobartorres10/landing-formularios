@@ -77,6 +77,7 @@ class DeclaracionSubmissionTest extends TestCase
             'monto_activo' => 50000.00,
             'correo' => 'contacto@ficticia.com',
             'archivo_pdf' => $file,
+            'tipo_solicitante' => 'propietario',
         ];
 
         $response = $this->post(route('declaracion.store'), $data);
