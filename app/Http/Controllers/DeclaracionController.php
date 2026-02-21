@@ -24,7 +24,7 @@ class DeclaracionController extends Controller
             'razon_social' => 'required|string|min:5|max:200',
             'nombre_comercial' => 'nullable|string|max:150|different:razon_social',
             'nit_dui' => ['required', 'string', 'regex:/^(\d{4}-\d{6}-\d{3}-\d{1})|(\d{8}-\d{1})$/'],
-            'nrc' => 'required|string|max:50',
+            'nrc' => 'nullable|string|max:50',
             'distrito_fiscal' => 'required|string',
             'municipio_residencia_fiscal' => 'required|in:San Rafael Obrajuelo,San Juan Nonualco,Zacatecoluca',
             'anio' => 'required|digits:4|integer|min:2000|max:2100',
@@ -51,7 +51,7 @@ class DeclaracionController extends Controller
             'nombre_comercial.different' => 'El nombre comercial debe ser diferente a la razón social.',
             'nombre_comercial.max' => 'El nombre comercial no puede exceder 150 caracteres.',
             'nit_dui.required' => 'El NIT/DUI es obligatorio.',
-            'nrc.required' => 'El NRC es obligatorio.',
+
             'municipio_residencia_fiscal.required' => 'Debe seleccionar un municipio.',
             'municipio_residencia_fiscal.in' => 'Seleccione un municipio válido.',
             'anio.required' => 'El año es obligatorio.',

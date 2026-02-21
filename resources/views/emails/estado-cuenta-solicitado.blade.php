@@ -76,7 +76,7 @@
             @endif
             <p><strong>Fecha de solicitud:</strong> {{ $estadoCuenta->created_at->format('d/m/Y H:i') }}</p>
         </div>
-        3
+        
         <p>Un delegado de su distrito procesará su solicitud a la brevedad. Le notificaremos cuando su estado de cuenta esté listo.</p>
         
         <p>Guarde este código para futuras consultas sobre el estado de su solicitud.</p>
@@ -88,5 +88,6 @@
     </div>
 </body>
 </html>
+
 
 

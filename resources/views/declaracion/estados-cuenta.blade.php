@@ -372,13 +372,14 @@
                 <p style="color: rgba(255, 255, 255, 0.8); margin-top: 8px;">Complete el formulario para solicitar su estado de cuenta</p>
                 
                 {{-- Navegación a Declaración de Impuestos --}}
-                <a href="{{ route('declaracion.create') }}" style="display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); color: white; padding: 14px 24px; border-radius: 12px; text-decoration: none; font-weight: 500; font-size: 0.95rem; margin-top: 20px; border: 2px solid rgba(255, 255, 255, 0.3); transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);">
+            <!-- No sé si es necesario dado que ya tenemos en la landing esa cosa :p -->  
+                <!-- <a href="{{ route('declaracion.create') }}" style="display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); color: white; padding: 14px 24px; border-radius: 12px; text-decoration: none; font-weight: 500; font-size: 0.95rem; margin-top: 20px; border: 2px solid rgba(255, 255, 255, 0.3); transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);">
                     <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
                         <path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' 
                             d='M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z'/>
                     </svg>
                     ¿Necesitas declarar impuestos? Hazlo aquí
-                </a>
+                </a> -->
             @endif
         </div>
 

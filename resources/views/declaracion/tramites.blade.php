@@ -8,15 +8,25 @@
     <style>
         :root { --primary-dark: #02042a; --primary-navy: #191b53; --primary-blue: #195fd3; --primary-gray: #2c3e50; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-navy) 50%, var(--primary-dark) 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        body 
+        { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-navy) 50%, var(--primary-dark) 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+
         .container { width: 100%; max-width: 900px; }
+
         .header { text-align: center; margin-bottom: 30px; display: flex; flex-direction: column; align-items: center; }
+
         .logo { width: 180px; height: auto; margin-bottom: 15px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+
         .header h1 { color: #ffffff; font-size: 2rem; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.3); margin-bottom: 5px; }
+
         .btn-nav { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); color: white; padding: 14px 24px; border-radius: 12px; text-decoration: none; font-weight: 500; font-size: 0.95rem; margin-top: 10px; border: 2px solid rgba(255,255,255,0.3); transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
         .btn-nav:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); transform: translateY(-2px); }
+
         .card { background: rgba(255,255,255,0.98); border-radius: 20px; padding: 35px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+
         .success-card { background: white; border-radius: 20px; padding: 60px 40px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.25); animation: slideUp 0.5s ease-out; }
+
         @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .success-title { color: var(--primary-dark); font-size: 1.8rem; font-weight: 700; margin-bottom: 15px; }
         .success-message { color: #64748b; font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px; }
@@ -118,6 +128,7 @@
                         <span class="step-dot" id="step2"></span>
                         <span class="step-dot" id="step3"></span>
                     </div>
+                    
                     <div class="categoria-selector">
                         <button type="button" class="categoria-btn" data-cat="catastro" onclick="selectCategoria('catastro')">
                             <div class="cat-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
@@ -188,14 +199,24 @@
                     {{-- Campos Catastro (acta_catastral, constancia_no_jurisdiccion) --}}
                     <div id="campos_catastro" class="conditional-section">
                         <div class="form-section">
+                            <div class="form-section-header"><h2 class="form-section-title">Datos de Identificación</h2></div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nit_dui_cat">NIT / DUI <span class="required">*</span></label>
+                                    <input type="text" id="nit_dui_cat" name="nit_dui" class="form-control campo-catastro" placeholder="0000-000000-000-0" value="{{ old('nit_dui') }}" required>
+                                    <div class="form-hint">Ingrese su NIT o DUI</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-section">
                             <div class="form-section-header"><h2 class="form-section-title">Datos del Inmueble</h2></div>
                             <div class="form-group">
                                 <label for="direccion_cat">Dirección del Inmueble <span class="required">*</span></label>
-                                <input type="text" id="direccion_cat" name="direccion" class="form-control campo-catastro" placeholder="Ingrese la dirección completa del inmueble" value="{{ old('direccion') }}">
+                                <input type="text" id="direccion_cat" name="direccion" class="form-control campo-catastro" placeholder="Ingrese la dirección completa del inmueble" value="{{ old('direccion') }}" required>
                             </div>
                             <div class="form-group">
                                 <label for="matricula_cat">Matrícula del Inmueble <span class="required">*</span></label>
-                                <input type="text" id="matricula_cat" name="matricula_inmueble" class="form-control campo-catastro" placeholder="Ingrese la matrícula" value="{{ old('matricula_inmueble') }}">
+                                <input type="text" id="matricula_cat" name="matricula_inmueble" class="form-control campo-catastro" placeholder="Ingrese la matrícula" value="{{ old('matricula_inmueble') }}" required>
                             </div>
                         </div>
                         <div class="form-section">
@@ -203,11 +224,11 @@
                             <div class="files-grid">
                                 <div class="form-group">
                                     <label>Copia de DUI (PDF) <span class="required">*</span></label>
-                                    <div class="file-upload"><input type="file" name="archivo_dui" accept="application/pdf" class="campo-catastro"><div class="file-upload-text">Clic para subir DUI</div><div class="file-upload-hint">PDF — Máximo 5MB</div><div class="file-name"></div></div>
+                                    <div class="file-upload"><input type="file" name="archivo_dui" accept="application/pdf" class="campo-catastro" required><div class="file-upload-text">Clic para subir DUI</div><div class="file-upload-hint">PDF — Máximo 5MB</div><div class="file-name"></div></div>
                                 </div>
                                 <div class="form-group">
                                     <label>Copia de Escritura (PDF) <span class="required">*</span></label>
-                                    <div class="file-upload"><input type="file" name="archivo_escritura" accept="application/pdf" class="campo-catastro"><div class="file-upload-text">Clic para subir Escritura</div><div class="file-upload-hint">PDF — Máximo 5MB</div><div class="file-name"></div></div>
+                                    <div class="file-upload"><input type="file" name="archivo_escritura" accept="application/pdf" class="campo-catastro" required><div class="file-upload-text">Clic para subir Escritura</div><div class="file-upload-hint">PDF — Máximo 5MB</div><div class="file-name"></div></div>
                                 </div>
                             </div>
                             {{-- Solvencia Municipal solo para Constancia de No Jurisdicción --}}
@@ -266,7 +287,7 @@
                                 <div class="form-section-header"><h2 class="form-section-title">Documentos Requeridos</h2></div>
                                 <div class="files-grid">
                                     <div class="form-group">
-                                        <label>Copia de DUI (PDF) <span class="required">*</span></label>
+                                        <label>Copia de DUI / NIT (PDF) <span class="required">*</span></label>
                                         <div class="file-upload"><input type="file" name="archivo_dui" accept="application/pdf"><div class="file-upload-text">Clic para subir DUI</div><div class="file-upload-hint">PDF — Máximo 5MB</div><div class="file-name"></div></div>
                                     </div>
                                     <div class="form-group">
@@ -339,14 +360,17 @@
                                 <div class="form-section-header"><h2 class="form-section-title">Datos de la Instalación</h2></div>
                                 <div class="form-row">
                                     <div class="form-group">
-                                        <label for="cantidad_postes">Cantidad de Postes <span class="required">*</span></label>
+                                        <label for="cantidad_postes">Cantidad de Postes</label>
                                         <input type="number" id="cantidad_postes" name="cantidad_postes" class="form-control" min="1" placeholder="Ej: 10" value="{{ old('cantidad_postes') }}">
+                                        <div class="form-hint">Opcional si indica metros lineales</div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="metros_lineales_cable">Metros Lineales de Cable de Fibra Óptica <span class="required">*</span></label>
+                                        <label for="metros_lineales_cable">Metros Lineales de Cable de Fibra Óptica</label>
                                         <input type="number" id="metros_lineales_cable" name="metros_lineales_cable" class="form-control" step="0.01" min="0.01" placeholder="Ej: 500" value="{{ old('metros_lineales_cable') }}">
+                                        <div class="form-hint">Opcional si indica cantidad de postes</div>
                                     </div>
                                 </div>
+                                <div class="form-hint" style="margin-top: 8px; color: #f59e0b; font-weight: 500;">⚠️ Debe completar al menos uno de los dos campos anteriores.</div>
                                 <div class="form-group" style="margin-top: 15px;">
                                     <label>Plano de la Instalación (PDF) <span class="required">*</span></label>
                                     <div class="file-upload"><input type="file" name="archivo_plano" accept="application/pdf"><div class="file-upload-text">Clic para subir Plano</div><div class="file-upload-hint">PDF — Máximo 5MB</div><div class="file-name"></div></div>
@@ -414,8 +438,14 @@ function selectTipo(tipo) {
 
     if (catastroTypes.includes(tipo)) {
         show('campos_catastro');
+        // Manage solvencia municipal field
+        const solvenciaInput = document.querySelector('input[name="archivo_solvencia_municipal"]');
         if (tipo === 'constancia_no_jurisdiccion') {
             show('campo_solvencia_constancia');
+            if (solvenciaInput) solvenciaInput.setAttribute('required', 'required');
+        } else {
+            // For acta_catastral, remove required attribute
+            if (solvenciaInput) solvenciaInput.removeAttribute('required');
         }
     }
 
@@ -444,23 +474,40 @@ function selectTipo(tipo) {
     document.getElementById('seccionFormulario').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function show(id) { document.getElementById(id).classList.add('active'); }
+function show(id) { 
+    const section = document.getElementById(id);
+    section.classList.add('active'); 
+    // Enable all form inputs in this section
+    section.querySelectorAll('input, select, textarea').forEach(input => {
+        input.disabled = false;
+    });
+}
+
 function hideAllConditional() {
     ['campos_catastro', 'campo_solvencia_constancia', 'campos_empresa', 'campo_actividad',
      'archivos_funcionamiento', 'archivos_bebidas', 'campos_vallas', 'campos_postes'
-    ].forEach(id => document.getElementById(id).classList.remove('active'));
+    ].forEach(id => {
+        const section = document.getElementById(id);
+        section.classList.remove('active');
+        // Disable all form inputs in hidden sections to prevent submission
+        section.querySelectorAll('input, select, textarea').forEach(input => {
+            input.disabled = true;
+        });
+    });
 }
 
-// NIT/DUI mask
-const nitInput = document.getElementById('nit_dui');
-if (nitInput) {
-    nitInput.addEventListener('input', function() {
+// NIT/DUI mask (applies to both empresa and catastro NIT/DUI fields)
+function applyNitMask(inputEl) {
+    if (!inputEl) return;
+    inputEl.addEventListener('input', function() {
         let v = this.value.replace(/[^\d]/g, ''), f = '';
         if (v.length <= 9) { f = v.length > 8 ? v.substring(0,8)+'-'+v.substring(8,9) : v; }
         else { if(v.length>14) v=v.substring(0,14); if(v.length>0) f+=v.substring(0,4); if(v.length>4) f+='-'+v.substring(4,10); if(v.length>10) f+='-'+v.substring(10,13); if(v.length>13) f+='-'+v.substring(13,14); }
         this.value = f;
     });
 }
+applyNitMask(document.getElementById('nit_dui'));
+applyNitMask(document.getElementById('nit_dui_cat'));
 
 // Auto-calculate m² from alto x ancho
 const altoEl = document.getElementById('alto');

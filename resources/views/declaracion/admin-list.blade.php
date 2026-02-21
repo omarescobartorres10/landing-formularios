@@ -1,753 +1,461 @@
-<!DOCTYPE html>
-<html lang="es">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Declaraciones - Panel de Administración</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            /* Light Theme (Default) */
-            --bg-primary: #f1f5f9;
-            --bg-secondary: #ffffff;
-            --bg-tertiary: #f8fafc;
-            --text-primary: #02042a;
-            --text-secondary: #64748b;
-            --text-muted: #94a3b8;
-            --border-color: #e2e8f0;
-            --border-light: #f1f5f9;
-            --primary-blue: #195fd3;
-            --primary-navy: #144eb3;
-            --hover-bg: #f8fafc;
-            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --navbar-bg: linear-gradient(135deg, #02042a 0%, #191b53 100%);
-        }
+@section('title', 'Declaraciones - Panel de Administración')
 
-        [data-theme="dark"] {
-            /* Dark Theme */
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-tertiary: #334155;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --border-color: #334155;
-            --border-light: #334155;
-            --primary-blue: #3b82f6;
-            --primary-navy: #2563eb;
-            --hover-bg: #334155;
-            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-            --navbar-bg: #0e103f;
-        }
+@push('styles')
+<link rel="stylesheet" href="{{ asset('asset/css/admin-views.css') }}">
+<style>
+    /* Filters Layout */
+    .filters-container {
+        background: var(--bg-secondary);
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+    }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
+    .page-title {
+        color: var(--text-primary);
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .card {
+        background: var(--bg-secondary);
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .card-title {
+        color: var(--text-primary);
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .form-control {
+        padding: 10px 14px;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        font-size: 0.9rem;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        transition: border-color 0.3s;
+        font-family: inherit;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+
+    /* Fix for select dropdown arrow in dark mode */
+    select.form-control {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 35px;
+    }
+
+    [data-theme="dark"] select.form-control {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    }
+
+    [data-theme="dark"] select.form-control option {
+        background: #1e293b;
+        color: #f1f5f9;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: inherit;
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-navy);
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 2px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+        background: var(--hover-bg);
+        border-color: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .btn-outline {
+        border-color: var(--border-color);
+        color: var(--text-secondary);
+    }
+    
+    [data-theme="dark"] .btn-outline:hover {
+        background: var(--hover-bg);
+        color: var(--text-primary);
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 15px 20px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    th {
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    tr:hover {
+        background: var(--bg-tertiary);
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    .badge-pendiente { background: #fef3c7; color: #92400e; }
+    .badge-en_proceso { background: #dbeafe; color: #1e40af; }
+    .badge-aprobado { background: #dcfce7; color: #166534; }
+    .badge-rechazado { background: #fef2f2; color: #991b1b; }
+    .badge-observado { background: #fff7ed; color: #9a3412; }
+    .badge-subsanado { background: #e0e7ff; color: #3730a3; }
+    .badge-emision_recibos { background: #fef3c7; color: #92400e; }
+    .badge-envio_recibos { background: #cffafe; color: #155e75; }
+    .badge-finalizado { background: #f0fdf4; color: #14532d; border: 1px solid #86efac; }
+    .badge-pagado { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.65rem; padding: 3px 8px; border-radius: 99px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; display: inline-block; vertical-align: middle; margin-left: 4px; }
+
+    [data-theme="dark"] .badge-pendiente { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    [data-theme="dark"] .badge-en_proceso { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    [data-theme="dark"] .badge-aprobado { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    [data-theme="dark"] .badge-rechazado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    [data-theme="dark"] .badge-observado { background: rgba(249,115,22,0.2); color: #fb923c; }
+    [data-theme="dark"] .badge-subsanado { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    [data-theme="dark"] .badge-emision_recibos { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    [data-theme="dark"] .badge-envio_recibos { background: rgba(6,182,212,0.2); color: #22d3ee; }
+    [data-theme="dark"] .badge-finalizado { background: rgba(20,83,45,0.3); color: #86efac; }
+    [data-theme="dark"] .badge-pagado { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.3); }
+    
+    .actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        min-width: max-content;
+    }
+
+    .truncate-text {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+    }
+
+    .text-muted {
+        color: var(--text-secondary); /* Corrected from --text-muted which wasn't in layout */
+        font-size: 0.85rem;
+    }
+
+    /* Type Badges */
+    .type-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        white-space: nowrap;
+    }
+    .type-propietario { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .type-representante { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .type-apoderado { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    /* Dark mode type badge adjustments */
+    [data-theme="dark"] .type-propietario { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    [data-theme="dark"] .type-representante { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
+    [data-theme="dark"] .type-apoderado { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #9ca3af;
+    }
+
+    /* Table responsive wrapper */
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 1200px) {
+        .filter-form { flex-wrap: wrap; }
+        .form-control { min-width: 150px; }
+        .actions { gap: 4px; }
+        .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+    }
+
+    @media (max-width: 1024px) {
+        .card { overflow-x: auto; }
+        table { min-width: 900px; }
+        .truncate-text { max-width: 120px; }
+    }
+
+    @media (max-width: 768px) {
+        .detail-grid { grid-template-columns: 1fr; }
         
-        /* Filters Layout */
-        .filters-container {
-            background: var(--bg-secondary);
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: var(--card-shadow);
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
-        }
-
-        .navbar {
-            background: var(--navbar-bg);
-            padding: 15px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            color: white;
-            text-decoration: none;
-        }
-
-        .navbar-brand img { height: 60px; width: auto; }
-        .navbar-brand span { font-size: 1.2rem; font-weight: 600; }
-
-        .navbar-links {
-            display: flex;
-            gap: 5px;
-            align-items: center;
-        }
-
-        .navbar-link {
-            color: white;
-            text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            transition: all 0.3s;
-            font-size: 0.9rem;
-        }
-
-        .navbar-link:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .navbar-link.active {
-            background: rgba(255, 255, 255, 0.2);
-            font-weight: 600;
-        }
-
-        /* Theme Toggle Button */
-        .theme-toggle {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            margin-left: 10px;
-        }
-
-        .theme-toggle:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: scale(1.05);
-        }
-
-        .btn-logout {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid rgba(239, 68, 68, 0.5);
-            color: #fca5a5;
-            padding: 8px 16px;
-            border-radius: 8px;
-             text-decoration: none;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: inherit;
-            margin-left: 10px;
-        }
-
-        .btn-logout:hover {
-            background: rgba(239, 68, 68, 0.4);
-            color: white;
-        }
-
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            padding: 30px;
-        }
-
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .page-title {
-            color: var(--text-primary);
-            font-size: 1.8rem;
-            font-weight: 700;
-        }
-
-        .page-subtitle {
-            color: #64748b;
-            font-size: 0.9rem;
-            margin-top: 5px;
-        }
-
-        .card {
-            background: var(--bg-secondary);
-            border-radius: 16px;
-            box-shadow: var(--card-shadow);
-            overflow: hidden;
-        }
-
-        .card-header {
-            padding: 20px 25px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .card-title {
-            color: var(--text-primary);
-            font-size: 1rem;
-            font-weight: 600;
-        }
-
-        .filter-form {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .form-control {
-            padding: 10px 14px;
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            font-size: 0.9rem;
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            transition: border-color 0.3s;
-            font-family: inherit;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-        }
-
-        /* Fix for select dropdown arrow in dark mode */
-        select.form-control {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            padding-right: 35px;
-        }
-
-        [data-theme="dark"] select.form-control {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-        }
-
-        [data-theme="dark"] select.form-control option {
-            background: #1e293b;
-            color: #f1f5f9;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary-blue);
-        }
-
-        .btn {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: all 0.3s;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-primary {
-            background: var(--primary-blue);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-navy);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid var(--border-color);
-            color: var(--text-secondary);
-        }
-
-        .btn-outline:hover {
-            background: var(--hover-bg);
-            border-color: var(--border-color);
-            color: var(--text-primary);
-        }
-
-        [data-theme="dark"] .btn-outline {
-            border-color: var(--border-color);
-            color: var(--text-secondary);
-        }
+        .filter-form { width: 100%; }
+        .filter-form .form-control { flex: 1 1 100%; min-width: 100%; }
+        .filter-form .btn { width: 100%; }
         
-        [data-theme="dark"] .btn-outline:hover {
-            background: var(--hover-bg);
-            color: var(--text-primary);
-        }
-
-        .btn-sm {
-            padding: 6px 12px;
-            font-size: 0.85rem;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 15px 20px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-light);
-            color: var(--text-primary);
-        }
-
-        th {
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        tr:hover {
-            background: var(--bg-tertiary);
-        }
-
-        .badge {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 500;
-        }
-        .badge-pendiente { background: #fef3c7; color: #92400e; }
-        .badge-aprobado { background: #dcfce7; color: #166534; }
-        .badge-observado { background: #dbeafe; color: #1e40af; }
-        .badge-denegado { background: #fef2f2; color: #991b1b; }
-        .badge-en-revisión { background: #f3e8ff; color: #6b21a8; }
-        .badge-subsanado { background: #e0e7ff; color: #4338ca; }
-
-        .actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            min-width: max-content;
-        }
-
-        .truncate-text {
-            max-width: 180px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            display: block;
-        }
-
-        .text-muted {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        .monto {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        /* Type Badges */
-        .type-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: capitalize;
-            white-space: nowrap;
-        }
-        .type-propietario { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-        .type-representante { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
-        .type-apoderado { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-
-        /* Dark mode type badge adjustments */
-        [data-theme="dark"] .type-propietario { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
-        [data-theme="dark"] .type-representante { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
-        [data-theme="dark"] .type-apoderado { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
-
-        .alert {
-            padding: 15px 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .alert-success {
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-        }
-
-        .alert-error {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #9ca3af;
-        }
-
-        /* Table responsive wrapper */
-        .table-wrapper {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        @media (max-width: 1200px) {
-            .actions {
-                gap: 4px;
-            }
-            
-            .btn-sm {
-                padding: 6px 10px;
-                font-size: 0.75rem;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .table {
-                font-size: 0.85rem;
-            }
-            
-            .actions {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            
-            .actions .btn {
-                width: 100%;
-            }
-            
-            .modal-content {
-                max-width: 95%;
-                margin: 10px;
-            }
-            
-            .modal-header h3 {
-                font-size: 1.1rem;
-            }
-            
-            .modal-body {
-                padding: 15px;
-                overflow-x: auto;
-            }
-            
-            /* Make tables in modal scrollable */
-            .modal-body table {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-                font-size: 0.85rem;
-            }
-            
-            .modal-body table th,
-            .modal-body table td {
-                padding: 8px;
-                font-size: 0.8rem;
-            }
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-        }
-
-        .modal.active { display: flex; }
-
+        /* Hide table, show cards */
+        table { display: none; }
+        .mobile-card { display: block; }
+        
         .modal-content {
-            background: var(--bg-secondary);
-            border-radius: 20px;
-            width: 100%;
-            max-width: 600px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
-            max-height: 90vh;
-            overflow-y: auto;
+            width: 95%;
+            max-width: 95%;
+            margin: 20px;
         }
+        
+        .actions { flex-direction: column; align-items: stretch; }
+        .actions .btn { width: 100%; }
+    }
 
-        .modal-header {
-            padding: 25px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    @media (max-width: 480px) {
+        .page-title { font-size: 1.2rem; }
+        .card-header { flex-direction: column; align-items: stretch; }
+        .pagination { flex-wrap: wrap; justify-content: center; }
+    }
 
-        .modal-header h3 {
-            color: var(--text-primary);
-            font-size: 1.2rem;
-        }
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+    }
 
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: #9ca3af;
-        }
+    .modal.active { display: flex; }
 
-        .modal-body { padding: 25px; }
+    .modal-content {
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 600px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        max-height: 90vh;
+        overflow-y: auto;
+    }
 
-        .modal-footer {
-            padding: 20px 25px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
+    .modal-header {
+        padding: 25px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 
-        .form-group { margin-bottom: 20px; }
+    .modal-header h3 {
+        color: var(--text-primary);
+        font-size: 1.2rem;
+    }
 
-        .form-group label {
-            display: block;
-            color: var(--text-primary);
-            font-weight: 500;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #9ca3af;
+    }
 
-        textarea.form-control {
-            min-height: 100px;
-            resize: vertical;
-            width: 100%;
-        }
+    .modal-body { padding: 25px; }
 
-        .detail-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
+    .modal-footer {
+        padding: 20px 25px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
 
-        .detail-item {
-            background: var(--bg-tertiary);
-            padding: 15px;
-            border-radius: 10px;
-        }
+    .form-group { margin-bottom: 20px; }
 
-        .detail-label {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-bottom: 5px;
-        }
+    .form-group label {
+        display: block;
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
 
-        .detail-value {
-            font-weight: 500;
-            color: var(--text-primary);
-        }
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+        width: 100%;
+    }
 
-        /* Apoderado Documentation Styles */
-        .apoderado-docs {
-            background: #fffbeb;
-            border: 1px solid #fcd34d;
-        }
-        .apoderado-docs strong {
-            color: #92400e;
-        }
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
 
-        [data-theme="dark"] .apoderado-docs {
-            background: rgba(245, 158, 11, 0.1);
-            border-color: rgba(245, 158, 11, 0.3);
-        }
-        [data-theme="dark"] .apoderado-docs strong {
-            color: #fbbf24;
-        }
+    .detail-item {
+        background: var(--bg-tertiary);
+        padding: 15px;
+        border-radius: 10px;
+    }
 
-        /* Hamburger Menu */
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 10px;
-        }
-        .hamburger span {
-            width: 25px;
-            height: 3px;
-            background: white;
-            border-radius: 2px;
-            transition: all 0.3s;
-        }
+    .detail-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+    }
 
-        /* Mobile Table Cards */
-        .mobile-card {
-            display: none;
-            background: var(--bg-secondary);
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: var(--card-shadow);
-            border-left: 4px solid var(--primary-blue);
-        }
-        .mobile-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 12px;
-        }
-        .mobile-card-title {
-            font-weight: 600;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-        }
-        .mobile-card-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--border-light);
-            font-size: 0.85rem;
-        }
-        .mobile-card-row:last-child { border-bottom: none; }
-        .mobile-card-label { color: var(--text-secondary); }
-        .mobile-card-value { font-weight: 500; color: var(--text-primary); }
-        .mobile-card-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
+    .detail-value {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    
+    /* Mobile Table Cards */
+    .mobile-card {
+        display: none;
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: var(--card-shadow);
+        border-left: 4px solid var(--primary-blue);
+    }
+    .mobile-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+    .mobile-card-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+    .mobile-card-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.85rem;
+    }
+    .mobile-card-row:last-child { border-bottom: none; }
+    .mobile-card-label { color: var(--text-secondary); }
+    .mobile-card-value { font-weight: 500; color: var(--text-primary); }
+    .mobile-card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+    }
+</style>
+@endpush
 
-        /* Responsive Breakpoints */
-        @media (max-width: 1200px) {
-            .filter-form { flex-wrap: wrap; }
-            .form-control { min-width: 150px; }
-        }
-
-        @media (max-width: 1024px) {
-            .card { overflow-x: auto; }
-            table { min-width: 900px; }
-            .truncate-text { max-width: 120px; }
-        }
-
-        @media (max-width: 768px) {
-            .hamburger { display: flex; }
-            
-            .navbar {
-                flex-wrap: wrap;
-                padding: 10px 15px;
-            }
-            
-            .navbar-brand span { font-size: 1rem; }
-            .navbar-brand img { height: 45px; width: auto; }
-            
-            .navbar-links {
-                display: none;
-                width: 100%;
-                flex-direction: column;
-                gap: 5px;
-                padding-top: 15px;
-                border-top: 1px solid rgba(255,255,255,0.1);
-                margin-top: 10px;
-            }
-            
-            .navbar-links.active { display: flex; }
-            
-            .navbar-link {
-                width: 100%;
-                text-align: center;
-                padding: 12px;
-            }
-            
-            .btn-logout {
-                width: 100%;
-                margin: 0;
-            }
-
-            .container { padding: 15px; }
-            .page-title { font-size: 1.4rem; }
-            .detail-grid { grid-template-columns: 1fr; }
-            
-            .filter-form {
-                width: 100%;
-            }
-            .filter-form .form-control {
-                flex: 1 1 100%;
-                min-width: 100%;
-            }
-            .filter-form .btn {
-                width: 100%;
-            }
-            
-            /* Hide table, show cards */
-            table { display: none; }
-            .mobile-card { display: block; }
-            
-            .modal-content {
-                width: 95%;
-                max-width: 95%;
-                margin: 20px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .navbar-brand span { display: none; }
-            .page-title { font-size: 1.2rem; }
-            .card-header { flex-direction: column; align-items: stretch; }
-            .pagination { flex-wrap: wrap; justify-content: center; }
-        }
-    </style>
-</head>
-
-<body>
-
-    <nav class="navbar">
-        <a href="{{ route('admin.dashboard') }}" class="navbar-brand">
-            <img src="{{ asset('LAPAZESTE(1).webp') }}" alt="Logo">
-            <span>Panel de Administración</span>
-        </a>
-        <button class="hamburger" onclick="toggleMenu()" aria-label="Menú">
-            <span></span><span></span><span></span>
-        </button>
-        <div class="navbar-links" id="navLinks">
-            <a href="{{ route('admin.dashboard') }}" class="navbar-link">Dashboard</a>
-            <a href="{{ route('admin.index') }}" class="navbar-link active">Declaraciones</a>
-            <a href="{{ route('admin.estados-cuenta') }}" class="navbar-link">Estados de Cuenta</a>
-            <a href="{{ route('admin.tramites') }}" class="navbar-link">Trámites</a>
-            @if(auth()->user()->isAdmin())
-                <a href="{{ route('admin.usuarios') }}" class="navbar-link">Usuarios</a>
-            @endif
-            <a href="{{ route('declaracion.create') }}" class="navbar-link">Formulario Público</a>
-            
-            <a href="{{ route('logout') }}" 
-               onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-               class="btn-logout">
-                Cerrar Sesión
-            </a>
-            
-            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
-                <span id="themeIcon">
-                    <!-- Default to Moon (Light Mode) -->
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </span>
-            </button>
-
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                @csrf
-            </form>
-        </div>
-    </nav>
-
+@section('content')
     <div class="container">
         <div class="page-header">
             <div>
@@ -785,528 +493,593 @@
 
                     <select name="estado" class="form-control" onchange="document.getElementById('filterForm').submit()">
                         <option value="">Todos los Estados</option>
-                        <option value="Pendiente" {{ request('estado') == 'Pendiente' ? 'selected' : '' }}>Pendiente</option>
-                        <option value="Aprobado" {{ request('estado') == 'Aprobado' ? 'selected' : '' }}>Aprobado</option>
-                        <option value="Observado" {{ request('estado') == 'Observado' ? 'selected' : '' }}>Observado</option>
-                        <option value="En Revisión" {{ request('estado') == 'En Revisión' ? 'selected' : '' }}>En Revisión</option>
-                        <option value="Denegado" {{ request('estado') == 'Denegado' ? 'selected' : '' }}>Denegado</option>
-                        <option value="Subsanado" {{ request('estado') == 'Subsanado' ? 'selected' : '' }}>Subsanado</option>
+                        <option value="pendiente" {{ request('estado') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                        <option value="en_proceso" {{ request('estado') == 'en_proceso' ? 'selected' : '' }}>En Proceso</option>
+                        <option value="observado" {{ request('estado') == 'observado' ? 'selected' : '' }}>Observado</option>
+                        <option value="subsanado" {{ request('estado') == 'subsanado' ? 'selected' : '' }}>Subsanado</option>
+                        <option value="aprobado" {{ request('estado') == 'aprobado' ? 'selected' : '' }}>Aprobado</option>
+                        <option value="emision_recibos" {{ request('estado') == 'emision_recibos' ? 'selected' : '' }}>Emisión de Recibos</option>
+                        <option value="envio_recibos" {{ request('estado') == 'envio_recibos' ? 'selected' : '' }}>Envío de Recibos</option>
+                        <option value="finalizado" {{ request('estado') == 'finalizado' ? 'selected' : '' }}>Finalizado</option>
+                        <option value="rechazado" {{ request('estado') == 'rechazado' ? 'selected' : '' }}>Rechazado</option>
                     </select>
 
-                    <select name="municipio" class="form-control" onchange="document.getElementById('filterForm').submit()">
-                        <option value="">Todos los Municipios</option>
-                        <option value="San Rafael Obrajuelo" {{ request('municipio') == 'San Rafael Obrajuelo' ? 'selected' : '' }}>San Rafael Obrajuelo</option>
-<option value="San Juan Nonualco" {{ request('municipio') == 'San Juan Nonualco' ? 'selected' : '' }}>San Juan Nonualco</option>
-                        <option value="Zacatecoluca" {{ request('municipio') == 'Zacatecoluca' ? 'selected' : '' }}>Zacatecoluca</option>
-                    </select>
+                    {{-- Obs #10: Filtro de años como input numérico --}}
+                    <div style="display:flex; align-items:center; gap:2px;">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnAnioMenos" title="Año anterior" style="padding:9px 12px; border-radius:8px 0 0 8px;">−</button>
+                        <input type="number" name="anio" id="anioInput"
+                            value="{{ request('anio') }}"
+                            min="2000" max="{{ date('Y') + 1 }}"
+                            placeholder="Año"
+                            class="form-control"
+                            style="width:85px; text-align:center; border-radius:0; border-left:none; border-right:none;"
+                            onchange="document.getElementById('filterForm').submit()">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnAnioMas" title="Año siguiente" style="padding:9px 12px; border-radius:0 8px 8px 0;">+</button>
+                    </div>
 
-                    <select name="anio" class="form-control" onchange="document.getElementById('filterForm').submit()">
-                        <option value="">Todos los Años</option>
-                        @foreach($aniosDisponibles as $anio)
-                            <option value="{{ $anio }}" {{ request('anio') == $anio ? 'selected' : '' }}>{{ $anio }}</option>
-                        @endforeach
-                    </select>
-
-                    @if(request()->hasAny(['search', 'estado', 'anio', 'municipio', 'fecha_rango']))
-                        <a href="{{ route('admin.index') }}" class="btn btn-outline">Limpiar</a>
+                    @if(request()->anyFilled(['search', 'fecha_rango', 'estado', 'anio']))
+                        <a href="{{ route('admin.index') }}" class="btn btn-outline btn-sm">Limpiar</a>
                     @endif
                     
-                    <a href="{{ route('admin.export', request()->query()) }}" class="btn btn-outline" style="background: #10b981; color: white; border-color: #10b981;">
+                    <a href="{{ route('admin.export', request()->query()) }}" class="btn btn-export">
                         📊 Exportar CSV
                     </a>
                 </form>
             </div>
 
             <div class="table-wrapper">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Contribuyente</th>
-                        <th>Razón Social</th>
-                        <th>NIT/DUI</th>
-                        <th>Municipio</th>
-                        <th>Año</th>
-                        <th>Monto</th>
-                        <th>Estado</th>
-                        <th>Fecha</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($declaraciones as $declaracion)
+                <table>
+                    <thead>
                         <tr>
-                            <td>#{{ $declaracion->id }}</td>
-                            <td>
-                                @php
-                                    $tipo = $declaracion->tipo_solicitante ?? 'propietario';
-                                    $tipoLabel = ucfirst($tipo);
-                                    $tipoClass = 'type-' . $tipo;
-                                @endphp
-                                <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-                                    <span class="truncate-text" title="{{ $declaracion->nombre_contribuyente }}" style="font-weight: 500;">
-                                        {{ $declaracion->nombre_contribuyente }}
+                            <th>Código</th>
+                            <th>Contribuyente</th>
+                            <th>Razón Social</th>
+                            <th>NIT/DUI</th>
+                            <th>Distrito</th>
+                            <th>Correo</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($declaraciones as $declaracion)
+                            <tr>
+                                <td style="white-space: nowrap; font-weight: 500;">{{ $declaracion->codigo_seguimiento }}</td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+                                        <span class="truncate-text" title="{{ $declaracion->nombre_contribuyente }}" style="font-weight: 500;">
+                                            {{ $declaracion->nombre_contribuyente }}
+                                        </span>
+                                        @php $tipo = $declaracion->tipo_solicitante ?? 'propietario'; @endphp
+                                        <span class="type-badge type-{{ $tipo }}">{{ ucfirst($tipo) }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="truncate-text text-muted" title="{{ $declaracion->razon_social ?? '-' }}">
+                                        {{ $declaracion->razon_social ?? '-' }}
                                     </span>
-                                    <span class="type-badge {{ $tipoClass }}" title="{{ $tipoLabel }}">
-                                        {{ $tipoLabel }}
+                                </td>
+                                <td style="white-space: nowrap;">{{ $declaracion->nit_dui }}</td>
+                                <td>{{ $declaracion->municipio_residencia_fiscal }}</td>
+                                <td>
+                                    <span class="truncate-text" title="{{ $declaracion->correo }}">{{ $declaracion->correo }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ $declaracion->estado }}">
+                                        {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
                                     </span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="truncate-text text-muted" title="{{ $declaracion->razon_social }}">
-                                    {{ $declaracion->razon_social ?? '-' }}
-                                </span>
-                            </td>
-                            <td style="white-space: nowrap;">{{ $declaracion->nit_dui }}</td>
-                            <td>{{ $declaracion->municipio_residencia_fiscal ?? '-' }}</td>
-                            <td>{{ $declaracion->anio }}</td>
-                            <td class="monto" style="white-space: nowrap;">
-                                ${{ number_format($declaracion->monto_activo, 2) }}
-                            </td>
-<td>
-                                <span class="badge badge-{{ strtolower(str_replace(' ', '-', $declaracion->estado)) }}">
-                                    {{ $declaracion->estado }}
-                                </span>
-                                @if($declaracion->respuestas && $declaracion->respuestas->count() > 0 && $declaracion->estado === 'En Revisión')
-                                    <span class="badge" style="background: #f59e0b; color: white; margin-left: 5px;" title="Tiene {{ $declaracion->respuestas->count() }} respuesta(s) pendiente(s) de revisar">
-                                        📩 {{ $declaracion->respuestas->count() }}
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="text-muted" style="white-space: nowrap;">
-                                {{ $declaracion->created_at->format('d/m/Y H:i') }}
-                            </td>
-                            <td>
-                                <div class="actions">
-                                    <button class="btn btn-outline btn-sm" 
-                                        onclick="openDetailModal({{ $declaracion->id }})"
-                                        title="Ver Detalles">
-                                        Ver
-                                    </button>
-                                    <a href="{{ route('admin.download', $declaracion->id) }}" 
-                                        class="btn btn-outline btn-sm" title="Descargar PDF">
-                                        PDF
-                                    </a>
-                                    @if($declaracion->estado === 'Subsanado')
-                                        <button class="btn btn-outline btn-sm"
-                                            onclick="openCorrecionesModal({{ $declaracion->id }})"
-                                            title="Ver Correcciones"
-                                            style="background: #e0e7ff; color: #4338ca; border-color: #c7d2fe;">
-                                            Correcciones
-                                        </button>
+                                    @if($declaracion->comprobante_pago && in_array($declaracion->estado_pago, ['recibido', 'verificado']))
+                                        <span class="badge badge-pagado" title="Comprobante de pago recibido">✓ Pagado</span>
                                     @endif
-                                    <button class="btn btn-primary btn-sm"
-                                        onclick="openStatusModal({{ $declaracion->id }}, '{{ $declaracion->estado }}', '{{ addslashes($declaracion->observaciones ?? '') }}')"
-                                        title="Cambiar Estado">
-                                        Estado
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="10" class="empty-state">
-                                No hay declaraciones que coincidan con los filtros.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                                    @if($declaracion->respuestas->count() > 0)
+                                        <div style="margin-top: 5px; font-size: 0.75rem; color: var(--primary-blue);">
+                                            ↩ Respondido
+                                        </div>
+                                    @endif
+                                </td>
+                                <td class="text-muted" style="white-space: nowrap;">{{ $declaracion->created_at->format('d/m/Y') }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="btn btn-outline btn-sm" onclick="openDetailModal({{ $declaracion->id }})" title="Ver Detalles">Ver</button>
+                                        @if($declaracion->comprobante_pago)
+                                            <a href="{{ Storage::url($declaracion->comprobante_pago) }}" target="_blank" class="btn btn-outline btn-sm" title="Ver Comprobante"
+                                                style="background: #ecfdf5; color: #047857; border-color: #a7f3d0;">💳</a>
+                                        @endif
+                                        <button class="btn btn-primary btn-sm" onclick="openStatusModal({{ $declaracion->id }})" title="Cambiar Estado">Estado</button>
+                                        <a href="{{ route('admin.download', $declaracion->id) }}" target="_blank" class="btn btn-outline btn-sm" title="Descargar PDF">PDF</a>
+                                    </div>
+                                    @if($declaracion->correcciones->count() > 0)
+                                        <div style="margin-top: 5px;">
+                                            <button class="btn btn-sm" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; width: 100%; font-size: 0.75rem;" onclick="openCorreccionesModal({{ $declaracion->id }})">
+                                                📋 Ver Correcciones
+                                            </button>
+                                        </div>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9">
+                                    <div class="empty-state">
+                                        <div style="font-size: 3rem; margin-bottom: 20px;">📂</div>
+                                        <h3>No se encontraron declaraciones</h3>
+                                        <p>Intenta ajustar los filtros de búsqueda</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-
-            <!-- Mobile Cards (visible only on mobile) -->
-            <div class="mobile-cards-container">
-                @forelse($declaraciones as $declaracion)
+            
+            <!-- Mobile Cards -->
+            <div class="mobile-only" style="padding: 15px; display: none;">
+                @foreach($declaraciones as $declaracion)
                     <div class="mobile-card">
                         <div class="mobile-card-header">
-                            <div class="mobile-card-title">{{ $declaracion->nombre_contribuyente }}</div>
-                            <span class="badge badge-{{ strtolower(str_replace(' ', '-', $declaracion->estado)) }}">
-                                {{ $declaracion->estado }}
-                            </span>
+                            <span class="mobile-card-title">#{{ $declaracion->id }} - {{ $declaracion->nombre_contribuyente }}</span>
+                            <span class="badge badge-{{ $declaracion->estado }}">{{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}</span>
                         </div>
                         <div class="mobile-card-row">
-                            <span class="mobile-card-label">Código</span>
-                            <span class="mobile-card-value">{{ $declaracion->codigo_seguimiento }}</span>
-                        </div>
-                        <div class="mobile-card-row">
-                            <span class="mobile-card-label">NIT/DUI</span>
+                            <span class="mobile-card-label">NIT/DUI:</span>
                             <span class="mobile-card-value">{{ $declaracion->nit_dui }}</span>
                         </div>
-                        <div class="mobile-card-row">
-                            <span class="mobile-card-label">Municipio</span>
-                            <span class="mobile-card-value">{{ $declaracion->municipio_residencia_fiscal ?? '-' }}</span>
+                         <div class="mobile-card-row">
+                            <span class="mobile-card-label">Municipio:</span>
+                            <span class="mobile-card-value">{{ $declaracion->municipio_residencia_fiscal }}</span>
                         </div>
                         <div class="mobile-card-row">
-                            <span class="mobile-card-label">Monto</span>
-                            <span class="mobile-card-value" style="color: var(--primary-blue);">${{ number_format($declaracion->monto_activo, 2) }}</span>
+                            <span class="mobile-card-label">Monto:</span>
+                            <span class="mobile-card-value">${{ number_format($declaracion->monto_activo, 2) }}</span>
                         </div>
                         <div class="mobile-card-row">
-                            <span class="mobile-card-label">Fecha</span>
+                            <span class="mobile-card-label">Fecha:</span>
                             <span class="mobile-card-value">{{ $declaracion->created_at->format('d/m/Y') }}</span>
                         </div>
                         <div class="mobile-card-actions">
-                            <button class="btn btn-outline btn-sm" onclick="openDetailModal({{ $declaracion->id }})">Ver</button>
-                            <a href="{{ route('admin.download', $declaracion->id) }}" class="btn btn-outline btn-sm">PDF</a>
-                            @if($declaracion->estado === 'Subsanado')
-                                <button class="btn btn-outline btn-sm"
-                                    onclick="openCorrecionesModal({{ $declaracion->id }})"
-                                    style="background: #e0e7ff; color: #4338ca; border-color: #c7d2fe;">
-                                    Correcciones
-                                </button>
+                             <button onclick="openModal({{ $declaracion->id }}, '{{ $declaracion->estado }}', '{{ $declaracion->observaciones }}')" class="btn btn-primary btn-sm">
+                                Gestionar
+                            </button>
+                            <a href="{{ route('admin.download', $declaracion->id) }}" target="_blank" class="btn btn-outline btn-sm">
+                                Ver PDF
+                            </a>
+                            @if($declaracion->comprobante_pago)
+                                <a href="{{ Storage::url($declaracion->comprobante_pago) }}" target="_blank" class="btn btn-outline btn-sm">
+                                   Ver Pago
+                                </a>
                             @endif
-                            <button class="btn btn-primary btn-sm" onclick="openStatusModal({{ $declaracion->id }}, '{{ $declaracion->estado }}', '{{ addslashes($declaracion->observaciones ?? '') }}')">Estado</button>
                         </div>
                     </div>
-                @empty
-                    <div class="mobile-card" style="text-align: center; color: #64748b;">
-                        No hay declaraciones que coincidan con los filtros.
-                    </div>
-                @endforelse
+                @endforeach
             </div>
 
             @if($declaraciones->hasPages())
-                <div style="padding: 20px 25px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="color: #64748b; font-size: 0.9rem;">
-                        Mostrando {{ $declaraciones->firstItem() }} a {{ $declaraciones->lastItem() }} de {{ $declaraciones->total() }} declaraciones
-                    </div>
-                    <div style="display: flex; gap: 5px;">
-                        @if($declaraciones->onFirstPage())
-                            <span class="btn btn-outline btn-sm" style="opacity: 0.5; cursor: not-allowed;">Anterior</span>
-                        @else
-                            <a href="{{ $declaraciones->previousPageUrl() }}" class="btn btn-outline btn-sm">Anterior</a>
-                        @endif
-
-                        @foreach($declaraciones->getUrlRange(1, $declaraciones->lastPage()) as $page => $url)
-                            @if($page == $declaraciones->currentPage())
-                                <span class="btn btn-primary btn-sm">{{ $page }}</span>
-                            @else
-                                <a href="{{ $url }}" class="btn btn-outline btn-sm">{{ $page }}</a>
-                            @endif
-                        @endforeach
-
-                        @if($declaraciones->hasMorePages())
-                            <a href="{{ $declaraciones->nextPageUrl() }}" class="btn btn-outline btn-sm">Siguiente</a>
-                        @else
-                            <span class="btn btn-outline btn-sm" style="opacity: 0.5; cursor: not-allowed;">Siguiente</span>
-                        @endif
-                    </div>
+                <div style="padding: 15px 20px; border-top: 1px solid var(--border-color);">
+                    {{ $declaraciones->links() }}
                 </div>
             @endif
-        </div>
-    </div>
 
-    <!-- Modal: Detalles -->
-    <div class="modal" id="detailModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Detalles de Declaración</h3>
-                <button class="modal-close" onclick="closeDetailModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="detail-grid" id="detailContent"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeDetailModal()">Cerrar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal: Cambiar Estado -->
-    <div class="modal" id="statusModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Actualizar Estado</h3>
-                <button class="modal-close" onclick="closeStatusModal()">&times;</button>
-            </div>
-            <form id="statusForm" method="POST" enctype="multipart/form-data">
-                @csrf
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label for="estado">Nuevo Estado</label>
-                        <select name="estado" id="estado" class="form-control" required style="width: 100%;">
-                            <option value="Pendiente">Pendiente</option>
-                            <option value="Aprobado">Aprobado</option>
-                            <option value="Observado">Observado</option>
-                            <option value="En Revisión">En Revisión</option>
-                            <option value="Denegado">Denegado</option>
-                            <option value="Subsanado">Subsanado</option>
-                        </select>
+            {{-- Obs #11 - Leyenda de estados --}}
+            <div style="padding:15px 20px; border-top:1px solid var(--border-color); background:var(--bg-tertiary);">
+                <details>
+                    <summary style="cursor:pointer; font-size:0.85rem; font-weight:600; color:var(--text-secondary); user-select:none;">ℹ️ Guía de Estados</summary>
+                    <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; font-size:0.8rem;">
+                        <span><span class="badge badge-pendiente">Pendiente</span> — Recibida, pendiente de revisión</span>
+                        <span><span class="badge badge-en_proceso">En Proceso</span> — Siendo revisada por el equipo</span>
+                        <span><span class="badge badge-observado">Observado</span> — Requiere corrección del contribuyente</span>
+                        <span><span class="badge badge-subsanado">Subsanado</span> — Contribuyente respondió/corrigió</span>
+                        <span><span class="badge badge-aprobado">Aprobado</span> — Declaración aprobada, pendiente de recibos</span>
+                        <span><span class="badge badge-emision_recibos">Emisión de Recibos</span> — Generando recibos de pago</span>
+                        <span><span class="badge badge-envio_recibos">Envío de Recibos</span> — Recibos enviados al contribuyente</span>
+                        <span><span class="badge badge-finalizado">Finalizado</span> — Proceso completamente concluido</span>
+                        <span><span class="badge badge-rechazado">Rechazado</span> — Declaración no procedente</span>
+                        <span style="color:var(--primary-blue); font-style:italic;">↩ Respondido — El contribuyente adjuntó una respuesta a la observación (sub-indicador)</span>
                     </div>
-                    <div class="form-group">
-                        <label for="observaciones">Observaciones (opcional)</label>
-                        <textarea name="observaciones" id="observaciones" class="form-control"
-                            placeholder="Ingrese observaciones..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="archivo_adjunto">Adjuntar PDF (opcional)</label>
-                        <input type="file" name="archivo_adjunto" id="archivo_adjunto" 
-                            class="form-control" accept=".pdf"
-                            style="padding: 8px;">
-                        <small style="color: #64748b; font-size: 0.8rem; margin-top: 5px; display: block;">
-                            Formato permitido: PDF. Máximo 5MB.
-                        </small>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeStatusModal()">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Guardar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal: Ver Correcciones -->
-    <div class="modal" id="correcionesModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>📝 Correcciones Realizadas</h3>
-                <button class="modal-close" onclick="closeCorrecionesModal()">&times;</button>
+                </details>
             </div>
-            <div class="modal-body">
-                <p style="color: #64748b; margin-bottom: 20px; font-size: 0.9rem;">
-                    A continuación se muestran los campos que el contribuyente modificó al reenviar la declaración:
-                </p>
-                <div id="correcionesContent">
-                    <div style="text-align: center; padding: 40px; color: #9ca3af;">
-                        Cargando correcciones...
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeCorrecionesModal()">Cerrar</button>
-            </div>
-        </div>
-    </div>
 
-    <script>
-        // Live Search with debounce
-        let searchTimeout;
-        const searchInput = document.getElementById('searchInput');
-        const filterForm = document.getElementById('filterForm');
+    <!-- Modales -->
+    @include('partials.modales.modal-detalle-declaracion')
+    @include('partials.modales.modal-estado-declaracion')
+    @include('partials.modales.modal-correcciones-declaracion')
+@endsection
 
-        if (searchInput) {
-            searchInput.addEventListener('input', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(() => {
-                    filterForm.submit();
-                }, 500); // Wait 500ms after user stops typing
-            });
+@push('scripts')
+<script>
+    // Pasar datos de PHP a JS
+    const declaracionesData = @json($declaraciones->items());
+
+    function openStatusModal(id) {
+        const d = declaracionesData.find(i => i.id === id);
+        if (!d) return;
+
+        document.getElementById('statusId').textContent = id;
+        document.getElementById('statusForm').action = `/admin/${id}/status`;
+        
+        // Reset form
+        document.getElementById('statusForm').reset();
+        
+        // Set values
+        const estadoSelect = document.getElementById('estadoSelect');
+        estadoSelect.value = d.estado;
+        
+        const obs = document.getElementById('observaciones');
+        obs.value = d.observaciones || '';
+        
+        toggleArchivoField();
+        
+        document.getElementById('statusModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeStatusModal() {
+        document.getElementById('statusModal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    function openDetailModal(id) {
+        const d = declaracionesData.find(i => i.id === id);
+        if (!d) return;
+
+        document.getElementById('detailId').textContent = '#' + id;
+        document.getElementById('detailModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        loadDetails(d);
+    }
+
+    function closeDetailModal() {
+        document.getElementById('detailModal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    function openCorreccionesModal(id) {
+        const d = declaracionesData.find(i => i.id === id);
+        if (!d) return;
+
+        document.getElementById('correccionesId').textContent = id;
+        document.getElementById('correccionesModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        loadCorrecciones(d);
+    }
+
+    function closeCorreccionesModal() {
+        document.getElementById('correccionesModal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    function toggleArchivoField() {
+        const estado = document.getElementById('estadoSelect').value;
+        const archivoField = document.getElementById('archivoField');
+        
+        // Mostrar campo de archivo para estados relevantes
+        if (['emision_recibos', 'envio_recibos', 'finalizado', 'aprobado'].includes(estado)) {
+            archivoField.style.display = 'block';
+        } else {
+            archivoField.style.display = 'none';
         }
+    }
 
-        // Global data for modals
-        const declaracionesData = @json($declaraciones->items());
+    // Status label mapping
+    const statusLabels = {
+        pendiente: 'Pendiente',
+        en_proceso: 'En Proceso',
+        aprobado: 'Aprobado',
+        rechazado: 'Rechazado',
+        observado: 'Observado',
+        subsanado: 'Subsanado',
+        emision_recibos: 'Emisión de Recibos',
+        envio_recibos: 'Envío de Recibos',
+        finalizado: 'Finalizado'
+    };
 
-        function openDetailModal(id) {
-            // Find declaration by ID (loose comparison for string/int safety)
-            const data = declaracionesData.find(d => d.id == id);
-            
-            if (!data) {
-                console.error('Declaración no encontrada:', id);
-                return;
-            }
+    function getStatusLabel(estado) {
+        const labels = {
+            'pendiente': 'Pendiente', 
+            'en_proceso': 'En Proceso', 
+            'aprobado': 'Aprobado',
+            'rechazado': 'Rechazado', 
+            'observado': 'Observado', 
+            'subsanado': 'Subsanado',
+            'emision_recibos': 'Emisión de Recibos', 
+            'envio_recibos': 'Envío de Recibos',
+            'finalizado': 'Finalizado'
+        };
+        return labels[estado] || estado.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
 
-            const content = document.getElementById('detailContent');
-            content.innerHTML = `
+    function loadDetails(d) {
+        const container = document.getElementById('declaracionDetails');
+        
+        let html = `
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Código</div>
+                    <div class="detail-value">${d.codigo_seguimiento}</div>
+                </div>
                 <div class="detail-item">
                     <div class="detail-label">Contribuyente</div>
-                    <div class="detail-value">${data.nombre_contribuyente}</div>
+                    <div class="detail-value">${d.nombre_contribuyente}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Razón Social</div>
-                    <div class="detail-value">${data.razon_social || '-'}</div>
+                    <div class="detail-value">${d.razon_social || '-'}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Nombre Comercial</div>
-                    <div class="detail-value">${data.nombre_comercial || '-'}</div>
+                    <div class="detail-value">${d.nombre_comercial || '-'}</div>
                 </div>
                 <div class="detail-item">
-                    <div class="detail-label">NIT/DUI</div>
-                    <div class="detail-value">${data.nit_dui}</div>
+                    <div class="detail-label">NIT / DUI</div>
+                    <div class="detail-value">${d.nit_dui}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">NRC</div>
-                    <div class="detail-value">${data.nrc}</div>
+                    <div class="detail-value">${d.nrc || '-'}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Municipio</div>
-                    <div class="detail-value">${data.distrito_fiscal || '-'}</div>
+                    <div class="detail-value">${d.municipio_residencia_fiscal || '-'}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Distrito</div>
-                    <div class="detail-value">${data.municipio_residencia_fiscal || '-'}</div>
+                    <div class="detail-value">${d.distrito_fiscal || '-'}</div>
                 </div>
-                <div class="detail-item">
+                <div class="detail-item" style="grid-column: span 2;">
                     <div class="detail-label">Dirección</div>
-                    <div class="detail-value">${data.direccion_establecimiento}</div>
+                    <div class="detail-value">${d.direccion_establecimiento}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Año Declarado</div>
-                    <div class="detail-value">${data.anio}</div>
+                    <div class="detail-value">${d.anio}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Monto de Activo</div>
-                    <div class="detail-value">$${parseFloat(data.monto_activo).toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                    <div class="detail-value">$${parseFloat(d.monto_activo).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Correo</div>
-                    <div class="detail-value">${data.correo}</div>
+                    <div class="detail-value">${d.correo}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Estado</div>
-                    <div class="detail-value"><span class="badge badge-${data.estado.toLowerCase()}">${data.estado}</span></div>
-                </div>
-                <div class="detail-item">
-                     <div class="detail-label">Tipo Solicitante</div>
-                     <div class="detail-value" style="text-transform: capitalize;">${data.tipo_solicitante || 'Propietario'}</div>
-                </div>
-                <div class="detail-item">
-                     <div class="detail-label">Declaración y Balance</div>
-                     <div class="detail-value">
-                        <a href="/admin/${data.id}/download?type=declaracion" target="_blank" class="btn btn-sm" style="text-decoration:none; background: var(--bg-tertiary); color: var(--primary-blue); border: 1px solid var(--primary-blue);">Ver PDF</a>
-                     </div>
-                </div>
-                ${data.tipo_solicitante === 'apoderado' ? `
-                <div class="detail-item apoderado-docs" style="grid-column: span 2;">
-                    <strong style="display:block; margin-bottom:10px;">Documentación Apoderado</strong>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        ${data.archivo_dui_apoderado ? `<a href="/admin/${data.id}/download?type=dui" target="_blank" class="btn btn-sm btn-outline"> Ver DUI</a>` : ''}
-                        ${data.archivo_poder ? `<a href="/admin/${data.id}/download?type=poder" target="_blank" class="btn btn-sm btn-outline"> Ver Poder</a>` : ''}
-                        ${data.archivo_autorizacion ? `<a href="/admin/${data.id}/download?type=autorizacion" target="_blank" class="btn btn-sm btn-outline"> Ver Autorización</a>` : ''}
+                    <div class="detail-value">
+                        <span class="badge badge-${d.estado}">${getStatusLabel(d.estado)}</span>
+                         @if($declaracion->comprobante_pago && in_array($declaracion->estado_pago, ['recibido', 'verificado']))
+                            <span class="badge badge-pagado" title="Comprobante de pago recibido">✓ Pagado</span>
+                        @endif
                     </div>
                 </div>
-                ` : ''}
-                ${data.observaciones ? `
-                <div class="detail-item" style="grid-column: span 2;">
-                    <div class="detail-label">Observaciones</div>
-                    <div class="detail-value">${data.observaciones}</div>
+                <div class="detail-item">
+                    <div class="detail-label">Tipo Solicitante</div>
+                    <div class="detail-value" style="text-transform: capitalize;">${d.tipo_solicitante ?? 'Propietario'}</div>
                 </div>
-                ` : ''}
+                 <div class="detail-item">
+                    <div class="detail-label">Declaración y Balance</div>
+                    <div class="detail-value">
+                        <a href="/admin/${d.id}/download" target="_blank" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 5px;">
+                            📄 Ver PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Documentación Legal (Expanded)
+        if (d.tipo_solicitante === 'apoderado' || d.tipo_solicitante === 'representante') {
+            html += `
+                <div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">Documentación Legal (${d.tipo_solicitante})</div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             `;
-            document.getElementById('detailModal').classList.add('active');
-        }
-
-        function closeDetailModal() {
-            document.getElementById('detailModal').classList.remove('active');
-        }
-
-        function openStatusModal(id, estado, observaciones) {
-            document.getElementById('statusForm').action = "{{ url('admin') }}/" + id + '/status';
-            document.getElementById('estado').value = estado;
-            document.getElementById('observaciones').value = observaciones || '';
-            document.getElementById('statusModal').classList.add('active');
-        }
-
-        function closeStatusModal() {
-            document.getElementById('statusModal').classList.remove('active');
-        }
-
-        document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', function(e) {
-                if (e.target === this) this.classList.remove('active');
-            });
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
-            }
-        });
-
-        function openCorrecionesModal(declaracionId) {
-            const modal = document.getElementById('correcionesModal');
-            const content = document.getElementById('correcionesContent');
             
-            // Mostrar modal con loading
-            content.innerHTML = `
-                <div style="text-align: center; padding: 40px; color: #9ca3af;">
-                    <div style="font-size: 2rem; margin-bottom: 10px;">⏳</div>
-                    Cargando correcciones...
+            if (d.archivo_dui_apoderado) {
+                html += `<a href="/admin/declaracion/${d.id}/download?type=dui" target="_blank" class="btn btn-outline btn-sm">📄 DUI Apoderado</a>`;
+            }
+            if (d.archivo_poder) {
+                html += `<a href="/admin/declaracion/${d.id}/download?type=poder" target="_blank" class="btn btn-outline btn-sm">⚖️ Poder Legal</a>`;
+            }
+             if (d.archivo_autorizacion) {
+                html += `<a href="/admin/declaracion/${d.id}/download?type=autorizacion" target="_blank" class="btn btn-outline btn-sm">✍️ Autorización</a>`;
+            }
+            
+            html += `</div></div>`;
+        }
+
+        // Comprobante de Pago (Consistent UI)
+        if (d.comprobante_pago) {
+            html += `
+                <div style="margin-top: 20px; padding: 15px; background: #f0fdf4; border-radius: 10px; border: 1px solid #86efac;">
+                    <div style="font-weight: 600; margin-bottom: 10px; color: #166534;">💳 Comprobante de Pago</div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 1.5rem;">🧾</span>
+                        <div>
+                            <div style="font-weight: 500;">Comprobante adjunto</div>
+                            <div style="font-size: 0.8rem; color: #166534;">Estado: ${d.estado_pago || 'Pendiente de verificación'}</div>
+                        </div>
+                        <a href="/storage/${d.comprobante_pago}" target="_blank" class="btn btn-outline btn-sm" style="margin-left: auto; background: white;">Ver Comprobante</a>
+                    </div>
                 </div>
             `;
-            modal.classList.add('active');
+        }
+        
+        // Historial de Respuestas
+        if (d.respuestas && d.respuestas.length > 0) {
+             html += `<div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <h4 style="margin-bottom: 10px; color: var(--primary-blue);">Historial de Respuestas</h4>`;
+             
+             d.respuestas.forEach(resp => {
+                 html += `
+                    <div style="background: var(--bg-primary); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">${new Date(resp.created_at).toLocaleString()}</div>
+                        <div style="margin-top: 5px;">${resp.mensaje}</div>
+                        ${resp.archivo_path ? `<a href="/storage/${resp.archivo_path}" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.85rem;">📎 Ver Archivo Adjunto</a>` : ''}
+                    </div>
+                 `;
+             });
+             html += `</div>`;
+        }
 
-            // Fetch correcciones via AJAX
-            fetch(`{{ url('admin') }}/${declaracionId}/correcciones`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.correcciones && data.correcciones.length > 0) {
-                        let html = '<table style="width: 100%; border-collapse: collapse;">';
-                        html += '<thead><tr>';
-                        html += '<th style="padding: 12px; text-align: left; background: var(--bg-tertiary); border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Campo</th>';
-                        html += '<th style="padding: 12px; text-align: left; background: var(--bg-tertiary); border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Valor Anterior</th>';
-                        html += '<th style="padding: 12px; text-align: left; background: var(--bg-tertiary); border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Valor Nuevo</th>';
-                        html += '</tr></thead><tbody>';
-
-                        data.correcciones.forEach((correccion, index) => {
-                            html += `<tr style="${index % 2 === 0 ? 'background: var(--bg-tertiary);' : ''}">`;
-                            html += `<td style="padding: 12px; border-bottom: 1px solid var(--border-light); font-weight: 600; color: var(--text-primary);">${correccion.campo}</td>`;
-                            html += `<td style="padding: 12px; border-bottom: 1px solid var(--border-light); color: #ef4444;">${correccion.valor_anterior || '-'}</td>`;
-                            html += `<td style="padding: 12px; border-bottom: 1px solid var(--border-light); color: #10b981; font-weight: 500;">${correccion.valor_nuevo || '-'}</td>`;
-                            html += '</tr>';
-                        });
-
-                        html += '</tbody></table>';
-                        content.innerHTML = html;
-                    } else {
-                        content.innerHTML = `
-                            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
-                                <div style="font-size: 2rem; margin-bottom: 10px;">📋</div>
-                                No se encontraron correcciones registradas.
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    content.innerHTML = `
-                        <div style="text-align: center; padding: 40px; color: #ef4444;">
-                            <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
-                            Error al cargar las correcciones. Por favor intente nuevamente.
+        // Historial de Cambios de Estado
+        if (d.historial && d.historial.length > 0) {
+            html += `<div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <h4 style="margin-bottom: 10px; color: var(--primary-blue);">📋 Historial de Cambios</h4>`;
+            
+            d.historial.slice().reverse().forEach(h => {
+                const fecha = formatDate(h.created_at);
+                const usuario = h.user ? h.user.name : 'Sistema';
+                html += `
+                    <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--primary-blue);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-weight: 500; font-size: 0.85rem;">${usuario}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">${fecha}</span>
                         </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
+                            <span class="badge badge-${h.estado_anterior}" style="font-size: 0.7rem;">${getStatusLabel(h.estado_anterior)}</span>
+                            <span style="color: var(--text-secondary);">→</span>
+                            <span class="badge badge-${h.estado_nuevo}" style="font-size: 0.7rem;">${getStatusLabel(h.estado_nuevo)}</span>
+                        </div>
+                        ${h.descripcion ? `<div style="margin-top: 6px; font-size: 0.8rem; color: var(--text-secondary);">${h.descripcion}</div>` : ''}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        container.innerHTML = html;
+    }
+
+    function loadCorrecciones(d) {
+        const container = document.getElementById('correccionesContent');
+        
+        if (d.correcciones && d.correcciones.length > 0) {
+            const groups = {};
+            d.correcciones.forEach(corr => {
+                const dateKey = formatDate(corr.created_at);
+                if (!groups[dateKey]) {
+                    groups[dateKey] = [];
+                }
+                groups[dateKey].push(corr);
+            });
+
+            let html = '';
+            
+            // Sort keys descending (newest first)
+            // We use a simple strategy: since dateKey is formatted string, sorting might be tricky.
+            // But usually we want the latest corrections shown first.
+            // Since `d.correcciones` usually comes sorted from DB, we can preserve order.
+            // Let's use the order of keys appearing in the groups object.
+            
+            for (const date of Object.keys(groups)) {
+                html += `
+                    <div style="margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+                        <div style="background: var(--bg-secondary); padding: 10px; font-weight: 500;">
+                            Corrección del ${date}
+                        </div>
+                        <div style="padding: 15px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--border-color);">
+                                        <th style="padding: 8px; text-align: left; color: var(--text-secondary);">Campo</th>
+                                        <th style="padding: 8px; text-align: left; color: var(--text-secondary);">Antes</th>
+                                        <th style="padding: 8px; text-align: left; color: var(--text-secondary);">Después</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+                
+                groups[date].forEach(item => {
+                    html += `
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 8px; font-weight: 500;">${item.campo}</td>
+                            <td style="padding: 8px; color: #ef4444; background: #fef2f2;">${item.valor_anterior || '-'}</td>
+                            <td style="padding: 8px; color: #22c55e; background: #f0fdf4;">${item.valor_nuevo || '-'}</td>
+                        </tr>
                     `;
                 });
-        }
-
-        function closeCorrecionesModal() {
-            document.getElementById('correcionesModal').classList.remove('active');
-        }
-
-
-        function toggleMenu() {
-            document.querySelector('.navbar-links').classList.toggle('active');
-        }
-
-        function toggleTheme() {
-            const html = document.documentElement;
-            const currentTheme = html.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
-            html.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            updateThemeIcon(newTheme);
-        }
-
-        function updateThemeIcon(theme) {
-            const icon = document.getElementById('themeIcon');
-            if (icon) {
-                if (theme === 'dark') {
-                    // Show Sun (to switch to Light)
-                    icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
-                } else {
-                    // Show Moon (to switch to Dark)
-                    icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
-                }
+                
+                html += `</tbody></table></div></div>`;
             }
+            
+            container.innerHTML = html;
+        } else {
+            container.innerHTML = '<div class="empty-state"><p>No hay registro de correcciones.</p></div>';
         }
+    }
 
-        function loadTheme() {
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            updateThemeIcon(savedTheme);
+    function formatDate(dateString) {
+        let date = new Date(dateString);
+        const now = new Date();
+        
+        // Si la fecha es futura (diferencia mayor a 5 minutos por si acaso), asumimos que es UTC y restamos 6 horas
+        if (date > new Date(now.getTime() + 5 * 60000)) {
+            date = new Date(date.getTime() - 6 * 60 * 60 * 1000);
         }
+        
+        return date.toLocaleString('es-SV', { 
+            year: 'numeric', 
+            month: '2-digit', 
+            day: '2-digit', 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: true 
+        });
+    }
 
-        // Initialize theme
-        loadTheme();
-    </script>
-</body>
-</html>
+    // Close modal on click outside
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('detailModal')) {
+            closeDetailModal();
+        }
+        if (event.target == document.getElementById('statusModal')) {
+            closeStatusModal();
+        }
+        if (event.target == document.getElementById('correccionesModal')) {
+            closeCorreccionesModal();
+        }
+    }
+    
+    // Check mobile view for table
+    function checkMobileView() {
+        if (window.innerWidth <= 768) {
+            document.querySelector('.mobile-only').style.display = 'block';
+        } else {
+             document.querySelector('.mobile-only').style.display = 'none';
+        }
+    }
+    
+    window.addEventListener('resize', checkMobileView);
+    checkMobileView();
+
+    // Botones de año +/- (Obs #10)
+    const anioInput = document.getElementById('anioInput');
+    if (anioInput) {
+        document.getElementById('btnAnioMenos')?.addEventListener('click', function() {
+            const currentVal = parseInt(anioInput.value) || new Date().getFullYear();
+            anioInput.value = Math.max(2000, currentVal - 1);
+            document.getElementById('filterForm').submit();
+        });
+        document.getElementById('btnAnioMas')?.addEventListener('click', function() {
+            const currentVal = parseInt(anioInput.value) || new Date().getFullYear() - 1;
+            anioInput.value = Math.min(new Date().getFullYear() + 1, currentVal + 1);
+            document.getElementById('filterForm').submit();
+        });
+    }
+
+    // Debounced search (400ms) - matching Trámites
+    let searchTimeout;
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                document.getElementById('filterForm').submit();
+            }, 400);
+        });
+    }
+</script>
+@endpush
+

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\Declaracion;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Attachment;
+use Illuminate\Queue\SerializesModels;
+
+class EnvioArchivosMailable extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public Declaracion $declaracion;
+    public ?string $archivoAdjunto;
+
+    public function __construct(Declaracion $declaracion, ?string $archivoAdjunto = null)
+    {
+        $this->declaracion = $declaracion;
+        $this->archivoAdjunto = $archivoAdjunto;
+    }
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(
+            subject: 'Documentos Adjuntos - Alcaldía La Paz Este',
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(
+            view: 'emails.envio-archivos',
+        );
+    }
+
+    public function attachments(): array
+    {
+        if ($this->archivoAdjunto && file_exists($this->archivoAdjunto)) {
+            return [
+                Attachment::fromPath($this->archivoAdjunto)
+                    ->as('Documentos_Alcaldia.pdf')
+                    ->withMime('application/pdf'),
+            ];
+        }
+
+        return [];
+    }
+}

@@ -31,25 +31,25 @@
 
             <!-- Status Badge -->
             <div style="text-align: center; margin-bottom: 25px;">
-                @if($declaracion->estado === 'Aprobado')
+                @if($declaracion->estado === 'aprobado')
                     <span
                         style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; padding: 12px 30px; border-radius: 30px; font-size: 18px; font-weight: 700; display: inline-block;">
                         ✓ APROBADO
                     </span>
-                @elseif($declaracion->estado === 'Observado')
+                @elseif($declaracion->estado === 'observado')
                     <span
                         style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); color: #1e40af; padding: 12px 30px; border-radius: 30px; font-size: 18px; font-weight: 700; display: inline-block;">
                         ! OBSERVADO
                     </span>
-                @elseif($declaracion->estado === 'Denegado')
+                @elseif($declaracion->estado === 'rechazado')
                     <span
                         style="background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%); color: #991b1b; padding: 12px 30px; border-radius: 30px; font-size: 18px; font-weight: 700; display: inline-block;">
-                        ✕ DENEGADO
+                        ✕ RECHAZADO
                     </span>
                 @else
                     <span
-                        style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e; padding: 12px 30px; border-radius: 30px; font-size: 18px; font-weight: 700; display: inline-block;">
-                        ⏳ PENDIENTE
+                        style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e; padding: 12px 30px; border-radius: 30px; font-size: 18px; font-weight: 700; display: inline-block; text-transform: uppercase;">
+                        ⏳ {{ str_replace('_', ' ', $declaracion->estado) }}
                     </span>
                 @endif
             </div>
@@ -100,7 +100,7 @@
                 </div>
             @endif
 
-            @if($declaracion->estado === 'Aprobado')
+            @if($declaracion->estado === 'aprobado')
                 <div
                     style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-radius: 12px; padding: 20px; margin-bottom: 25px; border-left: 4px solid #10b981;">
                     <p style="color: #166534; margin: 0; font-size: 14px; line-height: 1.6;">
@@ -108,7 +108,35 @@
                         Su declaración ha sido aprobada exitosamente. Gracias por cumplir con sus obligaciones tributarias.
                     </p>
                 </div>
-            @elseif($declaracion->estado === 'Observado')
+
+                <!-- Payment Info -->
+                <div style="background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%); border-radius: 12px; padding: 20px; margin-bottom: 25px; border-left: 4px solid #f59e0b;">
+                    <h4 style="color: #854d0e; margin: 0 0 12px 0; font-size: 15px; font-weight: 700;">💳 Información de Pago</h4>
+                    <p style="color: #713f12; margin: 0 0 10px 0; font-size: 13px; line-height: 1.6;">
+                        <strong>Si desea pagar en efectivo puede pagar en la Alcaldía.</strong><br>
+                        Los siguientes métodos de pago son: transferencia, depósito y cheque.
+                    </p>
+                    <div style="background: white; border-radius: 8px; padding: 15px; border: 1px solid #fef08a; margin-bottom: 12px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            {{-- <tr>
+                                <td style="padding: 4px 0; color: #92400e; font-size: 12px;">Banco</td>
+                                <td style="padding: 4px 0; color: #1e293b; font-size: 12px; font-weight: 600; text-align: right;">Solicitar a Tesorería</td>
+                            </tr> --}}
+                            <tr>
+                                <td style="padding: 4px 0; color: #92400e; font-size: 12px;">Correo a consultar</td>
+                                <td style="padding: 4px 0; color: #1e293b; font-size: 12px; font-weight: 600; text-align: right;">Escribir a este correo: tributaria@lapazeste.gob.sv</td>
+                            </tr>
+                            {{-- <tr>
+                                <td style="padding: 4px 0; color: #92400e; font-size: 12px;">Referencia</td>
+                                <td style="padding: 4px 0; color: #1e293b; font-size: 12px; font-weight: 600; text-align: right;">{{ $declaracion->codigo_seguimiento }}</td>
+                            </tr> --}}
+                        </table>
+                    </div>
+                    <p style="color: #713f12; margin: 12px 0 0 0; font-size: 13px; line-height: 1.6;">
+                        Una vez realizado el pago, suba su comprobante ingresando a nuestro sitio web en la sección <strong>"Subir Comprobante de Pago"</strong> con su código de seguimiento.
+                    </p>
+                </div>
+            @elseif($declaracion->estado === 'observado')
                 <div
                     style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-radius: 12px; padding: 20px; margin-bottom: 25px; border-left: 4px solid #3b82f6;">
                     <p style="color: #1e40af; margin: 0; font-size: 14px; line-height: 1.6;">
@@ -135,7 +163,7 @@
                         </a>
                     </div>
                 </div>
-            @elseif($declaracion->estado === 'Denegado')
+            @elseif($declaracion->estado === 'rechazado')
                 <div
                     style="background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%); border-radius: 12px; padding: 20px; margin-bottom: 25px; border-left: 4px solid #ef4444;">
                     <p style="color: #991b1b; margin: 0; font-size: 14px; line-height: 1.6;">

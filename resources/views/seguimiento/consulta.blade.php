@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +8,7 @@
     <style>
         :root {
             --primary-dark: #02042a;
-             --primary-navy: #191b53;
+            --primary-navy: #191b53;
             --primary-blue: #195fd3;
         }
 
@@ -30,7 +29,7 @@
             border-radius: 20px;
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
             overflow: hidden;
-            max-width: 500px;
+            max-width: 520px;
             width: 100%;
         }
 
@@ -52,9 +51,7 @@
             font-size: 0.9rem;
         }
 
-        .card-body {
-            padding: 40px 30px;
-        }
+        .card-body { padding: 40px 30px; }
 
         .alert {
             padding: 12px 16px;
@@ -69,9 +66,7 @@
             border: 1px solid #fecaca;
         }
 
-        .form-group {
-            margin-bottom: 25px;
-        }
+        .form-group { margin-bottom: 25px; }
 
         .form-group label {
             display: block;
@@ -98,8 +93,57 @@
             box-shadow: 0 0 0 4px rgba(25, 95, 211, 0.1);
         }
 
-        .form-control::placeholder {
-            color: #9ca3af;
+        .form-control::placeholder { color: #9ca3af; }
+
+        /* Grupo de input con prefijo fijo (Obs #9) */
+        .input-prefix-group {
+            display: flex;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .input-prefix-group:focus-within {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(25, 95, 211, 0.1);
+        }
+        .input-prefix {
+            background: #f1f5f9;
+            color: var(--primary-navy);
+            font-weight: 700;
+            padding: 14px 16px;
+            white-space: nowrap;
+            font-size: 0.95rem;
+            border-right: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            user-select: none;
+            min-width: 70px;
+            justify-content: center;
+        }
+        .input-prefix-field {
+            flex: 1;
+            padding: 14px 16px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            font-family: monospace;
+            letter-spacing: 0.03em;
+            background: white;
+            color: #111;
+        }
+        .prefix-hint {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+        .prefix-hint code {
+            background: #f3f4f6;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--primary-navy);
         }
 
         .btn {
@@ -125,10 +169,6 @@
             box-shadow: 0 6px 20px rgba(25, 95, 211, 0.4);
         }
 
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
         .help-text {
             font-size: 0.85rem;
             color: #64748b;
@@ -146,22 +186,19 @@
             font-size: 0.9rem;
         }
 
-        .back-link a:hover {
-            text-decoration: underline;
-        }
+        .back-link a:hover { text-decoration: underline; }
 
         @media (max-width: 600px) {
-            .card-body { padding: 30px 20px; }
+            .card-body { padding: 25px 18px; }
+            .card-header h1 { font-size: 1.4rem; }
         }
     </style>
 </head>
-
 <body>
-
     <div class="tracking-card">
         <div class="card-header">
-            <h1>Consultar Seguimiento</h1>
-            <p>Ingrese sus datos para ver el estado de su declaración</p>
+            <h1>🔍 Consultar Seguimiento</h1>
+            <p>Ingrese sus datos para ver el estado de su declaración, trámite o estado de cuenta</p>
         </div>
 
         <div class="card-body">
@@ -171,33 +208,113 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('seguimiento.verificar') }}">
+            <form method="POST" action="{{ route('seguimiento.verificar') }}" id="seguimientoForm">
                 @csrf
 
+                {{-- NIT/DUI con indicación de formato (Obs #9) --}}
                 <div class="form-group">
-                    <label for="nit_dui">NIT/DUI</label>
-                    <input type="text" id="nit_dui" name="nit_dui" class="form-control"
-                        placeholder="Ej: 0614-250896-101-2" value="{{ old('nit_dui') }}" required autofocus>
-                    <p class="help-text">Ingrese su NIT o DUI tal como lo registró en su declaración</p>
+                    <label for="nit_dui">NIT / DUI <span style="color:#ef4444;">*</span></label>
+                    <input
+                        type="text"
+                        id="nit_dui"
+                        name="nit_dui"
+                        class="form-control"
+                        placeholder="0614-250896-101-2  ó  00000000-7"
+                        value="{{ old('nit_dui') }}"
+                        required
+                        autofocus
+                        autocomplete="off"
+                        maxlength="20"
+                        style="font-family: monospace; letter-spacing: 0.05em;"
+                    >
+                    <p class="help-text">
+                        Formato NIT: <code>0000-000000-000-0</code> &nbsp;|&nbsp; Formato DUI: <code>00000000-0</code>
+                    </p>
                 </div>
 
+                {{-- Código de seguimiento con prefijo visible (Obs #9) --}}
                 <div class="form-group">
-                    <label for="codigo_seguimiento">Código de Seguimiento</label>
-                    <input type="text" id="codigo_seguimiento" name="codigo_seguimiento" class="form-control"
-                        placeholder=" Ej: DECL-2026-00123" value="{{ old('codigo_seguimiento') }}" required>
-                    <p class="help-text">Este código fue enviado a su correo al registrar la declaración</p>
+                    <label>Código de Seguimiento <span style="color:#ef4444;">*</span></label>
+                    <div class="input-prefix-group">
+                        <span class="input-prefix" id="prefixDisplay">DECL-</span>
+                        <input
+                            type="text"
+                            id="codigo_correlativo"
+                            class="input-prefix-field"
+                            placeholder="2026-00093"
+                            autocomplete="off"
+                            maxlength="30"
+                        >
+                    </div>
+                    {{-- Campo oculto que se envía al servidor --}}
+                    <input type="hidden" name="codigo_seguimiento" id="codigo_seguimiento">
+                    <p class="prefix-hint">
+                        Ingrese solo el número correlativo, ej: <code>2026-00093</code>. El prefijo se agrega automáticamente.<br>
+                        También puede ingresar el código completo: <code>DECL-2026-00093</code>, <code>TR-XXXXXXXX</code>, <code>EC-XXXXXXXX</code>
+                    </p>
                 </div>
 
                 <button type="submit" class="btn btn-primary">
-                    Consultar Estado
+                    🔍 Consultar Estado
                 </button>
             </form>
 
             <div class="back-link">
-                <a href="{{ route('declaracion.create') }}">← Volver al formulario de declaración</a>
+                <a href="/">← Volver a la página principal</a>
             </div>
         </div>
     </div>
 
+    <script>
+        const codigoInput   = document.getElementById('codigo_correlativo');
+        const codigoHidden  = document.getElementById('codigo_seguimiento');
+        const prefixDisplay = document.getElementById('prefixDisplay');
+
+        const prefixes      = ['DECL-', 'TR-', 'EC-'];
+        const defaultPrefix = 'DECL-';
+
+        /** Detecta si el usuario está escribiendo un código con prefijo propio */
+        function detectPrefix(val) {
+            const upper = val.toUpperCase();
+            for (const p of prefixes) {
+                if (upper.startsWith(p)) {
+                    prefixDisplay.textContent = p;
+                    return p;
+                }
+            }
+            prefixDisplay.textContent = defaultPrefix;
+            return defaultPrefix;
+        }
+
+        codigoInput.addEventListener('input', function () {
+            detectPrefix(this.value);
+        });
+
+        document.getElementById('seguimientoForm').addEventListener('submit', function (e) {
+            const rawVal = codigoInput.value.trim();
+            const upper  = rawVal.toUpperCase();
+
+            const hasPrefixAlready = prefixes.some(p => upper.startsWith(p));
+            const fullCode = hasPrefixAlready ? rawVal : (prefixDisplay.textContent + rawVal);
+
+            codigoHidden.value = fullCode;
+
+            if (!rawVal) {
+                e.preventDefault();
+                codigoInput.focus();
+            }
+        });
+
+        // Restaurar estado si hay old() value
+        @if(old('codigo_seguimiento'))
+        (function () {
+            const oldVal = '{{ old("codigo_seguimiento") }}';
+            const prefix = prefixes.find(p => oldVal.toUpperCase().startsWith(p)) || defaultPrefix;
+            prefixDisplay.textContent = prefix;
+            codigoInput.value         = oldVal.substring(prefix.length);
+            codigoHidden.value        = oldVal;
+        })();
+        @endif
+    </script>
 </body>
 </html>

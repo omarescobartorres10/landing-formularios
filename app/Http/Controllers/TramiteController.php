@@ -49,10 +49,12 @@ class TramiteController extends Controller
 
         switch ($tipo) {
             case 'acta_catastral':
+                $rules['nit_dui'] = 'required|string|max:20';
                 $rules['direccion'] = 'required|string|max:500';
                 $rules['matricula_inmueble'] = 'required|string|max:100';
                 $rules['archivo_dui'] = 'required|file|mimes:pdf|max:5120';
                 $rules['archivo_escritura'] = 'required|file|mimes:pdf|max:5120';
+                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
                 $mensajes['direccion.required'] = 'La dirección del inmueble es obligatoria.';
                 $mensajes['matricula_inmueble.required'] = 'La matrícula del inmueble es obligatoria.';
                 $mensajes['archivo_dui.required'] = 'La copia del DUI es obligatoria.';
@@ -60,11 +62,13 @@ class TramiteController extends Controller
                 break;
 
             case 'constancia_no_jurisdiccion':
+                $rules['nit_dui'] = 'required|string|max:20';
                 $rules['direccion'] = 'required|string|max:500';
                 $rules['matricula_inmueble'] = 'required|string|max:100';
                 $rules['archivo_dui'] = 'required|file|mimes:pdf|max:5120';
                 $rules['archivo_escritura'] = 'required|file|mimes:pdf|max:5120';
                 $rules['archivo_solvencia_municipal'] = 'required|file|mimes:pdf|max:5120';
+                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
                 $mensajes['direccion.required'] = 'La dirección del inmueble es obligatoria.';
                 $mensajes['matricula_inmueble.required'] = 'La matrícula del inmueble es obligatoria.';
                 $mensajes['archivo_dui.required'] = 'La copia del DUI es obligatoria.';
@@ -135,14 +139,14 @@ class TramiteController extends Controller
                 $rules['razon_social'] = 'required|string|max:200';
                 $rules['nombre_comercial'] = 'nullable|string|max:150';
                 $rules['nrc'] = 'nullable|string|max:50';
-                $rules['cantidad_postes'] = 'required|integer|min:1';
-                $rules['metros_lineales_cable'] = 'required|numeric|min:0.01';
+                $rules['cantidad_postes'] = 'nullable|integer|min:1|required_without:metros_lineales_cable';
+                $rules['metros_lineales_cable'] = 'nullable|numeric|min:0.01|required_without:cantidad_postes';
                 $rules['archivo_plano'] = 'required|file|mimes:pdf|max:5120';
                 $mensajes['direccion.required'] = 'La dirección de instalación es obligatoria.';
                 $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
                 $mensajes['razon_social.required'] = 'La razón social es obligatoria.';
-                $mensajes['cantidad_postes.required'] = 'La cantidad de postes es obligatoria.';
-                $mensajes['metros_lineales_cable.required'] = 'Los metros lineales de cable son obligatorios.';
+                $mensajes['cantidad_postes.required_without'] = 'Debe indicar la cantidad de postes o los metros lineales de cable (al menos uno).';
+                $mensajes['metros_lineales_cable.required_without'] = 'Debe indicar los metros lineales de cable o la cantidad de postes (al menos uno).';
                 $mensajes['archivo_plano.required'] = 'El plano de instalación es obligatorio.';
                 break;
         }
@@ -272,7 +276,11 @@ class TramiteController extends Controller
         $tramites = $query->paginate(20);
         $tipos = Tramite::TIPOS;
 
-        return view('declaracion.admin-tramites', compact('tramites', 'tipos'));
+        return view('declaracion.admin-tramites', compact('tramites', 'tipos'))->with([
+            'notifDeclaraciones' => \App\Models\Declaracion::whereIn('estado', ['pendiente', 'subsanado'])->count(),
+            'notifTramites' => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifEstadosCuenta' => \App\Models\EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+        ]);
     }
 
     /**
@@ -281,8 +289,9 @@ class TramiteController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'estado' => 'required|in:pendiente,en_proceso,completado,rechazado',
+            'estado' => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
             'observaciones' => 'nullable|string|max:1000',
+            'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
         $tramite = Tramite::findOrFail($id);
@@ -302,7 +311,66 @@ class TramiteController extends Controller
             'observaciones' => $request->observaciones,
         ]);
 
+        // Enviar email de notificación
+        try {
+            $archivoAdjunto = null;
+            if ($request->hasFile('archivo_adjunto')) {
+                $archivoAdjunto = $request->file('archivo_adjunto')->getRealPath();
+            }
+
+            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+            $copias = array_map('trim', $copias);
+
+            Mail::to($tramite->correo)
+                ->bcc($copias)
+                ->send(new \App\Mail\TramiteEstadoActualizado($tramite, $archivoAdjunto));
+        } catch (\Exception $e) {
+            \Log::error("Error enviando email de actualización de trámite: " . $e->getMessage());
+        }
+
         return back()->with('success', 'Estado del trámite actualizado correctamente.');
+    }
+
+    /**
+     * Reenviar recibo al contribuyente
+     */
+    public function reenviarRecibo($id)
+    {
+        $tramite = Tramite::findOrFail($id);
+
+        if (!$tramite->comprobante_pago) {
+            return response()->json(['message' => 'Este trámite no tiene comprobante de pago.'], 400);
+        }
+
+        try {
+            $comprobantePath = storage_path('app/public/' . $tramite->comprobante_pago);
+
+            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+            $copias = array_map('trim', $copias);
+
+            // Update status to envio_recibos
+            $estadoAnterior = $tramite->estado;
+            $tramite->estado = 'envio_recibos';
+            $tramite->save();
+
+            // Log status change
+            HistorialTramite::create([
+                'tramite_id' => $tramite->id,
+                'user_id' => Auth::id(),
+                'estado_anterior' => $estadoAnterior,
+                'estado_nuevo' => 'envio_recibos',
+                'observaciones' => 'Recibo reenviado al contribuyente',
+            ]);
+
+            Mail::to($tramite->correo)
+                ->bcc($copias)
+                ->send(new \App\Mail\TramiteEstadoActualizado($tramite, file_exists($comprobantePath) ? $comprobantePath : null));
+
+            return response()->json(['message' => 'Recibo reenviado exitosamente a ' . $tramite->correo]);
+        } catch (\Exception $e) {
+            \Log::error("Error reenviando recibo: " . $e->getMessage());
+            return response()->json(['message' => 'Error al reenviar: ' . $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -338,56 +406,125 @@ class TramiteController extends Controller
     }
 
     /**
+     * Dashboard con estadísticas y gráficas
+     */
+    public function dashboard()
+    {
+        // Estadísticas generales
+        $stats = [
+            'total' => Tramite::count(),
+            'pendientes' => Tramite::where('estado', 'pendiente')->count(),
+            'en_proceso' => Tramite::where('estado', 'en_proceso')->count(),
+            'observados' => Tramite::where('estado', 'observado')->count(),
+            'finalizados' => Tramite::where('estado', 'finalizado')->count(),
+            // Agrupamos otros estados como "En Trámite" o similar si se desea, 
+            // pero para los cards principales usaremos estos.
+            'hoy' => Tramite::whereDate('created_at', today())->count(),
+        ];
+
+        // Datos para gráfica de estados (pie chart)
+        $chartEstados = [
+            'labels' => ['Pendiente', 'En Proceso', 'Observado', 'Finalizado', 'Rechazado'],
+            'data' => [
+                $stats['pendientes'], 
+                $stats['en_proceso'], 
+                $stats['observados'], 
+                $stats['finalizados'],
+                Tramite::where('estado', 'rechazado')->count()
+            ],
+            'colors' => ['#f59e0b', '#3b82f6', '#f97316', '#10b981', '#ef4444']
+        ];
+
+        // Trámites por mes (últimos 6 meses)
+        $porMes = Tramite::selectRaw('MONTH(created_at) as mes, YEAR(created_at) as anio, COUNT(*) as total')
+            ->whereRaw('created_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)')
+            ->groupByRaw('YEAR(created_at), MONTH(created_at)')
+            ->orderByRaw('YEAR(created_at), MONTH(created_at)')
+            ->get();
+
+        // Tipos más solicitados
+        $porTipo = Tramite::selectRaw('tipo, COUNT(*) as total')
+            ->groupBy('tipo')
+            ->orderByDesc('total')
+            ->take(5)
+            ->get();
+
+        // Últimos 5 trámites recientes
+        $recientes = Tramite::orderBy('created_at', 'desc')->take(5)->get();
+
+        // Conteos para notification badges (mismos que en adminIndex)
+        $notifDeclaraciones = \App\Models\Declaracion::whereIn('estado', ['pendiente', 'subsanado'])->count();
+        $notifTramites = Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count();
+        $notifEstadosCuenta = \App\Models\EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count();
+
+        $tipos = Tramite::TIPOS;
+
+        return view('declaracion.admin-tramites-dashboard', compact(
+            'stats', 
+            'chartEstados', 
+            'porMes',
+            'porTipo',
+            'recientes',
+            'tipos',
+            'notifDeclaraciones',
+            'notifTramites',
+            'notifEstadosCuenta'
+        ));
+    }
+
+    /**
      * Exportar trámites a CSV
      */
     public function exportCsv(Request $request)
     {
+        $filename = "tramites_" . date('Y-m-d_His') . ".csv";
+        
         $query = Tramite::query()->orderByDesc('created_at');
 
-        if ($request->filled('tipo')) {
-            $query->where('tipo', $request->tipo);
+        if ($request->filled('tipo')) $query->where('tipo', $request->tipo);
+        if ($request->filled('estado')) $query->where('estado', $request->estado);
+        if ($request->filled('buscar')) {
+            $search = $request->buscar;
+            $query->where(function ($q) use ($search) {
+                $q->where('nombre_solicitante', 'like', "%{$search}%")
+                  ->orWhere('codigo_seguimiento', 'like', "%{$search}%")
+                  ->orWhere('nit_dui', 'like', "%{$search}%");
+            });
         }
-        if ($request->filled('estado')) {
-            $query->where('estado', $request->estado);
-        }
-
-        $user = auth()->user();
-        if ($user->rol === 'delegado' && $user->distrito) {
-            $query->where('distrito', $user->distrito);
-        }
-
-        $tramites = $query->get();
 
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="tramites_' . date('Y-m-d') . '.csv"',
+            "Content-type" => "text/csv",
+            "Content-Disposition" => "attachment; filename=$filename",
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0"
         ];
 
-        $callback = function () use ($tramites) {
+        $columns = [
+            'Código', 'Tipo', 'Solicitante', 'Correo', 'Teléfono', 
+            'NIT/DUI', 'Distrito', 'Dirección', 'Estado', 'Fecha Creación'
+        ];
+
+        $callback = function() use ($query, $columns) {
             $file = fopen('php://output', 'w');
-            // BOM para Excel
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($file, $columns);
 
-            fputcsv($file, [
-                'Código', 'Tipo', 'Estado', 'Solicitante', 'Correo',
-                'Distrito', 'Dirección', 'NIT/DUI', 'Razón Social', 'Fecha',
-            ]);
-
-            foreach ($tramites as $t) {
-                fputcsv($file, [
-                    $t->codigo_seguimiento,
-                    Tramite::TIPOS[$t->tipo] ?? $t->tipo,
-                    ucfirst(str_replace('_', ' ', $t->estado)),
-                    $t->nombre_solicitante,
-                    $t->correo,
-                    $t->distrito,
-                    $t->direccion,
-                    $t->nit_dui,
-                    $t->razon_social,
-                    $t->created_at->format('d/m/Y H:i'),
-                ]);
-            }
-
+            $query->chunk(100, function($tramites) use ($file) {
+                foreach ($tramites as $t) {
+                    fputcsv($file, [
+                        $t->codigo_seguimiento,
+                        $t->nombre_tipo,
+                        $t->nombre_solicitante,
+                        $t->correo,
+                        $t->telefono ?? 'N/A',
+                        $t->nit_dui,
+                        $t->distrito,
+                        $t->direccion ?? 'N/A',
+                        ucfirst(str_replace('_', ' ', $t->estado)),
+                        $t->created_at->format('Y-m-d H:i:s')
+                    ]);
+                }
+            });
             fclose($file);
         };
 

@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Declaracion;
+use App\Models\Tramite;
+use App\Models\EstadoCuenta;
 use App\Models\HistorialDeclaracion;
 use App\Mail\EstadoActualizado;
+use App\Mail\EnvioArchivosMailable;
+use App\Mail\DeclaracionFinalizadaMailable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -20,18 +24,18 @@ class AdminController extends Controller
         // Estadísticas generales
         $stats = [
             'total' => Declaracion::count(),
-            'pendientes' => Declaracion::where('estado', 'Pendiente')->count(),
-            'aprobadas' => Declaracion::where('estado', 'Aprobado')->count(),
-            'observadas' => Declaracion::where('estado', 'Observado')->count(),
-            'denegadas' => Declaracion::where('estado', 'Denegado')->count(),
+            'pendientes' => Declaracion::where('estado', 'pendiente')->count(),
+            'aprobadas' => Declaracion::where('estado', 'aprobado')->count(),
+            'observadas' => Declaracion::where('estado', 'observado')->count(),
+            'denegadas' => Declaracion::where('estado', 'rechazado')->count(),
             'monto_total' => Declaracion::sum('monto_activo'),
             'monto_promedio' => Declaracion::avg('monto_activo') ?? 0,
-            'monto_aprobado' => Declaracion::where('estado', 'Aprobado')->sum('monto_activo'),
+            'monto_aprobado' => Declaracion::where('estado', 'aprobado')->sum('monto_activo'),
         ];
 
         // Datos para gráfica de estados (pie chart)
         $chartEstados = [
-            'labels' => ['Pendientes', 'Aprobadas', 'Observadas', 'Denegadas'],
+            'labels' => ['Pendientes', 'Aprobadas', 'Observadas', 'Rechazadas'],
             'data' => [$stats['pendientes'], $stats['aprobadas'], $stats['observadas'], $stats['denegadas']],
             'colors' => ['#f59e0b', '#10b981', '#3b82f6', '#ef4444']
         ];
@@ -52,12 +56,69 @@ class AdminController extends Controller
         // Últimas 5 declaraciones recientes
         $recientes = Declaracion::orderBy('created_at', 'desc')->take(5)->get();
 
+        // Conteos para notification badges
+        $notifDeclaraciones = Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count();
+        $notifTramites = Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count();
+        $notifEstadosCuenta = EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count();
+
+        // --- TRÁMITES DATA ---
+
+        // Estadísticas Trámites
+        $tramitesStats = [
+            'total'      => Tramite::count(),
+            'pendientes' => Tramite::where('estado', 'pendiente')->count(),
+            'en_proceso' => Tramite::where('estado', 'en_proceso')->count(),
+            'observados' => Tramite::where('estado', 'observado')->count(),
+            'finalizados'=> Tramite::where('estado', 'finalizado')->count(),
+            'hoy'        => Tramite::whereDate('created_at', today())->count(),
+        ];
+
+        // Datos para gráfica de estados Trámites
+        $tramitesChartEstados = [
+            'labels' => ['Pendiente', 'En Proceso', 'Observado', 'Finalizado', 'Rechazado'],
+            'data'   => [
+                $tramitesStats['pendientes'],
+                $tramitesStats['en_proceso'],
+                $tramitesStats['observados'],
+                $tramitesStats['finalizados'],
+                Tramite::where('estado', 'rechazado')->count()
+            ],
+            'colors' => ['#f59e0b', '#3b82f6', '#f97316', '#10b981', '#ef4444']
+        ];
+
+        // Trámites por mes (últimos 6 meses)
+        $tramitesPorMes = Tramite::selectRaw('MONTH(created_at) as mes, YEAR(created_at) as anio, COUNT(*) as total')
+            ->whereRaw('created_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)')
+            ->groupByRaw('YEAR(created_at), MONTH(created_at)')
+            ->orderByRaw('YEAR(created_at), MONTH(created_at)')
+            ->get();
+
+        // Tipos de trámite más solicitados
+        $tramitesPorTipo = Tramite::selectRaw('tipo, COUNT(*) as total')
+            ->groupBy('tipo')
+            ->orderByDesc('total')
+            ->take(5)
+            ->get();
+
+        // Últimos 5 trámites recientes
+        $tramitesRecientes = Tramite::orderBy('created_at', 'desc')->take(5)->get();
+        $tramitesTipos = Tramite::TIPOS;
+
         return view('declaracion.admin-dashboard', compact(
             'stats', 
             'chartEstados', 
             'porMunicipio', 
             'porMes',
-            'recientes'
+            'recientes',
+            'notifDeclaraciones',
+            'notifTramites',
+            'notifEstadosCuenta',
+            'tramitesStats',
+            'tramitesChartEstados',
+            'tramitesPorMes',
+            'tramitesPorTipo',
+            'tramitesRecientes',
+            'tramitesTipos'
         ));
     }
 
@@ -66,7 +127,7 @@ class AdminController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Declaracion::orderBy('created_at', 'desc');
+        $query = Declaracion::with('historial.user')->orderBy('created_at', 'desc');
 
         // Filtro por estado
         if ($request->filled('estado')) {
@@ -107,8 +168,8 @@ class AdminController extends Controller
             });
         }
 
-        // Cargar respuestas para indicador visual
-        $query->with('respuestas');
+        // Cargar respuestas y correcciones
+        $query->with(['respuestas', 'correcciones']);
 
         // Paginación de 15 declaraciones por página
         $declaraciones = $query->paginate(15)->withQueryString();
@@ -121,15 +182,61 @@ class AdminController extends Controller
         return view('declaracion.admin-list', compact(
             'declaraciones', 
             'aniosDisponibles'
-        ));
+        ))->with([
+            'notifDeclaraciones'  => Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifTramites'       => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifEstadosCuenta'  => EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+        ]);
+    }
+
+    /**
+     * Módulo de Reportería — listado de declaraciones con acceso a PDF
+     * Obs #6
+     */
+    public function reportes(Request $request)
+    {
+        $query = Declaracion::query();
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('nombre_contribuyente', 'like', "%{$s}%")
+                  ->orWhere('razon_social', 'like', "%{$s}%")
+                  ->orWhere('nit_dui', 'like', "%{$s}%")
+                  ->orWhere('codigo_seguimiento', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->estado);
+        }
+
+        if ($request->filled('anio')) {
+            $query->where('anio', $request->anio);
+        }
+
+        $declaraciones = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+
+        $stats = [
+            'total'       => Declaracion::count(),
+            'finalizadas' => Declaracion::where('estado', 'finalizado')->count(),
+            'aprobadas'   => Declaracion::where('estado', 'aprobado')->count(),
+            'monto_total' => Declaracion::sum('monto_activo'),
+        ];
+
+        return view('declaracion.admin-reportes', compact('declaraciones', 'stats'))->with([
+            'notifDeclaraciones'  => Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifTramites'       => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifEstadosCuenta'  => EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+        ]);
     }
 
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'estado' => 'required|in:Pendiente,Aprobado,Observado,Denegado,En Revisión,Subsanado',
+            'estado' => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
             'observaciones' => 'nullable|string|max:1000',
-            'archivo_adjunto' => 'nullable|file|mimes:pdf|max:5120', // 5MB max
+            'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240', // 10MB max
         ]);
 
         $declaracion = Declaracion::findOrFail($id);
@@ -159,25 +266,34 @@ class AdminController extends Controller
             'descripcion' => $request->observaciones,
         ]);
 
-        // Enviar notificación por correo con archivo adjunto opcional
-        $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
-        $copias = array_map('trim', $copias);
+        // Enviar notificación por correo
+        try {
+            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+            $copias = array_map('trim', $copias);
+            
+            $mail = Mail::to($declaracion->correo);
+            $rutaArchivo = $archivoPath ? storage_path('app/public/' . $archivoPath) : null;
 
-        // SIEMPRE se envía correo, en todos los estados
-        $mail = Mail::to($declaracion->correo);
-        
-        if ($archivoPath) {
-            $mail->bcc($copias)->send(new EstadoActualizado($declaracion, storage_path('app/public/' . $archivoPath)));
-        } else {
-            $mail->bcc($copias)->send(new EstadoActualizado($declaracion));
+            if ($declaracion->estado === 'envio_recibos' || $declaracion->estado === 'emision_recibos') {
+                // Correo de envío de archivos (Factura/Recibo)
+                $mail->bcc($copias)->send(new \App\Mail\EnvioArchivosMailable($declaracion, $rutaArchivo));
+            } elseif ($declaracion->estado === 'finalizado') {
+                // Correo de finalización
+                $mail->bcc($copias)->send(new \App\Mail\DeclaracionFinalizadaMailable($declaracion, $rutaArchivo));
+            } else {
+                // Correo genérico de actualización
+                $mail->bcc($copias)->send(new EstadoActualizado($declaracion, $rutaArchivo));
+            }
+        } catch (\Exception $e) {
+            \Log::error("Error enviando email de actualización de declaración: " . $e->getMessage());
         }
 
         // Mensaje diferente para el admin según el estado
         $mensaje = 'Estado actualizado correctamente. Se ha enviado una notificación al contribuyente.';
-        if ($declaracion->estado === 'Observado') {
+        if ($declaracion->estado === 'observado') {
             $mensaje .= ' El contribuyente podrá editar y corregir su declaración.';
-        } elseif ($declaracion->estado === 'Denegado') {
-            $mensaje .= ' La declaración ha sido denegada. El proceso ha finalizado y el contribuyente deberá iniciar una nueva declaración desde cero.';
+        } elseif ($declaracion->estado === 'rechazado') {
+            $mensaje .= ' La declaración ha sido rechazada. El proceso ha finalizado y el contribuyente deberá iniciar una nueva declaración desde cero.';
         }
 
         return back()->with('success', $mensaje);

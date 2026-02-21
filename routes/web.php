@@ -7,6 +7,7 @@ use App\Http\Controllers\SeguimientoController;
 use App\Http\Controllers\EstadoCuentaController;
 use App\Http\Controllers\TramiteController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ComprobantePagoController;
 
 // Landing page - Servicios en Línea
 Route::get('/', function () {
@@ -25,6 +26,10 @@ Route::post('/estados-cuenta', [EstadoCuentaController::class, 'store'])->name('
 Route::get('/tramites', [TramiteController::class, 'create'])->name('tramites.create');
 Route::post('/tramites', [TramiteController::class, 'store'])->name('tramites.store');
 
+// Comprobante de Pago (público)
+Route::get('/comprobante-pago', [ComprobantePagoController::class, 'index'])->name('comprobante-pago.index');
+Route::post('/comprobante-pago', [ComprobantePagoController::class, 'upload'])->name('comprobante-pago.upload');
+
 // Rutas de seguimiento (público)
 Route::get('/seguimiento', [SeguimientoController::class, 'index'])->name('seguimiento.index');
 Route::post('/seguimiento', [SeguimientoController::class, 'verificar'])->name('seguimiento.verificar');
@@ -41,11 +46,12 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Rutas administrativas (usuario interno - requiere autenticación)
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\NoCacheAuth::class])->group(function () {
     Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/declaraciones', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('/admin/reportes', [AdminController::class, 'reportes'])->name('admin.reportes');
     Route::get('/admin/exportar', [AdminController::class, 'exportCsv'])->name('admin.export');
-    Route::post('/admin/{id}/status', [AdminController::class, 'updateStatus'])->name('admin.status');
+    Route::patch('/admin/{id}/status', [AdminController::class, 'updateStatus'])->name('admin.status');
     Route::get('/admin/{id}/download', [AdminController::class, 'download'])->name('admin.download');
     Route::get('/admin/{id}/respuesta', [AdminController::class, 'verRespuesta'])->name('admin.respuesta');
     Route::get('/admin/{id}/correcciones', [AdminController::class, 'verCorrecciones'])->name('admin.correcciones');
@@ -57,15 +63,23 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/estados-cuenta/{id}/download/{tipo}', [EstadoCuentaController::class, 'download'])->name('admin.estados-cuenta.download');
 
     // Trámites Municipales - Panel Admin
+    Route::get('/admin/tramites/dashboard', [TramiteController::class, 'dashboard'])->name('admin.tramites.dashboard');
     Route::get('/admin/tramites', [TramiteController::class, 'adminIndex'])->name('admin.tramites');
     Route::get('/admin/tramites/exportar', [TramiteController::class, 'exportCsv'])->name('admin.tramites.export');
     Route::patch('/admin/tramites/{id}/status', [TramiteController::class, 'updateStatus'])->name('admin.tramites.update-status');
     Route::get('/admin/tramites/{id}/download/{tipo}', [TramiteController::class, 'download'])->name('admin.tramites.download');
+    Route::post('/admin/tramites/{id}/reenviar-recibo', [TramiteController::class, 'reenviarRecibo'])->name('admin.tramites.reenviar-recibo');
 
     // Gestión de Usuarios (solo admin)
     Route::get('/admin/usuarios', [UserController::class, 'index'])->name('admin.usuarios');
     Route::post('/admin/usuarios', [UserController::class, 'store'])->name('admin.usuarios.store');
     Route::put('/admin/usuarios/{id}', [UserController::class, 'update'])->name('admin.usuarios.update');
     Route::delete('/admin/usuarios/{id}', [UserController::class, 'destroy'])->name('admin.usuarios.destroy');
+    
+    // Ver comprobantes de pago (solo admin)
+    Route::get('/admin/comprobante/{tipo}/{id}', [ComprobantePagoController::class, 'viewComprobante'])->name('admin.comprobante.view');
+    Route::delete('/admin/comprobante/{tipo}/{id}', [ComprobantePagoController::class, 'destroy'])->name('admin.comprobante.destroy');
 });
 
+// Test de correos (solo desarrollo/debugging)
+require __DIR__.'/test-email.php';
