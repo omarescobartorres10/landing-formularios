@@ -17,6 +17,7 @@ class EstadoCuenta extends Model
         'correo',
         'codigo_seguimiento',
         'estado',
+        'observaciones',
         // Campos empresa
         'nombre_contribuyente',
         'tipo_persona',
@@ -32,6 +33,8 @@ class EstadoCuenta extends Model
         'archivo_dui',
         'archivo_poder',
         'archivo_autorizacion',
+        'comprobante_pago',
+        'estado_pago',
     ];
 
     /**
@@ -44,5 +47,29 @@ class EstadoCuenta extends Model
         } while (self::where('codigo_seguimiento', $codigo)->exists());
 
         return $codigo;
+    }
+
+    /**
+     * Historial de cambios de estado
+     */
+    public function historial()
+    {
+        return $this->hasMany(HistorialEstadoCuenta::class)->orderByDesc('created_at');
+    }
+
+    /**
+     * Correcciones realizadas
+     */
+    public function correcciones()
+    {
+        return $this->hasMany(CorreccionEstadoCuenta::class)->orderByDesc('created_at');
+    }
+
+    /**
+     * Respuestas del contribuyente
+     */
+    public function respuestas()
+    {
+        return $this->hasMany(RespuestaEstadoCuenta::class)->orderByDesc('created_at');
     }
 }

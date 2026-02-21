@@ -243,9 +243,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="nrc">NRC <span class="required">*</span></label>
+                        <label for="nrc">NRC <small style="color:#64748b;">(opcional)</small></label>
                         <input type="text" id="nrc" name="nrc" class="form-control"
-                            value="{{ old('nrc', $declaracion->nrc) }}" required>
+                            value="{{ old('nrc', $declaracion->nrc) }}">
                     </div>
 
                     <div class="form-group">

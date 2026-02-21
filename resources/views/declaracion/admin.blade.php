@@ -726,6 +726,7 @@
             <a href="{{ route('admin.dashboard') }}" class="navbar-link">Dashboard</a>
             <a href="{{ route('admin.index') }}" class="navbar-link active">Declaraciones</a>
             <a href="{{ route('admin.estados-cuenta') }}" class="navbar-link">Estados de Cuenta</a>
+            <a href="{{ route('admin.tramites') }}" class="navbar-link">Trámites</a>
             <a href="{{ route('declaracion.create') }}" class="navbar-link">Formulario Público</a>
             
             <a href="{{ route('logout') }}" 
@@ -1007,7 +1008,7 @@
                                             Ver
                                         </button>
                                         <a href="{{ route('admin.download', $declaracion->id) }}" 
-                                            class="btn btn-outline btn-sm" title="Descargar PDF">
+                                            class="btn btn-outline btn-sm" title="Descargar PDF" target="_blank">
                                             PDF
                                         </a>
                                         <button class="btn btn-primary btn-sm"

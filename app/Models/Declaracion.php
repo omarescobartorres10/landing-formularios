@@ -31,7 +31,9 @@ class Declaracion extends Model
         'tipo_solicitante',
         'archivo_dui_apoderado',
         'archivo_poder',
-        'archivo_autorizacion'
+        'archivo_autorizacion',
+        'comprobante_pago',
+        'estado_pago',
     ];
 
     protected $casts = [

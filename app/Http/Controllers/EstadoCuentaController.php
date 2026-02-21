@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\EstadoCuenta;
+use App\Models\Declaracion;
+use App\Models\Tramite;
 use App\Mail\EstadoCuentaSolicitado;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class EstadoCuentaController extends Controller
 {
@@ -111,7 +114,7 @@ class EstadoCuentaController extends Controller
     {
         $user = auth()->user();
         
-        $query = EstadoCuenta::query()->orderBy('created_at', 'desc');
+        $query = EstadoCuenta::query()->with('historial.user')->orderBy('created_at', 'desc');
 
         // Si es delegado, filtrar por su distrito
         if ($user->isDelegado()) {
@@ -143,8 +146,11 @@ class EstadoCuentaController extends Controller
         $estadosCuenta = $query->paginate(15);
 
         return view('declaracion.admin-estados-cuenta', [
-            'estadosCuenta' => $estadosCuenta,
-            'user' => $user,
+            'estadosCuenta'       => $estadosCuenta,
+            'user'                => $user,
+            'notifDeclaraciones'  => Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifTramites'       => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
+            'notifEstadosCuenta'  => EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
         ]);
     }
 
@@ -154,7 +160,9 @@ class EstadoCuentaController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'estado' => 'required|in:pendiente,en_proceso,completado,rechazado',
+            'estado' => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
+            'observaciones' => 'nullable|string|max:1000',
+            'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
         $estadoCuenta = EstadoCuenta::findOrFail($id);
@@ -165,7 +173,53 @@ class EstadoCuentaController extends Controller
             abort(403, 'No tiene permisos para modificar este registro.');
         }
 
-        $estadoCuenta->update(['estado' => $request->estado]);
+        $estadoAnterior = $estadoCuenta->estado;
+
+        $estadoCuenta->update([
+            'estado' => $request->estado,
+            'observaciones' => $request->observaciones,
+        ]);
+
+        // Registrar en historial
+        \App\Models\HistorialEstadoCuenta::create([
+            'estado_cuenta_id' => $estadoCuenta->id,
+            'user_id' => auth()->id(),
+            'estado_anterior' => $estadoAnterior,
+            'estado_nuevo' => $request->estado,
+            'observaciones' => $request->observaciones,
+        ]);
+
+        // Enviar email de notificación
+        try {
+            $archivoAdjunto = null;
+            if ($request->hasFile('archivo_adjunto')) {
+                $archivoAdjunto = $request->file('archivo_adjunto')->getRealPath();
+            }
+
+            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+            $copias = array_map('trim', $copias);
+
+            // LOG DETALLADO para debugging
+            \Log::info('=== ENVIANDO EMAIL DE ESTADO DE CUENTA ===', [
+                'estado_cuenta_id' => $estadoCuenta->id,
+                'codigo' => $estadoCuenta->codigo_seguimiento,
+                'destinatario_principal' => $estadoCuenta->correo,
+                'copias_bcc' => $copias,
+                'nuevo_estado' => $request->estado,
+                'tiene_adjunto' => !is_null($archivoAdjunto),
+            ]);
+
+            Mail::to($estadoCuenta->correo)
+                ->bcc($copias)
+                ->send(new \App\Mail\EstadoCuentaEstadoActualizado($estadoCuenta, $archivoAdjunto));
+            
+            \Log::info('Email enviado exitosamente a: ' . $estadoCuenta->correo);
+        } catch (\Exception $e) {
+            \Log::error("Error enviando email de actualización de estado de cuenta: " . $e->getMessage(), [
+                'exception' => $e,
+                'trace' => $e->getTraceAsString(),
+            ]);
+        }
 
         return back()->with('success', 'Estado actualizado correctamente.');
     }

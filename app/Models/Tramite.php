@@ -48,6 +48,8 @@ class Tramite extends Model
         'archivo_nrc',
         // Admin
         'observaciones',
+        'comprobante_pago',
+        'estado_pago',
     ];
 
     protected $casts = [
@@ -96,6 +98,22 @@ class Tramite extends Model
     public function historial()
     {
         return $this->hasMany(HistorialTramite::class)->orderByDesc('created_at');
+    }
+
+    /**
+     * Correcciones realizadas al trámite
+     */
+    public function correcciones()
+    {
+        return $this->hasMany(CorreccionTramite::class)->orderByDesc('created_at');
+    }
+
+    /**
+     * Respuestas del contribuyente
+     */
+    public function respuestas()
+    {
+        return $this->hasMany(RespuestaTramite::class)->orderByDesc('created_at');
     }
 
     /**

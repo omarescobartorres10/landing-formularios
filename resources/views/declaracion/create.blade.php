@@ -403,20 +403,22 @@
                 {{-- Botón de Seguimiento --}}
                 <a href="{{ route('seguimiento.index') }}" class="btn-seguimiento">
                     <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
-                        <path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' 
+                        <path stroke-linecap='sround' stroke-linejoin='round' stroke-width='2' 
                             d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'/>
                     </svg>
                     ¿Ya enviaste tu declaración? Consulta tu seguimiento aquí
                 </a>
                 
-                {{-- Navegación a Estados de Cuenta --}}
+    <!-- Lo mismo que en el estado de cuentas. Si no me l piden lo hago -->
+
+                <!-- {{-- Navegación a Estados de Cuenta --}}
                 <a href="{{ route('estados-cuenta.create') }}" class="btn-seguimiento" style="margin-top: 10px;">
                     <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
                         <path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' 
                             d='M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'/>
                     </svg>
                     ¿Necesitas un Estado de Cuenta? Solicítalo aquí
-                </a>
+                </a> -->
             @endif
         </div>
 
@@ -580,10 +582,16 @@
 
                             <div class="form-group">
                                 <label for="nrc">
-                                    NRC <span class="required">*</span>
+                                    NRC <small style="color:#64748b;">(opcional)</small>
                                 </label>
-                                <input type="text" id="nrc" name="nrc" class="form-control" placeholder="Ej: 01234567"
-                                    value="{{ old('nrc') }}" required>
+                                <input type="text" id="nrc" name="nrc" class="form-control"
+                                    placeholder="Ej: 01234567"
+                                    value="{{ old('nrc') }}"
+                                    inputmode="numeric"
+                                    pattern="[0-9]*"
+                                    maxlength="15"
+                                    oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                <div class="form-hint">Solo números, sin letras ni guiones</div>
                             </div>
                         </div>
                     </div>

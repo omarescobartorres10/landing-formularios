@@ -82,10 +82,14 @@
         }
 
         .badge-pendiente { background: #fef3c7; color: #92400e; }
+        .badge-en_proceso { background: #dbeafe; color: #1e40af; }
         .badge-aprobado { background: #dcfce7; color: #166534; }
-        .badge-observado { background: #dbeafe; color: #1e40af; }
-        .badge-denegado { background: #fef2f2; color: #991b1b; }
-        .badge-en-revisión { background: #f3e8ff; color: #6b21a8; }
+        .badge-rechazado { background: #fef2f2; color: #991b1b; }
+        .badge-observado { background: #fff7ed; color: #9a3412; }
+        .badge-subsanado { background: #e0e7ff; color: #3730a3; }
+        .badge-emision_recibos { background: #fef3c7; color: #92400e; }
+        .badge-envio_recibos { background: #cffafe; color: #155e75; }
+        .badge-finalizado { background: #f0fdf4; color: #14532d; border: 1px solid #86efac; }
 
         .info-grid {
             display: grid;
@@ -323,6 +327,12 @@
             <div class="codigo-box">
                 <strong>{{ $declaracion->codigo_seguimiento }}</strong>
             </div>
+            {{-- Obs #12 — Estado visible en el header desde el primer momento --}}
+            <div style="margin-top:15px;">
+                <span class="status-badge badge-{{ $declaracion->estado }}" style="font-size:1rem;">
+                    Estado actual: {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
+                </span>
+            </div>
         </div>
 
         @if(session('success'))
@@ -341,8 +351,8 @@
 
         <div class="card">
             <h2 class="card-title">Estado Actual</h2>
-            <span class="status-badge badge-{{ strtolower(str_replace(' ', '-', $declaracion->estado)) }}">
-                {{ $declaracion->estado }}
+            <span class="status-badge badge-{{ $declaracion->estado }}">
+                {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
             </span>
 
             <div class="info-grid">
@@ -380,7 +390,7 @@
                 @if($declaracion->updated_at != $declaracion->created_at)
                     <div class="timeline-item">
                         <div class="timeline-date">{{ $declaracion->updated_at->format('d/m/Y H:i') }}</div>
-                        <div class="timeline-content">Estado actualizado a: {{ $declaracion->estado }}</div>
+                        <div class="timeline-content">Estado actualizado a: {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}</div>
                     </div>
                 @endif
             </div>
@@ -406,9 +416,9 @@
             </div>
         @endif
 
-        @if($declaracion->estado === 'Denegado')
+        @if($declaracion->estado === 'rechazado')
             <div class="card">
-                <h2 class="card-title">Declaración Denegada</h2>
+                <h2 class="card-title">Declaración Rechazada</h2>
                 <div class="observaciones-box" style="background: #fef2f2; border-left-color: #dc2626;">
                     <h4 style="color: #991b1b;">❌ Su declaración ha sido rechazada</h4>
                     <p style="color: #991b1b;">
@@ -427,7 +437,7 @@
             </div>
         @endif
 
-        @if($declaracion->estado === 'Observado')
+        @if($declaracion->estado === 'observado')
             <div class="card">
                 <h2 class="card-title">Responder a Observación</h2>
                 <p style="color: #64748b; margin-bottom: 20px;">
