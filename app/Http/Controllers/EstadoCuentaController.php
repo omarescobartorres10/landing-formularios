@@ -6,8 +6,10 @@ use App\Models\EstadoCuenta;
 use App\Models\Declaracion;
 use App\Models\Tramite;
 use App\Mail\EstadoCuentaSolicitado;
+use App\Http\Requests\StoreEstadoCuentaRequest;
+use App\Jobs\SendMailJob;
+use App\Services\NotifBadgesService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 
@@ -24,7 +26,7 @@ class EstadoCuentaController extends Controller
     /**
      * Procesar y guardar la solicitud
      */
-    public function store(Request $request)
+    public function store(StoreEstadoCuentaRequest $request)
     {
         // Validación base
         $rules = [
@@ -96,11 +98,11 @@ class EstadoCuentaController extends Controller
         // Crear registro
         $estadoCuenta = EstadoCuenta::create($data);
 
-        // Enviar email de confirmación
+        // Enviar email de confirmación (asíncrono vía queue)
         try {
-            Mail::to($estadoCuenta->correo)->send(new EstadoCuentaSolicitado($estadoCuenta));
+            SendMailJob::dispatch(new EstadoCuentaSolicitado($estadoCuenta), $estadoCuenta->correo);
         } catch (\Exception $e) {
-            \Log::error('Error enviando email de estado de cuenta: ' . $e->getMessage());
+            \Log::error('Error despachando job de email de estado de cuenta: ' . $e->getMessage());
         }
 
         return redirect()->route('estados-cuenta.create')
@@ -146,12 +148,9 @@ class EstadoCuentaController extends Controller
         $estadosCuenta = $query->paginate(15);
 
         return view('declaracion.admin-estados-cuenta', [
-            'estadosCuenta'       => $estadosCuenta,
-            'user'                => $user,
-            'notifDeclaraciones'  => Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifTramites'       => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifEstadosCuenta'  => EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-        ]);
+            'estadosCuenta' => $estadosCuenta,
+            'user'          => $user,
+        ])->with(NotifBadgesService::get());
     }
 
     /**
@@ -180,6 +179,14 @@ class EstadoCuentaController extends Controller
             'observaciones' => $request->observaciones,
         ]);
 
+        // Guardar archivo adjunto si existe
+        $archivoPath = null;
+        if ($request->hasFile('archivo_adjunto')) {
+            $archivo = $request->file('archivo_adjunto');
+            $nombreArchivo = 'adjunto_ec_' . $id . '_' . time() . '.pdf';
+            $archivoPath = $archivo->storeAs('adjuntos', $nombreArchivo, 'public');
+        }
+
         // Registrar en historial
         \App\Models\HistorialEstadoCuenta::create([
             'estado_cuenta_id' => $estadoCuenta->id,
@@ -187,33 +194,25 @@ class EstadoCuentaController extends Controller
             'estado_anterior' => $estadoAnterior,
             'estado_nuevo' => $request->estado,
             'observaciones' => $request->observaciones,
+            'archivo_adjunto' => $archivoPath,
         ]);
 
         // Enviar email de notificación
         try {
-            $archivoAdjunto = null;
-            if ($request->hasFile('archivo_adjunto')) {
-                $archivoAdjunto = $request->file('archivo_adjunto')->getRealPath();
-            }
+            $archivoAdjunto = $archivoPath ? Storage::disk('public')->path($archivoPath) : null;
 
-            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+            $copias = array_filter(array_map('trim', explode(',', config('mail.jefes'))));
             $copias = array_map('trim', $copias);
 
-            // LOG DETALLADO para debugging
-            \Log::info('=== ENVIANDO EMAIL DE ESTADO DE CUENTA ===', [
-                'estado_cuenta_id' => $estadoCuenta->id,
-                'codigo' => $estadoCuenta->codigo_seguimiento,
-                'destinatario_principal' => $estadoCuenta->correo,
-                'copias_bcc' => $copias,
-                'nuevo_estado' => $request->estado,
-                'tiene_adjunto' => !is_null($archivoAdjunto),
-            ]);
+                $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
 
-            Mail::to($estadoCuenta->correo)
-                ->bcc($copias)
-                ->send(new \App\Mail\EstadoCuentaEstadoActualizado($estadoCuenta, $archivoAdjunto));
-            
-            \Log::info('Email enviado exitosamente a: ' . $estadoCuenta->correo);
+            SendMailJob::dispatch(
+                new \App\Mail\EstadoCuentaEstadoActualizado($estadoCuenta, $archivoAdjunto),
+                $estadoCuenta->correo,
+                $copias,
+            );
+
+            \Log::info('Job de email despachado para: ' . $estadoCuenta->correo);
         } catch (\Exception $e) {
             \Log::error("Error enviando email de actualización de estado de cuenta: " . $e->getMessage(), [
                 'exception' => $e,
@@ -222,6 +221,33 @@ class EstadoCuentaController extends Controller
         }
 
         return back()->with('success', 'Estado actualizado correctamente.');
+    }
+
+    /**
+     * Servir archivo adjunto del admin para usuario externo
+     */
+    public function verAdjuntoAdminEC(Request $request, $id)
+    {
+        $historial = \App\Models\HistorialEstadoCuenta::findOrFail($id);
+
+        if (!$historial->archivo_adjunto) {
+            abort(404, 'No hay archivo adjunto en este registro.');
+        }
+
+        $path = $historial->archivo_adjunto;
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'El archivo no existe en el servidor.');
+        }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $mime = $extension === 'pdf' ? 'application/pdf' : 'application/octet-stream';
+
+        return response()->file($fullPath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($fullPath) . '"',
+        ]);
     }
 
     /**

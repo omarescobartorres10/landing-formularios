@@ -14,6 +14,7 @@ class HistorialTramite extends Model
         'estado_anterior',
         'estado_nuevo',
         'observaciones',
+        'archivo_adjunto',
     ];
 
     public function tramite()

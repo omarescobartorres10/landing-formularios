@@ -15,6 +15,7 @@ class HistorialDeclaracion extends Model
         'estado_anterior',
         'estado_nuevo',
         'descripcion',
+        'archivo_adjunto',
     ];
 
     public function declaracion()

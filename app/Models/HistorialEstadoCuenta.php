@@ -14,6 +14,7 @@ class HistorialEstadoCuenta extends Model
         'estado_anterior',
         'estado_nuevo',
         'observaciones',
+        'archivo_adjunto',
     ];
 
     public function estadoCuenta()

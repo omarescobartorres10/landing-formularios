@@ -569,9 +569,10 @@
                                     <span class="badge badge-{{ $declaracion->estado }}">
                                         {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
                                     </span>
-                                    @if($declaracion->comprobante_pago && in_array($declaracion->estado_pago, ['recibido', 'verificado']))
+                                    @if($declaracion->comprobante_pago)
                                         <span class="badge badge-pagado" title="Comprobante de pago recibido">✓ Pagado</span>
                                     @endif
+
                                     @if($declaracion->respuestas->count() > 0)
                                         <div style="margin-top: 5px; font-size: 0.75rem; color: var(--primary-blue);">
                                             ↩ Respondido
@@ -583,7 +584,7 @@
                                     <div class="actions">
                                         <button class="btn btn-outline btn-sm" onclick="openDetailModal({{ $declaracion->id }})" title="Ver Detalles">Ver</button>
                                         @if($declaracion->comprobante_pago)
-                                            <a href="{{ Storage::url($declaracion->comprobante_pago) }}" target="_blank" class="btn btn-outline btn-sm" title="Ver Comprobante"
+                                            <a href="{{ route('admin.comprobante.view', ['tipo' => 'declaracion', 'id' => $declaracion->id]) }}" target="_blank" class="btn btn-outline btn-sm" title="Ver Comprobante"
                                                 style="background: #ecfdf5; color: #047857; border-color: #a7f3d0;">💳</a>
                                         @endif
                                         <button class="btn btn-primary btn-sm" onclick="openStatusModal({{ $declaracion->id }})" title="Cambiar Estado">Estado</button>
@@ -645,7 +646,7 @@
                                 Ver PDF
                             </a>
                             @if($declaracion->comprobante_pago)
-                                <a href="{{ Storage::url($declaracion->comprobante_pago) }}" target="_blank" class="btn btn-outline btn-sm">
+                                <a href="{{ route('admin.comprobante.view', ['tipo' => 'declaracion', 'id' => $declaracion->id]) }}" target="_blank" class="btn btn-outline btn-sm">
                                    Ver Pago
                                 </a>
                             @endif
@@ -847,9 +848,7 @@
                     <div class="detail-label">Estado</div>
                     <div class="detail-value">
                         <span class="badge badge-${d.estado}">${getStatusLabel(d.estado)}</span>
-                         @if($declaracion->comprobante_pago && in_array($declaracion->estado_pago, ['recibido', 'verificado']))
-                            <span class="badge badge-pagado" title="Comprobante de pago recibido">✓ Pagado</span>
-                        @endif
+
                     </div>
                 </div>
                 <div class="detail-item">
@@ -876,13 +875,13 @@
             `;
             
             if (d.archivo_dui_apoderado) {
-                html += `<a href="/admin/declaracion/${d.id}/download?type=dui" target="_blank" class="btn btn-outline btn-sm">📄 DUI Apoderado</a>`;
+                html += `<a href="/admin/${d.id}/download?type=dui" target="_blank" class="btn btn-outline btn-sm">📄 DUI Apoderado</a>`;
             }
             if (d.archivo_poder) {
-                html += `<a href="/admin/declaracion/${d.id}/download?type=poder" target="_blank" class="btn btn-outline btn-sm">⚖️ Poder Legal</a>`;
+                html += `<a href="/admin/${d.id}/download?type=poder" target="_blank" class="btn btn-outline btn-sm">⚖️ Poder Legal</a>`;
             }
              if (d.archivo_autorizacion) {
-                html += `<a href="/admin/declaracion/${d.id}/download?type=autorizacion" target="_blank" class="btn btn-outline btn-sm">✍️ Autorización</a>`;
+                html += `<a href="/admin/${d.id}/download?type=autorizacion" target="_blank" class="btn btn-outline btn-sm">✍️ Autorización</a>`;
             }
             
             html += `</div></div>`;
@@ -899,13 +898,29 @@
                             <div style="font-weight: 500;">Comprobante adjunto</div>
                             <div style="font-size: 0.8rem; color: #166534;">Estado: ${d.estado_pago || 'Pendiente de verificación'}</div>
                         </div>
-                        <a href="/storage/${d.comprobante_pago}" target="_blank" class="btn btn-outline btn-sm" style="margin-left: auto; background: white;">Ver Comprobante</a>
+                        <a href="/admin/comprobante/declaracion/${d.id}" target="_blank" class="btn btn-outline btn-sm" style="margin-left: auto; background: white;">Ver Comprobante</a>
                     </div>
                 </div>
             `;
         }
         
-        // Historial de Respuestas
+        // Historial de documentos adjuntos del admin
+        const historialConArchivo = (d.historial || []).filter(h => h.archivo_adjunto);
+        if (historialConArchivo.length > 0) {
+            html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
+                <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">📎 Documentos del Administrador</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">`;
+            historialConArchivo.forEach(h => {
+                const fecha = formatDate(h.created_at);
+                html += `<div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-secondary); border-radius: 8px;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">${fecha} — <span class="badge badge-${h.estado_nuevo}" style="font-size:0.7rem;">${getStatusLabel(h.estado_nuevo)}</span></div>
+                    <a href="/admin/adjuntos/${d.id}/ver?path=${encodeURIComponent(h.archivo_adjunto)}" target="_blank" class="btn btn-outline btn-sm">📄 Ver documento</a>
+                </div>`;
+            });
+            html += `</div></div>`;
+        }
+
+        // Historial de Respuestas del contribuyente
         if (d.respuestas && d.respuestas.length > 0) {
              html += `<div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                 <h4 style="margin-bottom: 10px; color: var(--primary-blue);">Historial de Respuestas</h4>`;

@@ -66,6 +66,57 @@
         .form-control:focus { outline: none; border-color: var(--primary-blue); box-shadow: 0 0 0 4px rgba(25, 95, 211, 0.1); }
         .form-control::placeholder { color: #9ca3af; }
 
+        /* Grupo de input con prefijo fijo */
+        .input-prefix-group {
+            display: flex;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .input-prefix-group:focus-within {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(25, 95, 211, 0.1);
+        }
+        .input-prefix {
+            background: #f1f5f9;
+            color: var(--primary-navy);
+            font-weight: 700;
+            padding: 14px 16px;
+            white-space: nowrap;
+            font-size: 0.95rem;
+            border-right: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            user-select: none;
+            min-width: 70px;
+            justify-content: center;
+        }
+        .input-prefix-field {
+            flex: 1;
+            padding: 14px 16px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            font-family: monospace;
+            letter-spacing: 0.03em;
+            background: white;
+            color: #111;
+        }
+        .prefix-hint {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+        .prefix-hint code {
+            background: #f3f4f6;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--primary-navy);
+        }
+
         .file-upload {
             border: 2px dashed #d1d5db;
             border-radius: 12px;
@@ -150,21 +201,37 @@
                 ℹ️ Suba su comprobante de pago una vez que su solicitud haya sido <strong>completada/aprobada</strong> por el equipo administrativo.
             </div>
 
-            <form method="POST" action="{{ route('comprobante-pago.upload') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('comprobante-pago.upload') }}" enctype="multipart/form-data" id="comprobanteForm">
                 @csrf
 
                 <div class="form-group">
-                    <label for="nit_dui">NIT/DUI</label>
+                    <label for="nit_dui">NIT/DUI <span style="color:#ef4444;">*</span></label>
                     <input type="text" id="nit_dui" name="nit_dui" class="form-control"
-                        placeholder="Ej: 0614-250896-101-2" value="{{ old('nit_dui') }}" required autofocus>
-                    <p class="help-text">Ingrese su NIT o DUI tal como lo registró en su solicitud</p>
+                        placeholder="Ej: 0614-250896-101-2" value="{{ old('nit_dui') }}" required autofocus
+                        autocomplete="off" maxlength="20" style="font-family: monospace; letter-spacing: 0.05em;">
+                    <p class="help-text">Ingrese su NIT o DUI tal como lo registró en su solicitud.<br>
+                        Formato NIT: <code>0000-000000-000-0</code> &nbsp;|&nbsp; Formato DUI: <code>00000000-0</code>
+                    </p>
                 </div>
 
                 <div class="form-group">
-                    <label for="codigo_seguimiento">Código de Seguimiento</label>
-                    <input type="text" id="codigo_seguimiento" name="codigo_seguimiento" class="form-control"
-                        placeholder="Ej: DECL-2026-00123, TR-A1B2C3D4, EC-E5F6G7H8" value="{{ old('codigo_seguimiento') }}" required>
-                    <p class="help-text">Este código fue enviado a su correo al registrar su solicitud</p>
+                    <label>Código de Seguimiento <span style="color:#ef4444;">*</span></label>
+                    <div class="input-prefix-group">
+                        <span class="input-prefix" id="prefixDisplay">DECL-</span>
+                        <input
+                            type="text"
+                            id="codigo_correlativo"
+                            class="input-prefix-field"
+                            placeholder="2026-00093"
+                            autocomplete="off"
+                            maxlength="30"
+                        >
+                    </div>
+                    <input type="hidden" name="codigo_seguimiento" id="codigo_seguimiento">
+                    <p class="prefix-hint">
+                        Ingrese solo el número correlativo, ej: <code>2026-00093</code>. El prefijo se agrega automáticamente.<br>
+                        También puede ingresar el código completo: <code>DECL-2026-00093</code>, <code>TR-XXXXXXXX</code>, <code>EC-XXXXXXXX</code>
+                    </p>
                 </div>
 
                 <div class="form-group">
@@ -188,6 +255,65 @@
     </div>
 
     <script>
+        // Prefix logic
+        const codigoInput   = document.getElementById('codigo_correlativo');
+        const codigoHidden  = document.getElementById('codigo_seguimiento');
+        const prefixDisplay = document.getElementById('prefixDisplay');
+        const nitDuiInput   = document.getElementById('nit_dui');
+
+        // Restringir NIT/DUI solo a números y guiones
+        if (nitDuiInput) {
+            nitDuiInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9\-]/g, '');
+            });
+        }
+
+        const prefixes      = ['DECL-', 'TR-', 'EC-'];
+        const defaultPrefix = 'DECL-';
+
+        function detectPrefix(val) {
+            const upper = val.toUpperCase();
+            for (const p of prefixes) {
+                if (upper.startsWith(p)) {
+                    prefixDisplay.textContent = p;
+                    return p;
+                }
+            }
+            prefixDisplay.textContent = defaultPrefix;
+            return defaultPrefix;
+        }
+
+        codigoInput.addEventListener('input', function () {
+            detectPrefix(this.value);
+        });
+
+        document.getElementById('comprobanteForm').addEventListener('submit', function (e) {
+            const rawVal = codigoInput.value.trim();
+            const upper  = rawVal.toUpperCase();
+
+            const hasPrefixAlready = prefixes.some(p => upper.startsWith(p));
+            const fullCode = hasPrefixAlready ? rawVal : (prefixDisplay.textContent + rawVal);
+
+            codigoHidden.value = fullCode;
+
+            if (!rawVal) {
+                e.preventDefault();
+                codigoInput.focus();
+            }
+        });
+
+        // Restore state if there is old() value
+        @if(old('codigo_seguimiento'))
+        (function () {
+            const oldVal = '{{ old("codigo_seguimiento") }}';
+            const prefix = prefixes.find(p => oldVal.toUpperCase().startsWith(p)) || defaultPrefix;
+            prefixDisplay.textContent = prefix;
+            codigoInput.value         = oldVal.substring(prefix.length);
+            codigoHidden.value        = oldVal;
+        })();
+        @endif
+
+        // File upload UI
         const fileInput = document.getElementById('comprobante');
         const fileName = document.getElementById('fileName');
 

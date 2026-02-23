@@ -230,7 +230,7 @@
             @if(auth()->check() && auth()->user()->isAdmin())
                 <a href="{{ route('admin.usuarios') }}" class="navbar-link {{ request()->routeIs('admin.usuarios') ? 'active' : '' }}">Usuarios</a>
             @endif
-            <a href="{{ route('admin.reportes') }}" class="navbar-link {{ request()->routeIs('admin.reportes') ? 'active' : '' }}">📊 Reportes</a>
+
             <a href="{{ route('declaracion.create') }}" class="navbar-link" target="_blank">Formulario Público</a>
             
             <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">

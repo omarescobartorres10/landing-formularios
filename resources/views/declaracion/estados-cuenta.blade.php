@@ -653,6 +653,18 @@
                                 Recibirá notificaciones sobre el estado de su solicitud en este correo
                             </div>
                         </div>
+
+                        <div class="form-group">
+                            <label for="correo_confirmation">
+                                Confirmar Correo Electrónico <span class="required">*</span>
+                            </label>
+                            <input type="email" id="correo_confirmation" name="correo_confirmation" class="form-control"
+                                placeholder="Repita su correo electrónico" required autocomplete="off">
+                            <div class="form-hint">Escriba de nuevo su correo para evitar errores</div>
+                            @error('correo_confirmation')
+                                <div style="color:#ef4444;font-size:0.82rem;margin-top:4px;">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
 
                     <button type="submit" class="btn btn-primary">
@@ -661,6 +673,10 @@
                 </form>
             </div>
         @endif
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 0.95rem;">← Volver a la página principal</a>
+        </div>
 
         <div class="footer">
             © {{ date('Y') }} Alcaldía La Paz Este - Todos los derechos reservados
@@ -777,6 +793,17 @@
             setupFileUpload('archivo_dui', 'fileNameDui');
             setupFileUpload('archivo_poder', 'fileNamePoder');
             setupFileUpload('archivo_autorizacion', 'fileNameAutorizacion');
+
+            // Prevenir doble envío
+            const form = document.getElementById('estadoCuentaForm');
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+            if (form && submitBtn) {
+                form.addEventListener('submit', function() {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Enviando...';
+                    submitBtn.style.opacity = '0.7';
+                });
+            }
         });
     </script>
 

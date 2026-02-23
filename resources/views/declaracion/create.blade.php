@@ -399,16 +399,7 @@
             @if(!session('success'))
                 <p style="color: rgba(255, 255, 255, 0.8); margin-top: 8px;">Complete el formulario para enviar su
                     declaración</p>
-                
-                {{-- Botón de Seguimiento --}}
-                <a href="{{ route('seguimiento.index') }}" class="btn-seguimiento">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;">
-                        <path stroke-linecap='sround' stroke-linejoin='round' stroke-width='2' 
-                            d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'/>
-                    </svg>
-                    ¿Ya enviaste tu declaración? Consulta tu seguimiento aquí
-                </a>
-                
+
     <!-- Lo mismo que en el estado de cuentas. Si no me l piden lo hago -->
 
                 <!-- {{-- Navegación a Estados de Cuenta --}}
@@ -659,7 +650,10 @@
                                     Monto de Activo ($) <span class="required">*</span>
                                 </label>
                                 <input type="text" id="monto_activo" name="monto_activo" class="form-control"
-                                    placeholder="1,250.50" value="{{ old('monto_activo') }}" required>
+                                    placeholder="1,250.50" value="{{ old('monto_activo') }}" required
+                                    inputmode="decimal"
+                                    oninput="this.value=this.value.replace(/[^0-9.,]/g,'')">
+
                                 <div class="form-hint">
                                     Ingrese solo valores positivos mayores a cero
                                 </div>
@@ -685,6 +679,18 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="correo_confirmation">
+                                Confirmar Correo <span class="required">*</span>
+                            </label>
+                            <input type="email" id="correo_confirmation" name="correo_confirmation" class="form-control"
+                                placeholder="Repita su correo electrónico" required autocomplete="off">
+                            <div class="form-hint">Escriba de nuevo su correo para evitar errores</div>
+                            @error('correo_confirmation')
+                                <div style="color:#ef4444;font-size:0.82rem;margin-top:4px;">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
                             <label>
                                 Archivo PDF de Declaración Jurada y balance general del año anterior <span class="required">*</span>
                             </label>
@@ -703,6 +709,9 @@
                 </form>
             </div>
         @endif
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 0.95rem;">← Volver a la página principal</a>
+        </div>
 
         <div class="footer">
             © {{ date('Y') }} Alcaldía La Paz Este - Todos los derechos reservados
@@ -836,10 +845,17 @@
             }
         });
 
-        // Al enviar formulario, asegurar formato correcto
+        // Al enviar formulario, asegurar formato correcto + prevenir doble envío
+        const submitBtn = document.querySelector('#declaracionForm button[type="submit"]');
         document.getElementById('declaracionForm').addEventListener('submit', function(e) {
             let value = parseNumber(montoInput.value);
             montoInput.value = value; // Enviar sin comas
+            // Deshabilitar botón para evitar doble envío
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Enviando...';
+                submitBtn.style.opacity = '0.7';
+            }
         });
     </script>
 

@@ -4,15 +4,19 @@ namespace App\Mail;
 
 use App\Models\Declaracion;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
 
-class EnvioArchivosMailable extends Mailable
+class EnvioArchivosMailable extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
+
+    public $tries = 3;
+    public $backoff = [30, 60, 120];
 
     public Declaracion $declaracion;
     public ?string $archivoAdjunto;

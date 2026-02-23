@@ -574,9 +574,10 @@
                                     <span class="badge badge-{{ $ec->estado }}">
                                         {{ ucfirst(str_replace('_', ' ', $ec->estado)) }}
                                     </span>
-                                    @if($ec->comprobante_pago && in_array($ec->estado_pago, ['recibido', 'verificado']))
+                                    @if($ec->comprobante_pago)
                                         <span class="badge badge-pagado" title="Comprobante de pago recibido">✓ Pagado</span>
                                     @endif
+
                                 </td>
                                 <td class="text-muted" style="white-space: nowrap;">
                                     {{ $ec->created_at->format('d/m/Y') }}
@@ -584,19 +585,12 @@
                                 <td>
                                     <div class="actions">
                                         <button class="btn btn-outline btn-sm" onclick="openDetailModal({{ $ec->id }})">Ver</button>
-                                         @if($ec->comprobante_pago)
-                                            <a href="{{ route('admin.comprobante.view', ['tipo' => 'estado-cuenta', 'id' => $ec->id]) }}" 
+                                        @if($ec->comprobante_pago)
+                                            <a href="{{ route('admin.comprobante.view', ['tipo' => 'estado-cuenta', 'id' => $ec->id]) }}"
                                                 class="btn btn-outline btn-sm" target="_blank" title="Ver Comprobante"
                                                 style="background: #ecfdf5; color: #047857; border-color: #a7f3d0;">
                                                 💳
                                             </a>
-                                            <form action="{{ route('admin.comprobante.destroy', ['tipo' => 'estado-cuenta', 'id' => $ec->id]) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Está seguro de eliminar este comprobante? Esta acción no se puede deshacer.');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-outline btn-sm" title="Eliminar Comprobante" style="background: #fef2f2; color: #991b1b; border-color: #fecaca;">
-                                                    🗑️
-                                                </button>
-                                            </form>
                                         @endif
                                         <button class="btn btn-primary btn-sm" onclick="openStatusModal({{ $ec->id }}, '{{ $ec->estado }}')">Estado</button>
                                     </div>
@@ -643,17 +637,10 @@
                             <button class="btn btn-primary btn-sm" style="width: 100%; margin-bottom: 5px;" onclick="openStatusModal({{ $ec->id }}, '{{ $ec->estado }}')">Actualizar Estado</button>
                             <button class="btn btn-outline btn-sm" style="width: 100%;" onclick="openDetailModal({{ $ec->id }})">Ver Detalles</button>
                              @if($ec->comprobante_pago)
-                                <a href="{{ route('admin.comprobante.view', ['tipo' => 'estado-cuenta', 'id' => $ec->id]) }}" 
+                                <a href="{{ route('admin.comprobante.view', ['tipo' => 'estado-cuenta', 'id' => $ec->id]) }}"
                                     class="btn btn-outline btn-sm" target="_blank" style="width: 100%; margin-top: 5px;">
                                     💳 Ver Pago
                                 </a>
-                                <form action="{{ route('admin.comprobante.destroy', ['tipo' => 'estado-cuenta', 'id' => $ec->id]) }}" method="POST" style="width: 100%; margin-top: 5px;" onsubmit="return confirm('¿Está seguro de eliminar este comprobante?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-outline btn-sm" style="width: 100%; background: #fef2f2; color: #991b1b; border-color: #fecaca;">
-                                        🗑️ Eliminar Pago
-                                    </button>
-                                </form>
                             @endif
                         </div>
                     </div>
@@ -734,6 +721,8 @@
             html += `<div style="margin-top: 20px; font-weight: 600; margin-bottom: 10px;">Documentos Adjuntos</div><div style="display:flex; gap: 10px; flex-wrap: wrap;">`;
             
             if(item.archivo_dui) html += `<a href="/admin/estados-cuenta/${item.id}/download/dui" target="_blank" class="btn btn-outline btn-sm">📄 DUI</a>`;
+            if(item.archivo_poder) html += `<a href="/admin/estados-cuenta/${item.id}/download/poder" target="_blank" class="btn btn-outline btn-sm">📄 Poder Legal</a>`;
+            if(item.archivo_autorizacion) html += `<a href="/admin/estados-cuenta/${item.id}/download/autorizacion" target="_blank" class="btn btn-outline btn-sm">📄 Autorización</a>`;
             if(item.archivo_nit) html += `<a href="/admin/estados-cuenta/${item.id}/download/nit" target="_blank" class="btn btn-outline btn-sm">📄 NIT</a>`;
              if(item.archivo_representante) html += `<a href="/admin/estados-cuenta/${item.id}/download/representante" target="_blank" class="btn btn-outline btn-sm">📄 Credencial Rep.</a>`;
              if(item.archivo_escritura) html += `<a href="/admin/estados-cuenta/${item.id}/download/escritura" target="_blank" class="btn btn-outline btn-sm">📄 Escritura</a>`;
@@ -771,6 +760,22 @@
             html += `<button class="btn btn-sm" style="background: #16a34a; color: white;" onclick="quickStatus(${item.id}, 'finalizado')">✅ Finalizado</button>
                 </div>
             </div>`;
+        }
+
+        // Documentos adjuntos del administrador (historial)
+        const historialConArchivo = (item.historial || []).filter(h => h.archivo_adjunto);
+        if (historialConArchivo.length > 0) {
+            html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
+                <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">📎 Documentos del Administrador</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">`;
+            historialConArchivo.slice().reverse().forEach(h => {
+                const fecha = new Date(h.created_at).toLocaleString('es-SV', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+                html += `<div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-secondary); border-radius: 8px;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">${fecha} — <span class="badge badge-${h.estado_nuevo}" style="font-size:0.7rem;">${statusLabels[h.estado_nuevo] || h.estado_nuevo}</span></div>
+                    <a href="/admin/ec-adjuntos/${h.id}/ver" target="_blank" class="btn btn-outline btn-sm">📄 Ver documento</a>
+                </div>`;
+            });
+            html += `</div></div>`;
         }
 
         // Historial de Cambios de Estado

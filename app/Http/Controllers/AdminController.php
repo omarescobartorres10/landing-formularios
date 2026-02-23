@@ -9,9 +9,11 @@ use App\Models\HistorialDeclaracion;
 use App\Mail\EstadoActualizado;
 use App\Mail\EnvioArchivosMailable;
 use App\Mail\DeclaracionFinalizadaMailable;
+use App\Jobs\SendMailJob;
+use App\Services\NotifBadgesService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
@@ -21,17 +23,17 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        // Estadísticas generales
-        $stats = [
-            'total' => Declaracion::count(),
-            'pendientes' => Declaracion::where('estado', 'pendiente')->count(),
-            'aprobadas' => Declaracion::where('estado', 'aprobado')->count(),
-            'observadas' => Declaracion::where('estado', 'observado')->count(),
-            'denegadas' => Declaracion::where('estado', 'rechazado')->count(),
-            'monto_total' => Declaracion::sum('monto_activo'),
+        // Estadísticas generales (cacheadas 5 minutos para reducir carga en BD)
+        $stats = Cache::remember('admin.dashboard.stats', 300, fn () => [
+            'total'          => Declaracion::count(),
+            'pendientes'     => Declaracion::where('estado', 'pendiente')->count(),
+            'aprobadas'      => Declaracion::where('estado', 'aprobado')->count(),
+            'observadas'     => Declaracion::where('estado', 'observado')->count(),
+            'denegadas'      => Declaracion::where('estado', 'rechazado')->count(),
+            'monto_total'    => Declaracion::sum('monto_activo'),
             'monto_promedio' => Declaracion::avg('monto_activo') ?? 0,
             'monto_aprobado' => Declaracion::where('estado', 'aprobado')->sum('monto_activo'),
-        ];
+        ]);
 
         // Datos para gráfica de estados (pie chart)
         $chartEstados = [
@@ -105,21 +107,18 @@ class AdminController extends Controller
         $tramitesTipos = Tramite::TIPOS;
 
         return view('declaracion.admin-dashboard', compact(
-            'stats', 
-            'chartEstados', 
-            'porMunicipio', 
+            'stats',
+            'chartEstados',
+            'porMunicipio',
             'porMes',
             'recientes',
-            'notifDeclaraciones',
-            'notifTramites',
-            'notifEstadosCuenta',
             'tramitesStats',
             'tramitesChartEstados',
             'tramitesPorMes',
             'tramitesPorTipo',
             'tramitesRecientes',
             'tramitesTipos'
-        ));
+        ))->with(NotifBadgesService::get());
     }
 
     /**
@@ -180,13 +179,9 @@ class AdminController extends Controller
             ->pluck('anio');
 
         return view('declaracion.admin-list', compact(
-            'declaraciones', 
+            'declaraciones',
             'aniosDisponibles'
-        ))->with([
-            'notifDeclaraciones'  => Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifTramites'       => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifEstadosCuenta'  => EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-        ]);
+        ))->with(NotifBadgesService::get());
     }
 
     /**
@@ -224,22 +219,23 @@ class AdminController extends Controller
             'monto_total' => Declaracion::sum('monto_activo'),
         ];
 
-        return view('declaracion.admin-reportes', compact('declaraciones', 'stats'))->with([
-            'notifDeclaraciones'  => Declaracion::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifTramites'       => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifEstadosCuenta'  => EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-        ]);
+        return view('declaracion.admin-reportes', compact('declaraciones', 'stats'))
+            ->with(NotifBadgesService::get());
     }
 
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'estado' => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
-            'observaciones' => 'nullable|string|max:1000',
-            'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240', // 10MB max
+            'estado'          => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
+            'observaciones'   => 'nullable|string|max:1000',
+            'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
         $declaracion = Declaracion::findOrFail($id);
+
+        // Verificar permisos via Policy
+        $this->authorize('updateStatus', $declaracion);
+
         $declaracion->estado = $request->estado;
         $declaracion->observaciones = $request->observaciones;
 
@@ -264,28 +260,26 @@ class AdminController extends Controller
             'estado_anterior' => $estadoAnterior,
             'estado_nuevo' => $declaracion->estado,
             'descripcion' => $request->observaciones,
+            'archivo_adjunto' => $archivoPath,
         ]);
 
-        // Enviar notificación por correo
+        // Enviar notificación por correo (asíncrono vía queue)
         try {
-            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
-            $copias = array_map('trim', $copias);
-            
-            $mail = Mail::to($declaracion->correo);
+            $copias      = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
             $rutaArchivo = $archivoPath ? storage_path('app/public/' . $archivoPath) : null;
 
-            if ($declaracion->estado === 'envio_recibos' || $declaracion->estado === 'emision_recibos') {
-                // Correo de envío de archivos (Factura/Recibo)
-                $mail->bcc($copias)->send(new \App\Mail\EnvioArchivosMailable($declaracion, $rutaArchivo));
-            } elseif ($declaracion->estado === 'finalizado') {
-                // Correo de finalización
-                $mail->bcc($copias)->send(new \App\Mail\DeclaracionFinalizadaMailable($declaracion, $rutaArchivo));
-            } else {
-                // Correo genérico de actualización
-                $mail->bcc($copias)->send(new EstadoActualizado($declaracion, $rutaArchivo));
-            }
+            $mailable = match (true) {
+                in_array($declaracion->estado, ['envio_recibos', 'emision_recibos'])
+                    => new EnvioArchivosMailable($declaracion, $rutaArchivo),
+                $declaracion->estado === 'finalizado'
+                    => new DeclaracionFinalizadaMailable($declaracion, $rutaArchivo),
+                default
+                    => new EstadoActualizado($declaracion, $rutaArchivo),
+            };
+
+            SendMailJob::dispatch($mailable, $declaracion->correo, $copias);
         } catch (\Exception $e) {
-            \Log::error("Error enviando email de actualización de declaración: " . $e->getMessage());
+            \Log::error("Error despachando job de email para declaración: " . $e->getMessage());
         }
 
         // Mensaje diferente para el admin según el estado
@@ -313,6 +307,10 @@ class AdminController extends Controller
     public function download(Request $request, $id)
     {
         $declaracion = Declaracion::findOrFail($id);
+
+        // Verificar permisos via Policy
+        $this->authorize('download', $declaracion);
+
 
         $type = $request->query('type', 'declaracion');
         $column = 'archivo_pdf';
@@ -355,6 +353,27 @@ class AdminController extends Controller
     }
 
     /**
+     * Servir archivo adjunto del administrador (guardados en disco 'public')
+     */
+    public function verAdjunto(Request $request, $id)
+    {
+        $path = $request->query('path');
+
+        if (!$path || !Storage::disk('public')->exists($path)) {
+            abort(404, 'El archivo no existe.');
+        }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $mime = $extension === 'pdf' ? 'application/pdf' : 'application/octet-stream';
+
+        return response()->file($fullPath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($fullPath) . '"',
+        ]);
+    }
+
+    /**
      * Ver respuestas del contribuyente
      */
     public function verRespuesta($id)
@@ -387,27 +406,31 @@ class AdminController extends Controller
         $filename = 'declaraciones_' . date('Y-m-d_H-i-s') . '.csv';
 
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Type'        => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
         ];
 
-        $callback = function() use ($declaraciones) {
+        $callback = function () use ($query) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
 
             fputcsv($file, [
                 'ID', 'Código', 'Contribuyente', 'Razón Social', 'NIT/DUI', 'NRC',
-                'Municipio', 'Año', 'Monto', 'Estado', 'Fecha'
+                'Municipio', 'Año', 'Monto', 'Estado', 'Fecha',
             ]);
 
-            foreach ($declaraciones as $d) {
-                fputcsv($file, [
-                    $d->id, $d->codigo_seguimiento, $d->nombre_contribuyente,
-                    $d->razon_social, $d->nit_dui, $d->nrc,
-                    $d->municipio_residencia_fiscal, $d->anio, $d->monto_activo,
-                    $d->estado, $d->created_at->format('d/m/Y H:i')
-                ]);
-            }
+            // chunk evita cargar todos los registros en memoria
+            $query->chunk(200, function ($declaraciones) use ($file) {
+                foreach ($declaraciones as $d) {
+                    fputcsv($file, [
+                        $d->id, $d->codigo_seguimiento, $d->nombre_contribuyente,
+                        $d->razon_social, $d->nit_dui, $d->nrc,
+                        $d->municipio_residencia_fiscal, $d->anio, $d->monto_activo,
+                        $d->estado, $d->created_at->format('d/m/Y H:i'),
+                    ]);
+                }
+            });
+
             fclose($file);
         };
 

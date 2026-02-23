@@ -552,6 +552,23 @@
                 </div>`;
             }
 
+            // Documentos adjuntos del administrador (historial con archivo)
+            const historialConArchivo = (t.historial || []).filter(h => h.archivo_adjunto);
+            if (historialConArchivo.length > 0) {
+                html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">📎 Documentos del Administrador</div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">`;
+                historialConArchivo.slice().reverse().forEach(h => {
+                    const fecha = new Date(h.created_at).toLocaleString('es-SV', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+                    const label = h.observaciones ? h.observaciones : (statusLabels[h.estado_nuevo] || h.estado_nuevo);
+                    html += `<div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-secondary); border-radius: 8px;">
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">${fecha} — ${label}</div>
+                        <a href="/admin/tramite-adjuntos/${h.id}/ver" target="_blank" class="btn btn-outline btn-sm">📄 Ver documento</a>
+                    </div>`;
+                });
+                html += `</div></div>`;
+            }
+
             // Historial de cambios
             if (t.historial && t.historial.length > 0) {
                 html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px; border-top: 2px solid var(--border-color);">

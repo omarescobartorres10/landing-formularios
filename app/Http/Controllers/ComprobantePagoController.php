@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Declaracion;
-use App\Models\Tramite;
-use App\Models\EstadoCuenta;
+use App\Services\SolicitudResolver;
+use App\Jobs\SendMailJob;
 use App\Mail\ComprobantePagoRecibido;
+use App\Enums\EstadoSolicitud;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class ComprobantePagoController extends Controller
@@ -26,126 +25,70 @@ class ComprobantePagoController extends Controller
     public function upload(Request $request)
     {
         $request->validate([
-            'nit_dui' => 'required|string',
+            'nit_dui'            => 'required|string',
             'codigo_seguimiento' => 'required|string',
-            'comprobante' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'comprobante'        => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ], [
-            'nit_dui.required' => 'El NIT/DUI es obligatorio.',
+            'nit_dui.required'            => 'El NIT/DUI es obligatorio.',
             'codigo_seguimiento.required' => 'El código de seguimiento es obligatorio.',
-            'comprobante.required' => 'Debe adjuntar el comprobante de pago.',
-            'comprobante.mimes' => 'El archivo debe ser PDF, JPG o PNG.',
-            'comprobante.max' => 'El archivo no debe superar 5MB.',
+            'comprobante.required'        => 'Debe adjuntar el comprobante de pago.',
+            'comprobante.mimes'           => 'El archivo debe ser PDF, JPG o PNG.',
+            'comprobante.max'             => 'El archivo no debe superar 5MB.',
         ]);
 
-        $codigo = $request->codigo_seguimiento;
-        $nitDui = $request->nit_dui;
-        $record = null;
-        $tipoSolicitud = '';
-        $nombreSolicitante = '';
-        $correo = '';
+        $codigo = strtoupper(trim($request->codigo_seguimiento));
+        $nitDui = trim($request->nit_dui);
 
-        // Buscar en declaraciones
-        if (str_starts_with($codigo, 'DECL-')) {
-            $record = Declaracion::where('codigo_seguimiento', $codigo)
-                ->where('nit_dui', $nitDui)
-                ->first();
-            if ($record) {
-                $tipoSolicitud = 'Declaración de Impuestos';
-                $nombreSolicitante = $record->nombre_contribuyente;
-                $correo = $record->correo;
-            }
-        }
-
-        // Buscar en trámites
-        if (!$record && str_starts_with($codigo, 'TR-')) {
-            $record = Tramite::where('codigo_seguimiento', $codigo)
-                ->where('nit_dui', $nitDui)
-                ->first();
-            if ($record) {
-                $tipoSolicitud = 'Trámite Municipal';
-                $nombreSolicitante = $record->nombre_solicitante;
-                $correo = $record->correo;
-            }
-        }
-
-        // Buscar en estados de cuenta
-        if (!$record && str_starts_with($codigo, 'EC-')) {
-            $record = EstadoCuenta::where('codigo_seguimiento', $codigo)
-                ->where(function ($q) use ($nitDui) {
-                    $q->where('nit_dui', $nitDui)
-                      ->orWhere('dui_nit_inmueble', $nitDui);
-                })
-                ->first();
-            if ($record) {
-                $tipoSolicitud = 'Estado de Cuenta';
-                $nombreSolicitante = $record->tipo_consulta === 'empresa'
-                    ? $record->nombre_contribuyente
-                    : $record->nombre_propietario;
-                $correo = $record->correo;
-            }
-        }
+        // Usar SolicitudResolver — centraliza la búsqueda por prefijo y documento
+        $record = SolicitudResolver::findByCodigoYDocumento($codigo, $nitDui);
 
         if (!$record) {
             return back()->withErrors([
-                'error' => 'No se encontró ninguna solicitud con los datos proporcionados. Verifica tu NIT/DUI y código de seguimiento.'
+                'error' => 'No se encontró ninguna solicitud con los datos proporcionados. Verifica tu NIT/DUI y código de seguimiento.',
             ])->withInput();
         }
 
-        // Verificar que el estado sea aprobado
-        $estadosPermitidos = ($record instanceof Declaracion) 
-            ? ['aprobado'] 
-            : ['aprobado', 'completado'];
-        if (!in_array($record->estado, $estadosPermitidos)) {
+        // Verificar que el estado sea aprobado (usando Enum)
+        if ($record->estado !== EstadoSolicitud::Aprobado->value) {
             return back()->withErrors([
-                'error' => 'Solo puede subir comprobante de pago cuando su solicitud ha sido aprobada.'
+                'error' => 'Solo puede subir comprobante de pago cuando su solicitud ha sido aprobada.',
             ])->withInput();
         }
 
-        // Verificar que no haya un comprobante previo
+        // Prevenir doble subida
         if ($record->comprobante_pago) {
             return back()->withErrors([
-                'error' => 'Ya se ha registrado un comprobante de pago para esta solicitud. Si necesita actualizar su comprobante, contacte a la administración.'
+                'error' => 'Ya se ha registrado un comprobante de pago para esta solicitud. Si necesita actualizarlo, contacte a la administración.',
             ])->withInput();
         }
 
-        // Guardar archivo
-        $archivo = $request->file('comprobante');
-        $extension = $archivo->getClientOriginalExtension();
+        // Guardar archivo en disco privado (no accesible desde URL pública)
+        $archivo      = $request->file('comprobante');
+        $extension    = $archivo->getClientOriginalExtension();
         $nombreArchivo = 'comprobante_' . $record->codigo_seguimiento . '_' . time() . '.' . $extension;
-        $path = $archivo->storeAs('comprobantes', $nombreArchivo, 'public');
+        $path          = $archivo->storeAs('comprobantes', $nombreArchivo);
 
-        // Actualizar registro
+        // Actualizar registro y avanzar estado a emision_recibos
         $record->comprobante_pago = $path;
-        $record->estado_pago = 'recibido';
-        // Cambiar estado a emisión de recibos cuando se sube voucher
-        if ($record instanceof Declaracion) {
-            $record->estado = 'emision_recibos';
-        } else {
-            $record->estado = 'emision_recibos';
-        }
+        $record->estado_pago      = 'recibido';
+        $record->estado           = EstadoSolicitud::EmisionRecibos->value;
         $record->save();
 
-        // Notificar al admin/delegado por email
-        try {
-            $adminEmails = explode(',', env('MAIL_ADMIN_RECIPIENTS', env('MAIL_FROM_ADDRESS')));
-            foreach ($adminEmails as $email) {
-                $email = trim($email);
-                if ($email) {
-                    Mail::to($email)->send(new ComprobantePagoRecibido(
-                        $record,
-                        $tipoSolicitud,
-                        $nombreSolicitante
-                    ));
-                }
-            }
-        } catch (\Exception $e) {
-            // Log but don't fail
-            \Log::error('Error enviando email de comprobante: ' . $e->getMessage());
+        // Notificar al admin por email (asíncrono vía queue)
+        $tipoSolicitud     = SolicitudResolver::tipoLegible($record);
+        $nombreSolicitante = SolicitudResolver::nombreSolicitante($record);
+
+        $adminEmails = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
+        foreach ($adminEmails as $email) {
+            SendMailJob::dispatch(
+                new ComprobantePagoRecibido($record, $tipoSolicitud, $nombreSolicitante),
+                $email,
+            );
         }
 
         return view('comprobante-pago.confirmacion', [
             'codigo' => $record->codigo_seguimiento,
-            'tipo' => $tipoSolicitud,
+            'tipo'   => $tipoSolicitud,
             'nombre' => $nombreSolicitante,
         ]);
     }
@@ -155,38 +98,37 @@ class ComprobantePagoController extends Controller
      */
     public function viewComprobante($tipo, $id)
     {
-        $record = null;
-        
-        // Buscar el registro según el tipo
-        switch ($tipo) {
-            case 'declaracion':
-                $record = Declaracion::findOrFail($id);
-                break;
-            case 'tramite':
-                $record = Tramite::findOrFail($id);
-                break;
-            case 'estado-cuenta':
-                $record = EstadoCuenta::findOrFail($id);
-                break;
-            default:
-                abort(404);
-        }
+        $record = match ($tipo) {
+            'declaracion'   => \App\Models\Declaracion::findOrFail($id),
+            'tramite'       => \App\Models\Tramite::findOrFail($id),
+            'estado-cuenta' => \App\Models\EstadoCuenta::findOrFail($id),
+            default         => abort(404),
+        };
 
-        // Verificar que tenga comprobante
         if (!$record->comprobante_pago) {
             abort(404, 'No hay comprobante de pago para este registro.');
         }
 
-        $path = $record->comprobante_pago;
-        
-        if (!Storage::disk('public')->exists($path)) {
-            abort(404, 'El archivo del comprobante no existe.');
+        $path     = $record->comprobante_pago;
+        $fullPath = Storage::path($path);
+
+        if (!file_exists($fullPath)) {
+            // No exponer el path real en la respuesta
+            abort(404, 'El archivo del comprobante no existe en el servidor.');
         }
 
-        // Servir el archivo
-        return response()->file(
-            storage_path("app/public/{$path}")
-        );
+        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $mime = match ($extension) {
+            'pdf'        => 'application/pdf',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png'        => 'image/png',
+            default      => 'application/octet-stream',
+        };
+
+        return response()->file($fullPath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($fullPath) . '"',
+        ]);
     }
 
     /**
@@ -194,33 +136,20 @@ class ComprobantePagoController extends Controller
      */
     public function destroy($tipo, $id)
     {
-        $record = null;
-        
-        // Buscar el registro
-        switch ($tipo) {
-            case 'declaracion':
-                $record = Declaracion::findOrFail($id);
-                break;
-            case 'tramite':
-                $record = Tramite::findOrFail($id);
-                break;
-            case 'estado-cuenta':
-                $record = EstadoCuenta::findOrFail($id);
-                break;
-            default:
-                abort(404);
-        }
+        $record = match ($tipo) {
+            'declaracion'   => \App\Models\Declaracion::findOrFail($id),
+            'tramite'       => \App\Models\Tramite::findOrFail($id),
+            'estado-cuenta' => \App\Models\EstadoCuenta::findOrFail($id),
+            default         => abort(404),
+        };
 
-        // Verificar si tiene archivo
         if ($record->comprobante_pago) {
-            // Eliminar archivo físico
-            if (Storage::disk('public')->exists($record->comprobante_pago)) {
-                Storage::disk('public')->delete($record->comprobante_pago);
+            if (Storage::exists($record->comprobante_pago)) {
+                Storage::delete($record->comprobante_pago);
             }
 
-            // Limpiar registro
             $record->comprobante_pago = null;
-            $record->estado_pago = null;
+            $record->estado_pago      = null;
             $record->save();
 
             return back()->with('success', 'Comprobante eliminado correctamente. El usuario podrá subir uno nuevo.');

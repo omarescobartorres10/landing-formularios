@@ -265,7 +265,9 @@
                         </div>
                         <div class="form-group">
                             <label>NRC</label>
-                            <input type="text" name="nrc" class="form-control" value="{{ old('nrc', $tramite->nrc) }}">
+                            <input type="text" name="nrc" class="form-control" value="{{ old('nrc', $tramite->nrc) }}"
+                                inputmode="numeric" pattern="[0-9]*" maxlength="15"
+                                oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                         </div>
                         <div class="form-group">
                             <label>Dirección del Establecimiento <span class="required">*</span></label>

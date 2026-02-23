@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Tramite;
 use App\Models\HistorialTramite;
 use App\Mail\TramiteRecibido;
+use App\Http\Requests\StoreTramiteRequest;
+use App\Jobs\SendMailJob;
+use App\Services\NotifBadgesService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 
@@ -24,147 +26,11 @@ class TramiteController extends Controller
     /**
      * Procesar y guardar el trámite
      */
-    public function store(Request $request)
+    public function store(StoreTramiteRequest $request)
     {
-        // Validación base (común a todos)
-        $rules = [
-            'tipo' => 'required|in:acta_catastral,constancia_no_jurisdiccion,licencia_funcionamiento,licencia_bebidas,licencia_tragamonedas,permiso_vallas,permiso_postes',
-            'nombre_solicitante' => 'required|string|max:255',
-            'correo' => 'required|email|max:255',
-            'distrito' => 'required|in:San Rafael Obrajuelo,San Juan Nonualco,Zacatecoluca',
-        ];
-
-        $mensajes = [
-            'tipo.required' => 'Debe seleccionar un tipo de trámite.',
-            'tipo.in' => 'El tipo de trámite seleccionado no es válido.',
-            'nombre_solicitante.required' => 'El nombre del solicitante es obligatorio.',
-            'correo.required' => 'El correo electrónico es obligatorio.',
-            'correo.email' => 'Ingrese un correo electrónico válido.',
-            'distrito.required' => 'Debe seleccionar un distrito.',
-            'distrito.in' => 'Seleccione un distrito válido.',
-        ];
-
-        // Validación condicional según tipo
+        // La validación completa ya fue ejecutada por StoreTramiteRequest.
+        // No se necesita re-validar aquí.
         $tipo = $request->tipo;
-
-        switch ($tipo) {
-            case 'acta_catastral':
-                $rules['nit_dui'] = 'required|string|max:20';
-                $rules['direccion'] = 'required|string|max:500';
-                $rules['matricula_inmueble'] = 'required|string|max:100';
-                $rules['archivo_dui'] = 'required|file|mimes:pdf|max:5120';
-                $rules['archivo_escritura'] = 'required|file|mimes:pdf|max:5120';
-                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
-                $mensajes['direccion.required'] = 'La dirección del inmueble es obligatoria.';
-                $mensajes['matricula_inmueble.required'] = 'La matrícula del inmueble es obligatoria.';
-                $mensajes['archivo_dui.required'] = 'La copia del DUI es obligatoria.';
-                $mensajes['archivo_escritura.required'] = 'La copia de la escritura es obligatoria.';
-                break;
-
-            case 'constancia_no_jurisdiccion':
-                $rules['nit_dui'] = 'required|string|max:20';
-                $rules['direccion'] = 'required|string|max:500';
-                $rules['matricula_inmueble'] = 'required|string|max:100';
-                $rules['archivo_dui'] = 'required|file|mimes:pdf|max:5120';
-                $rules['archivo_escritura'] = 'required|file|mimes:pdf|max:5120';
-                $rules['archivo_solvencia_municipal'] = 'required|file|mimes:pdf|max:5120';
-                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
-                $mensajes['direccion.required'] = 'La dirección del inmueble es obligatoria.';
-                $mensajes['matricula_inmueble.required'] = 'La matrícula del inmueble es obligatoria.';
-                $mensajes['archivo_dui.required'] = 'La copia del DUI es obligatoria.';
-                $mensajes['archivo_escritura.required'] = 'La copia de la escritura es obligatoria.';
-                $mensajes['archivo_solvencia_municipal.required'] = 'La solvencia municipal es obligatoria.';
-                break;
-
-            case 'licencia_funcionamiento':
-                $rules['direccion'] = 'required|string|max:500';
-                $rules['nit_dui'] = 'required|string|max:20';
-                $rules['razon_social'] = 'required|string|max:200';
-                $rules['actividad_economica'] = 'required|string|max:255';
-                $rules['archivo_dui'] = 'required|file|mimes:pdf|max:5120';
-                $rules['nrc'] = 'nullable|string|max:50';
-                $rules['archivo_nrc'] = 'nullable|file|mimes:pdf|max:5120';
-                $rules['nombre_comercial'] = 'nullable|string|max:150';
-                $mensajes['direccion.required'] = 'La dirección del establecimiento es obligatoria.';
-                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
-                $mensajes['razon_social.required'] = 'La razón social es obligatoria.';
-                $mensajes['actividad_economica.required'] = 'La actividad económica es obligatoria.';
-                $mensajes['archivo_dui.required'] = 'La copia del DUI es obligatoria.';
-                break;
-
-            case 'licencia_bebidas':
-            case 'licencia_tragamonedas':
-                $rules['direccion'] = 'required|string|max:500';
-                $rules['nit_dui'] = 'required|string|max:20';
-                $rules['razon_social'] = 'required|string|max:200';
-                $rules['nombre_comercial'] = 'nullable|string|max:150';
-                $rules['nrc'] = 'nullable|string|max:50';
-                $rules['archivo_solvencia_policial'] = 'required|file|mimes:pdf|max:5120';
-                $rules['archivo_antecedentes_penales'] = 'required|file|mimes:pdf|max:5120';
-                $rules['archivo_solicitud_consejo'] = 'required|file|mimes:pdf|max:5120';
-                $rules['archivo_solvencia_municipal'] = 'required|file|mimes:pdf|max:5120';
-                $mensajes['direccion.required'] = 'La dirección del establecimiento es obligatoria.';
-                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
-                $mensajes['razon_social.required'] = 'La razón social es obligatoria.';
-                $mensajes['archivo_solvencia_policial.required'] = 'La solvencia policial es obligatoria.';
-                $mensajes['archivo_antecedentes_penales.required'] = 'Los antecedentes penales son obligatorios.';
-                $mensajes['archivo_solicitud_consejo.required'] = 'La solicitud al consejo municipal es obligatoria.';
-                $mensajes['archivo_solvencia_municipal.required'] = 'La solvencia municipal es obligatoria.';
-                break;
-
-            case 'permiso_vallas':
-                $rules['direccion'] = 'required|string|max:500';
-                $rules['nit_dui'] = 'required|string|max:20';
-                $rules['razon_social'] = 'required|string|max:200';
-                $rules['nombre_comercial'] = 'nullable|string|max:150';
-                $rules['nrc'] = 'nullable|string|max:50';
-                $rules['alto'] = 'required|numeric|min:0.01';
-                $rules['ancho'] = 'required|numeric|min:0.01';
-                $rules['metros_cuadrados'] = 'required|numeric|min:0.01';
-                $rules['cantidad_caras'] = 'required|integer|min:1';
-                $rules['archivo_fotomontaje'] = 'required|file|mimes:pdf|max:5120';
-                $mensajes['direccion.required'] = 'La dirección es obligatoria.';
-                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
-                $mensajes['razon_social.required'] = 'La razón social es obligatoria.';
-                $mensajes['alto.required'] = 'El alto es obligatorio.';
-                $mensajes['ancho.required'] = 'El ancho es obligatorio.';
-                $mensajes['metros_cuadrados.required'] = 'Los metros cuadrados son obligatorios.';
-                $mensajes['cantidad_caras.required'] = 'La cantidad de caras es obligatoria.';
-                $mensajes['archivo_fotomontaje.required'] = 'El fotomontaje es obligatorio.';
-                break;
-
-            case 'permiso_postes':
-                $rules['direccion'] = 'required|string|max:500';
-                $rules['nit_dui'] = 'required|string|max:20';
-                $rules['razon_social'] = 'required|string|max:200';
-                $rules['nombre_comercial'] = 'nullable|string|max:150';
-                $rules['nrc'] = 'nullable|string|max:50';
-                $rules['cantidad_postes'] = 'nullable|integer|min:1|required_without:metros_lineales_cable';
-                $rules['metros_lineales_cable'] = 'nullable|numeric|min:0.01|required_without:cantidad_postes';
-                $rules['archivo_plano'] = 'required|file|mimes:pdf|max:5120';
-                $mensajes['direccion.required'] = 'La dirección de instalación es obligatoria.';
-                $mensajes['nit_dui.required'] = 'El NIT/DUI es obligatorio.';
-                $mensajes['razon_social.required'] = 'La razón social es obligatoria.';
-                $mensajes['cantidad_postes.required_without'] = 'Debe indicar la cantidad de postes o los metros lineales de cable (al menos uno).';
-                $mensajes['metros_lineales_cable.required_without'] = 'Debe indicar los metros lineales de cable o la cantidad de postes (al menos uno).';
-                $mensajes['archivo_plano.required'] = 'El plano de instalación es obligatorio.';
-                break;
-        }
-
-        // Mensajes comunes para archivos
-        $mensajes['archivo_dui.mimes'] = 'El DUI debe ser formato PDF.';
-        $mensajes['archivo_dui.max'] = 'El archivo no debe pesar más de 5MB.';
-        $mensajes['archivo_escritura.mimes'] = 'La escritura debe ser formato PDF.';
-        $mensajes['archivo_escritura.max'] = 'El archivo no debe pesar más de 5MB.';
-        $mensajes['archivo_solvencia_municipal.mimes'] = 'La solvencia municipal debe ser formato PDF.';
-        $mensajes['archivo_solvencia_policial.mimes'] = 'La solvencia policial debe ser formato PDF.';
-        $mensajes['archivo_antecedentes_penales.mimes'] = 'Los antecedentes penales deben ser formato PDF.';
-        $mensajes['archivo_solicitud_consejo.mimes'] = 'La solicitud al consejo debe ser formato PDF.';
-        $mensajes['archivo_fotomontaje.mimes'] = 'El fotomontaje debe ser formato PDF.';
-        $mensajes['archivo_plano.mimes'] = 'El plano debe ser formato PDF.';
-        $mensajes['archivo_nrc.mimes'] = 'El NRC debe ser formato PDF.';
-
-        $request->validate($rules, $mensajes);
 
         try {
             // Generar código de seguimiento
@@ -218,16 +84,12 @@ class TramiteController extends Controller
             // Crear registro
             $tramite = Tramite::create($data);
 
-            // Enviar email de confirmación
+            // Enviar email de confirmación (asíncrono via queue)
             try {
-                $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
-                $copias = array_map('trim', $copias);
-                
-                Mail::to($tramite->correo)
-                    ->bcc($copias)
-                    ->send(new TramiteRecibido($tramite));
+                $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
+                SendMailJob::dispatch(new TramiteRecibido($tramite), $tramite->correo, $copias);
             } catch (\Exception $e) {
-                Log::error("Error enviando email de trámite: " . $e->getMessage());
+                Log::error("Error despachando job de email de trámite: " . $e->getMessage());
             }
 
             return redirect()->route('tramites.create')
@@ -276,11 +138,8 @@ class TramiteController extends Controller
         $tramites = $query->paginate(20);
         $tipos = Tramite::TIPOS;
 
-        return view('declaracion.admin-tramites', compact('tramites', 'tipos'))->with([
-            'notifDeclaraciones' => \App\Models\Declaracion::whereIn('estado', ['pendiente', 'subsanado'])->count(),
-            'notifTramites' => Tramite::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-            'notifEstadosCuenta' => \App\Models\EstadoCuenta::whereIn('estado', ['pendiente', 'subsanado', 'emision_recibos'])->count(),
-        ]);
+        return view('declaracion.admin-tramites', compact('tramites', 'tipos'))
+            ->with(NotifBadgesService::get());
     }
 
     /**
@@ -302,31 +161,35 @@ class TramiteController extends Controller
             'observaciones' => $request->observaciones,
         ]);
 
+        // Guardar archivo adjunto si existe
+        $archivoPath = null;
+        if ($request->hasFile('archivo_adjunto')) {
+            $archivo = $request->file('archivo_adjunto');
+            $nombreArchivo = 'adjunto_tramite_' . $id . '_' . time() . '.pdf';
+            $archivoPath = $archivo->storeAs('adjuntos', $nombreArchivo, 'public');
+        }
+
         // Registrar en historial
         HistorialTramite::create([
-            'tramite_id' => $tramite->id,
-            'user_id' => Auth::id(),
+            'tramite_id'     => $tramite->id,
+            'user_id'        => Auth::id(),
             'estado_anterior' => $estadoAnterior,
-            'estado_nuevo' => $request->estado,
-            'observaciones' => $request->observaciones,
+            'estado_nuevo'   => $request->estado,
+            'observaciones'  => $request->observaciones,
+            'archivo_adjunto' => $archivoPath,
         ]);
 
-        // Enviar email de notificación
-        try {
-            $archivoAdjunto = null;
-            if ($request->hasFile('archivo_adjunto')) {
-                $archivoAdjunto = $request->file('archivo_adjunto')->getRealPath();
+            // Enviar email de notificación (asíncrono vía queue)
+            try {
+                $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
+                SendMailJob::dispatch(
+                    new \App\Mail\TramiteEstadoActualizado($tramite, $archivoAdjunto),
+                    $tramite->correo,
+                    $copias,
+                );
+            } catch (\Exception $e) {
+                \Log::error("Error despachando job de actualización de trámite: " . $e->getMessage());
             }
-
-            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
-            $copias = array_map('trim', $copias);
-
-            Mail::to($tramite->correo)
-                ->bcc($copias)
-                ->send(new \App\Mail\TramiteEstadoActualizado($tramite, $archivoAdjunto));
-        } catch (\Exception $e) {
-            \Log::error("Error enviando email de actualización de trámite: " . $e->getMessage());
-        }
 
         return back()->with('success', 'Estado del trámite actualizado correctamente.');
     }
@@ -345,7 +208,7 @@ class TramiteController extends Controller
         try {
             $comprobantePath = storage_path('app/public/' . $tramite->comprobante_pago);
 
-            $copias = explode(',', env('MAIL_JEFES', env('MAIL_USERNAME')));
+            $copias = array_filter(array_map('trim', explode(',', config('mail.jefes'))));
             $copias = array_map('trim', $copias);
 
             // Update status to envio_recibos
@@ -362,15 +225,50 @@ class TramiteController extends Controller
                 'observaciones' => 'Recibo reenviado al contribuyente',
             ]);
 
-            Mail::to($tramite->correo)
-                ->bcc($copias)
-                ->send(new \App\Mail\TramiteEstadoActualizado($tramite, file_exists($comprobantePath) ? $comprobantePath : null));
+            // Send email (async via queue)
+            try {
+                $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
+                SendMailJob::dispatch(
+                    new \App\Mail\TramiteEstadoActualizado($tramite, file_exists($comprobantePath) ? $comprobantePath : null),
+                    $tramite->correo,
+                    $copias,
+                );
+            } catch (\Exception $e) {
+                \Log::error("Error despachando job de reenvío de recibo: " . $e->getMessage());
+            }
 
             return response()->json(['message' => 'Recibo reenviado exitosamente a ' . $tramite->correo]);
         } catch (\Exception $e) {
             \Log::error("Error reenviando recibo: " . $e->getMessage());
             return response()->json(['message' => 'Error al reenviar: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Servir archivo adjunto del admin (para usuario externo en seguimiento y admin panel)
+     */
+    public function verAdjuntoAdminTramite(Request $request, $id)
+    {
+        $historial = HistorialTramite::findOrFail($id);
+
+        if (!$historial->archivo_adjunto) {
+            abort(404, 'No hay archivo adjunto en este registro.');
+        }
+
+        $path = $historial->archivo_adjunto;
+
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'El archivo no existe en el servidor.');
+        }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $mime = $extension === 'pdf' ? 'application/pdf' : 'application/octet-stream';
+
+        return response()->file($fullPath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($fullPath) . '"',
+        ]);
     }
 
     /**
