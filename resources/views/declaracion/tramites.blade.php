@@ -93,7 +93,7 @@
             <p style="color: rgba(255,255,255,0.8); margin-top: 8px;">Seleccione el tipo de trámite y complete el formulario</p>
             <a href="{{ route('landing') }}" class="btn-nav" style="margin-top: 15px;">
                 <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 8px;"><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M11 17l-5-5m0 0l5-5m-5 5h12'/></svg>
-                Volver a Servicios en Línea
+                Volver a la página principal
             </a>
         @endif
     </div>
@@ -186,6 +186,14 @@
                             <input type="email" id="correo" name="correo" class="form-control" placeholder="ejemplo@correo.com" value="{{ old('correo') }}" required>
                         </div>
                         <div class="form-group">
+                            <label for="correo_confirmation">Confirmar Correo Electrónico <span class="required">*</span></label>
+                            <input type="email" id="correo_confirmation" name="correo_confirmation" class="form-control" placeholder="Repita su correo" required autocomplete="off">
+                            <div class="form-hint">Escriba de nuevo su correo para evitar errores</div>
+                            @error('correo_confirmation')
+                                <div style="color:#ef4444;font-size:0.82rem;margin-top:4px;">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="form-group">
                             <label for="distrito">Distrito <span class="required">*</span></label>
                             <select id="distrito" name="distrito" class="form-control" required>
                                 <option value="">Seleccione un distrito</option>
@@ -261,7 +269,9 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="nrc">NRC</label>
-                                    <input type="text" id="nrc" name="nrc" class="form-control" placeholder="Si aplica" value="{{ old('nrc') }}">
+                                    <input type="text" id="nrc" name="nrc" class="form-control" placeholder="Si aplica" value="{{ old('nrc') }}"
+                                        inputmode="numeric" pattern="[0-9]*" maxlength="15"
+                                        oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                                 </div>
                             </div>
                             <div class="form-group">
@@ -384,6 +394,10 @@
             </form>
         </div>
     @endif
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 0.95rem;">← Volver a la página principal</a>
+    </div>
 
     <div class="footer">© {{ date('Y') }} Alcaldía La Paz Este - Todos los derechos reservados</div>
 </div>
@@ -528,7 +542,7 @@ document.querySelectorAll('.file-upload input[type="file"]').forEach(input => {
     });
 });
 
-// Restore state on validation error or from URL query param
+// Inicializar + prevenir doble envío
 document.addEventListener('DOMContentLoaded', function() {
     let tipo = '{{ old("tipo") }}';
     // Also check URL query parameter (?tipo=acta_catastral)
@@ -546,6 +560,17 @@ document.addEventListener('DOMContentLoaded', function() {
             selectCategoria(catMap[tipo]);
             selectTipo(tipo);
         }
+    }
+
+    // Prevenir doble envío
+    const form = document.getElementById('tramiteForm');
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    if (form && submitBtn) {
+        form.addEventListener('submit', function() {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Enviando...';
+            submitBtn.style.opacity = '0.7';
+        });
     }
 });
 </script>

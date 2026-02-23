@@ -115,4 +115,14 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Destinatarios de notificación de la Alcaldía
+    |--------------------------------------------------------------------------
+    | MAIL_NOTIFICACIONES_ADMIN: lista de correos separados por coma.
+    | Se usa como BCC en todas las notificaciones (declaraciones, trámites,
+    | estados de cuenta) y como destinatario de los avisos de comprobante de pago.
+    */
+    'notificaciones_admin' => env('MAIL_NOTIFICACIONES_ADMIN', env('MAIL_USERNAME', '')),
+
 ];

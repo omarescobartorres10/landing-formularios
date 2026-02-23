@@ -255,6 +255,34 @@
             </div>
         </div>
 
+        @php
+            $historialConArchivo = $estadoCuenta->historial->filter(fn($h) => !empty($h->archivo_adjunto));
+        @endphp
+        @if($historialConArchivo->count() > 0)
+            <div class="card">
+                <h2 class="card-title">📎 Documentos del Administrador</h2>
+                <p style="color: #64748b; margin-bottom: 15px; font-size: 0.9rem;">
+                    El equipo administrativo ha adjuntado los siguientes documentos relacionados a su solicitud:
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    @foreach($historialConArchivo as $h)
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                            <div>
+                                <div style="font-size: 0.8rem; color: #64748b;">{{ $h->created_at->format('d/m/Y H:i') }}</div>
+                                @if($h->observaciones)
+                                    <div style="font-size: 0.85rem; color: #374151; margin-top: 3px;">{{ $h->observaciones }}</div>
+                                @endif
+                            </div>
+                            <a href="{{ route('seguimiento.adjunto-ec', $h->id) }}" target="_blank"
+                               class="btn btn-primary" style="text-decoration: none; font-size: 0.85rem; padding: 8px 14px;">
+                                📄 Ver Documento
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         @if($respuestas->count() > 0)
             <div class="card">
                 <h2 class="card-title">Sus Respuestas</h2>
@@ -275,46 +303,8 @@
             </div>
         @endif
 
-        @if($estadoCuenta->estado === 'observado')
-            <div class="card">
-                <h2 class="card-title">Acciones Requeridas</h2>
-                
-                <div style="background: #fff7ed; border-left: 4px solid #f97316; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
-                    <p style="color: #9a3412; margin-bottom: 15px;">
-                        Su solicitud ha sido observada. Puede editar la información de su solicitud para corregir los errores señalados o enviar una respuesta con documentos adicionales.
-                    </p>
-                    
-                    <a href="{{ route('seguimiento.editar', $estadoCuenta->codigo_seguimiento) }}" class="btn btn-primary" style="text-decoration: none; display: inline-block; background: #ea580c;">
-                        ✏️ Editar Solicitud
-                    </a>
-                </div>
 
-                <h3 style="font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 15px; border-top: 1px solid #e5e7eb; padding-top: 20px;">O enviar solo una respuesta:</h3>
-                <p style="color: #64748b; margin-bottom: 20px;">
-                    Si solo necesita adjuntar un documento extra o responder a una consulta sin modificar el formulario:
-                </p>
 
-                <form method="POST" action="{{ route('seguimiento.responder', $estadoCuenta->codigo_seguimiento) }}" enctype="multipart/form-data">
-                    @csrf
-                    <div class="form-group">
-                        <label for="respuesta_texto">Su Respuesta *</label>
-                        <textarea name="respuesta_texto" id="respuesta_texto" class="form-control" 
-                            placeholder="Explique las correcciones realizadas o proporcione la información solicitada..." required></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="archivo_adjunto">Adjuntar Documento (opcional)</label>
-                        <input type="file" name="archivo_adjunto" id="archivo_adjunto" 
-                            class="form-control" accept=".pdf" style="padding: 8px;">
-                        <small style="color: #64748b; font-size: 0.85rem; margin-top: 5px; display: block;">
-                            Formato permitido: PDF. Máximo 5MB.
-                        </small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Enviar Respuesta</button>
-                </form>
-            </div>
-        @endif
 
         <div class="back-link">
             <a href="{{ route('seguimiento.index') }}">← Realizar otra consulta</a>

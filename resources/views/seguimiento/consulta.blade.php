@@ -269,6 +269,14 @@
         const codigoInput   = document.getElementById('codigo_correlativo');
         const codigoHidden  = document.getElementById('codigo_seguimiento');
         const prefixDisplay = document.getElementById('prefixDisplay');
+        const nitDuiInput   = document.getElementById('nit_dui');
+
+        // Restringir NIT/DUI solo a números y guiones
+        if (nitDuiInput) {
+            nitDuiInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9\-]/g, '');
+            });
+        }
 
         const prefixes      = ['DECL-', 'TR-', 'EC-'];
         const defaultPrefix = 'DECL-';

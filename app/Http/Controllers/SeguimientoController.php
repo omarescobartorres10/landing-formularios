@@ -8,6 +8,7 @@ use App\Models\EstadoCuenta;
 use App\Models\RespuestaDeclaracion;
 use App\Models\RespuestaTramite;
 use App\Models\RespuestaEstadoCuenta;
+use App\Services\SolicitudResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,44 +29,28 @@ class SeguimientoController extends Controller
     public function verificar(Request $request)
     {
         $request->validate([
-            'nit_dui' => 'required|string',
+            'nit_dui'            => 'required|string',
             'codigo_seguimiento' => 'required|string',
         ], [
-            'nit_dui.required' => 'El NIT/DUI es obligatorio.',
+            'nit_dui.required'            => 'El NIT/DUI es obligatorio.',
             'codigo_seguimiento.required' => 'El código de seguimiento es obligatorio.',
         ]);
 
-        $codigo = $request->codigo_seguimiento;
-        $nitDui = $request->nit_dui;
+        $codigo = strtoupper(trim($request->codigo_seguimiento));
+        $nitDui = trim($request->nit_dui);
 
-        // Buscar en declaraciones
-        $declaracion = Declaracion::where('codigo_seguimiento', $codigo)
-            ->where('nit_dui', $nitDui)
-            ->first();
+        // Usar SolicitudResolver para encontrar el registro verificando documento
+        $solicitud = SolicitudResolver::findByCodigoYDocumento($codigo, $nitDui);
 
-        if ($declaracion) {
-            return redirect()->route('seguimiento.detalle', ['codigo' => $declaracion->codigo_seguimiento]);
-        }
+        if ($solicitud) {
+            // Registrar el código como autorizado en la sesión
+            $autorizados = session('seguimiento_autorizado', []);
+            if (!in_array($codigo, $autorizados)) {
+                $autorizados[] = $codigo;
+            }
+            session(['seguimiento_autorizado' => $autorizados]);
 
-        // Buscar en trámites
-        $tramite = Tramite::where('codigo_seguimiento', $codigo)
-            ->where('nit_dui', $nitDui)
-            ->first();
-
-        if ($tramite) {
-            return redirect()->route('seguimiento.detalle', ['codigo' => $tramite->codigo_seguimiento]);
-        }
-
-        // Buscar en estados de cuenta (puede ser nit_dui o dui_nit_inmueble)
-        $estadoCuenta = EstadoCuenta::where('codigo_seguimiento', $codigo)
-            ->where(function($q) use ($nitDui) {
-                $q->where('nit_dui', $nitDui)
-                  ->orWhere('dui_nit_inmueble', $nitDui);
-            })
-            ->first();
-
-        if ($estadoCuenta) {
-            return redirect()->route('seguimiento.detalle', ['codigo' => $estadoCuenta->codigo_seguimiento]);
+            return redirect()->route('seguimiento.detalle', ['codigo' => $codigo]);
         }
 
         return back()->withErrors([
@@ -78,23 +63,34 @@ class SeguimientoController extends Controller
      */
     public function detalle($codigo)
     {
+        // Verificar que el código haya sido autorizado en esta sesión
+        // Esto previene acceso directo por URL sin haber ingresado NIT/DUI
+        $codigosAutorizados = session('seguimiento_autorizado', []);
+        if (!in_array($codigo, $codigosAutorizados)) {
+            return redirect()->route('seguimiento.index')
+                ->with('info', 'Ingresa tu NIT/DUI y código de seguimiento para consultar el estado de tu trámite.');
+        }
+
         // Determinar tipo por prefijo del código
         if (str_starts_with($codigo, 'DECL-')) {
-            $declaracion = Declaracion::where('codigo_seguimiento', $codigo)->firstOrFail();
+            $declaracion = Declaracion::with('historial')
+                ->where('codigo_seguimiento', $codigo)->firstOrFail();
             $respuestas = RespuestaDeclaracion::where('declaracion_id', $declaracion->id)
                 ->orderBy('created_at', 'desc')->get();
             return view('seguimiento.detalle', compact('declaracion', 'respuestas'));
         }
 
         if (str_starts_with($codigo, 'TR-')) {
-            $tramite = Tramite::where('codigo_seguimiento', $codigo)->firstOrFail();
+            $tramite = Tramite::with('historial')
+                ->where('codigo_seguimiento', $codigo)->firstOrFail();
             $respuestas = RespuestaTramite::where('tramite_id', $tramite->id)
                 ->orderBy('created_at', 'desc')->get();
             return view('seguimiento.detalle-tramite', compact('tramite', 'respuestas'));
         }
 
         if (str_starts_with($codigo, 'EC-')) {
-            $estadoCuenta = EstadoCuenta::where('codigo_seguimiento', $codigo)->firstOrFail();
+            $estadoCuenta = EstadoCuenta::with('historial')
+                ->where('codigo_seguimiento', $codigo)->firstOrFail();
             $respuestas = RespuestaEstadoCuenta::where('estado_cuenta_id', $estadoCuenta->id)
                 ->orderBy('created_at', 'desc')->get();
             return view('seguimiento.detalle-estado-cuenta', compact('estadoCuenta', 'respuestas'));
@@ -538,5 +534,33 @@ class SeguimientoController extends Controller
     {
         $declaracion = Declaracion::where('codigo_seguimiento', $codigo)->firstOrFail();
         return view('declaracion.comprobante', compact('declaracion'));
+    }
+
+    /**
+     * Servir archivo adjunto del admin para usuario externo (solo archivos de adjuntos/)
+     */
+    public function verAdjuntoAdmin(Request $request, $id)
+    {
+        $historial = \App\Models\HistorialDeclaracion::findOrFail($id);
+
+        if (!$historial->archivo_adjunto) {
+            abort(404, 'No hay archivo adjunto en este registro.');
+        }
+
+        $path = $historial->archivo_adjunto;
+
+        // Los adjuntos del admin se guardan en disco 'public'
+        if (!Storage::disk('public')->exists($path)) {
+            abort(404, 'El archivo no existe en el servidor.');
+        }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $mime = $extension === 'pdf' ? 'application/pdf' : 'application/octet-stream';
+
+        return response()->file($fullPath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($fullPath) . '"',
+        ]);
     }
 }

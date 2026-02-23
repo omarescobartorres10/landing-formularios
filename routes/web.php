@@ -38,6 +38,9 @@ Route::post('/seguimiento/{codigo}/responder', [SeguimientoController::class, 'r
 Route::get('/seguimiento/{codigo}/editar', [SeguimientoController::class, 'editar'])->name('seguimiento.editar');
 Route::post('/seguimiento/{codigo}/actualizar', [SeguimientoController::class, 'actualizar'])->name('seguimiento.actualizar');
 Route::get('/comprobante/{codigo}', [SeguimientoController::class, 'comprobante'])->name('comprobante');
+Route::get('/seguimiento/adjunto/{id}', [SeguimientoController::class, 'verAdjuntoAdmin'])->name('seguimiento.adjunto');
+Route::get('/seguimiento/adjunto-ec/{id}', [EstadoCuentaController::class, 'verAdjuntoAdminEC'])->name('seguimiento.adjunto-ec');
+Route::get('/seguimiento/adjunto-tramite/{id}', [TramiteController::class, 'verAdjuntoAdminTramite'])->name('seguimiento.adjunto-tramite');
 
 // Rutas de autenticación
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -55,6 +58,9 @@ Route::middleware(['auth', \App\Http\Middleware\NoCacheAuth::class])->group(func
     Route::get('/admin/{id}/download', [AdminController::class, 'download'])->name('admin.download');
     Route::get('/admin/{id}/respuesta', [AdminController::class, 'verRespuesta'])->name('admin.respuesta');
     Route::get('/admin/{id}/correcciones', [AdminController::class, 'verCorrecciones'])->name('admin.correcciones');
+    Route::get('/admin/adjuntos/{id}/ver', [AdminController::class, 'verAdjunto'])->name('admin.adjunto.ver');
+    Route::get('/admin/ec-adjuntos/{id}/ver', [EstadoCuentaController::class, 'verAdjuntoAdminEC'])->name('admin.ec-adjunto.ver');
+    Route::get('/admin/tramite-adjuntos/{id}/ver', [TramiteController::class, 'verAdjuntoAdminTramite'])->name('admin.tramite-adjunto.ver');
     
     // Estados de Cuenta - Panel Admin
     Route::get('/admin/estados-cuenta', [EstadoCuentaController::class, 'adminIndex'])->name('admin.estados-cuenta');
@@ -81,5 +87,7 @@ Route::middleware(['auth', \App\Http\Middleware\NoCacheAuth::class])->group(func
     Route::delete('/admin/comprobante/{tipo}/{id}', [ComprobantePagoController::class, 'destroy'])->name('admin.comprobante.destroy');
 });
 
-// Test de correos (solo desarrollo/debugging)
-require __DIR__.'/test-email.php';
+// Test de correos (solo en entornos no productivos)
+if (app()->environment('local', 'staging')) {
+    require __DIR__ . '/test-email.php';
+}
