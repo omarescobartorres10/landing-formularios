@@ -1,75 +1,121 @@
 <div align="center">
-  <h1>🏛️ Portal de Trámites y Declaraciones - La Paz Este</h1>
+  <h1>🏛️ Portal de Trámites y Declaraciones</h1>
+  <h3>La Paz Este</h3>
   <p><strong>Plataforma integral para la gestión y seguimiento de trámites municipales en línea.</strong></p>
 </div>
+
 ---
-## 📖 Acerca del Proyecto
-Este proyecto es una plataforma web desarrollada para la municipalidad de **La Paz Este**, diseñada para digitalizar y agilizar la atención ciudadana. Permite a los contribuyentes realizar trámites, declaraciones juradas y solicitudes de estados de cuenta desde la comodidad de su hogar, facilitando también a la administración municipal la gestión, revisión y respuesta de estas solicitudes a través de un panel de control dedicado.
-El archivo README es la carta de presentación y el manual de usuario de tu proyecto en GitHub. Sirve para que cualquier persona u otro programador sepa de inmediato qué hace el proyecto, por qué es útil y cómo utilizarlo.
-El sistema funciona como una **ventanilla única virtual**, mejorando la transparencia, reduciendo tiempos de espera y optimizando los procesos internos de la alcaldía.
-## ✨ Características Principales
-### Para el Ciudadano (Portal Público)
-* **📝 Declaraciones Juradas:** Presentación de declaraciones de impuestos y activos con carga de documentos (PDF).
-* **📄 Estados de Cuenta:** Solicitud de estados de cuenta para empresas e inmuebles.
-* **🏢 Trámites Municipales:** Solicitudes de licencias de funcionamiento, permisos de vallas, actas catastrales, constancias, entre otros.
-* **🔍 Seguimiento en Línea:** Consulta del estado de cualquier trámite en tiempo real utilizando un código de seguimiento único.
-* **💳 Gestión de Pagos:** Envío y validación de comprobantes de pago directamente en la plataforma.
-* **📧 Notificaciones:** Recepción de actualizaciones sobre cambios de estado o solicitudes de corrección (subsanaciones) por correo electrónico.
-### Para la Administración (Panel Privado)
-* **📊 Dashboard Centralizado:** Vista general de todas las solicitudes y su estado actual.
-* **⚙️ Flujo de Trabajo (Workflow):** Cambio de estados de trámites (Pendiente, En Proceso, Observado, Aprobado, Envío de Recibos, Finalizado, etc.).
-* **💬 Interacción Directa:** Capacidad de enviar respuestas, solicitar correcciones y adjuntar documentos (ej. mandamientos de pago) al ciudadano.
-* **📜 Historial de Auditoría:** Registro completo de todos los cambios de estado realizados por los operadores.
-* **👥 Gestión de Usuarios y Roles:** Control de acceso para Administradores y Delegados (por distrito).
-* **📉 Reportes y Exportación:** Generación de reportes y exportación de datos a formato CSV.
-## 🛠️ Tecnologías Utilizadas
-Este proyecto está construido sobre una arquitectura robusta y escalable:
-* **Backend:** [Laravel 12](https://laravel.com/) (PHP 8.2+)
-* **Frontend:** [Tailwind CSS v4](https://tailwindcss.com/), Vite, Laravel Blade
-* **Base de Datos:** MySQL / MariaDB
-* **Otras herramientas:** Axios para peticiones asíncronas, PHPUnit para pruebas.
-## 🚀 Instalación y Configuración Local
-Sigue estos pasos para levantar el entorno de desarrollo en tu máquina local:
-### Requisitos Previos
-* PHP >= 8.2
-* Composer
-* Node.js y npm
-* Servidor MySQL/MariaDB
-### Pasos de Instalación
-1. **Clonar el repositorio**
-   ```bash
-   git clone <url-del-repositorio>
-   cd landing-formularios-master
-   ```
-2. **Instalar dependencias de PHP**
-   ```bash
-   composer install
-   ```
-3. **Configuración Rápida (Script automatizado)**
-   El proyecto incluye un script que prepara el entorno (crea el `.env`, genera la llave de aplicación, ejecuta migraciones e instala dependencias de npm).
-   ```bash
-   composer run setup
-   ```
-   
-   *(Alternativamente, puedes hacer esto manualmente copiando el `.env.example` a `.env`, configurando tus credenciales de BD, y ejecutando `php artisan key:generate`, `php artisan migrate`, `npm install` y `npm run build`).*
-   > **Nota sobre la Base de Datos:** Puedes utilizar el archivo `declaraciones.sql` incluido en la raíz del proyecto para importar una estructura y datos de prueba preestablecidos si no deseas utilizar las migraciones en un entorno inicial.
-4. **Levantar el entorno de desarrollo**
-   El siguiente comando iniciará el servidor de PHP local, el procesador de Vite y las colas de trabajo simultáneamente:
-   ```bash
-   composer run dev
-   ```
-5. **Acceder a la aplicación**
-   * Portal Público: `http://localhost:8000`
-   * Panel de Administración: `http://localhost:8000/login`
-## 🔐 Credenciales de Acceso (Pruebas)
-Si utilizas el volcado SQL (`declaraciones.sql`), puedes acceder al panel de administración con las siguientes credenciales (se recomienda revisar la tabla `users` para ver otros usuarios de prueba):
-* **Email:** `admin@lapazeste.gob.sv` (Administrador General)
-* **Contraseña:** Para pruebas locales, revisar el valor configurado por defecto en los seeders o `.env`.
-## 📂 Estructura Principal del Proyecto
-* `app/Http/Controllers/`: Lógica de negocio (Gestión de declaraciones, trámites, estados de cuenta, autenticación y panel admin).
-* `routes/web.php`: Definición de todas las rutas públicas y protegidas por autenticación.
-* `resources/views/`: Interfaces de usuario interactivas creadas con Blade.
-* `database/migrations/`: Estructura de la base de datos para el versionado y despliegue correcto.
-* `public/`: Directorio expuesto donde se almacenan recursos estáticos y los documentos subidos por los usuarios (archivos de carga en subcarpetas de almacenamiento público).
+
+## ¿Qué es este proyecto?
+
+Este portal web nace de la necesidad de mejorar la atención ciudadana en la municipalidad de La Paz Este. La solución fue permitir que los contribuyentes hagan sus trámites sin tener que ir físicamente a la alcaldía, y al mismo tiempo darle a los funcionarios herramientas para gestionar todo de forma ordenada.
+
+Funciona como una ventanilla única virtual donde se pueden presentar declaraciones juradas, solicitar estados de cuenta, pedir licencias y hacer seguimiento de cada trámite con un código de seguimiento. Todo desde el navegador.
+
 ---
-*Desarrollado para facilitar la digitalización y mejorar continuamente los servicios municipales.*
+
+## Lo que puede hacer un ciudadano
+
+- Presentar declaraciones juradas de impuestos y activos, adjuntando documentos en PDF
+- Solicitar estados de cuenta para empresas e inmuebles
+- Pedir licencias de funcionamiento, permisos de vallas, actas catastrales, constancias y otros trámites
+- Consultar cómo va cada trámite usando un código de seguimiento
+- Subir comprobantes de pago directamente a la plataforma
+- Recibir notificaciones por correo cuando hay cambios en sus solicitudes
+
+## Lo que puede hacer un funcionario
+
+- Ver todas las solicitudes en un panel centralizado
+- Mover trámites entre estados: pendiente, en proceso, observado, aprobado, finalizado, etc.
+- Enviar respuestas y pedir correcciones a los ciudadanos
+- Adjuntar documentos como mandamientos de pago
+- Revisar el historial completo de quién cambió qué y cuándo
+- Administrar usuarios y permisos por distrito
+- Generar reportes y exportar datos a CSV
+
+---
+
+## Tecnologías que usé
+
+El proyecto está armado con herramientas modernas pero probadas:
+
+- **Backend:** Laravel 12 sobre PHP 8.2+
+- **Frontend:** Tailwind CSS v4, Vite y Blade de Laravel
+- **Base de datos:** MySQL
+- **Extras:** Axios para peticiones asíncronas, PHPUnit para pruebas automatizadas
+
+---
+
+## Cómo levantar el proyecto en local
+
+Vas a necesitar tener instalado PHP 8.2 o superior, Composer, Node.js con npm y un servidor MySQL o MariaDB.
+
+Una vez que tengas todo eso, los pasos son:
+
+**1. Clonar el repositorio**
+
+```bash
+git clone <url-del-repositorio>
+cd landing-formularios-master
+```
+
+**2. Instalar dependencias de PHP**
+
+```bash
+composer install
+```
+
+**3. Configuración automatizada**
+
+El proyecto incluye un script que se encarga de crear el archivo `.env`, generar la llave de aplicación, ejecutar las migraciones y dejar todo listo:
+
+```bash
+composer run setup
+```
+
+Si preferís hacerlo manual, copiá `.env.example` a `.env`, configurá las credenciales de tu base de datos y ejecutá:
+
+```bash
+php artisan key:generate
+php artisan migrate
+npm install && npm run build
+```
+
+En la raíz del proyecto vas a encontrar un archivo `declaraciones.sql` con datos de prueba que podés importar directamente si no querés usar las migraciones.
+
+**4. Arrancar el entorno de desarrollo**
+
+Este comando levanta el servidor PHP, Vite y las colas de trabajo todo junto:
+
+```bash
+composer run dev
+```
+
+**5. Acceder**
+
+- Portal público: `http://localhost:8000`
+- Panel de administración: `http://localhost:8000/login`
+
+---
+
+## Datos de acceso para pruebas
+
+Si usaste el volcado SQL `declaraciones.sql`, el administrador general tiene este correo:
+
+- **Email:** `admin@lapazeste.gob.sv`
+
+La contraseña depende de lo que se haya configurado en los seeders o en el archivo `.env`. Revisá la tabla `users` de la base de datos para ver otros perfiles de prueba.
+
+---
+
+## Estructura del proyecto
+
+- `app/Http/Controllers/` — Toda la lógica: declaraciones, trámites, estados de cuenta, autenticación y panel de administración
+- `routes/web.php` — Definición de rutas públicas y protegidas
+- `resources/views/` — Vistas en Blade
+- `database/migrations/` — Esquema de base de datos versionado
+- `public/` — Archivos estáticos y documentos subidos por los usuarios
+
+---
+
+*Desarrollado para acompañar la digitalización de los servicios municipales de La Paz Este.*
