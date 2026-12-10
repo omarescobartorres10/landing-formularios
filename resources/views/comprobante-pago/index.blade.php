@@ -222,15 +222,15 @@
                             type="text"
                             id="codigo_correlativo"
                             class="input-prefix-field"
-                            placeholder="2026-00093"
+                            placeholder="{{ now()->year }}-00093"
                             autocomplete="off"
                             maxlength="30"
                         >
                     </div>
                     <input type="hidden" name="codigo_seguimiento" id="codigo_seguimiento">
                     <p class="prefix-hint">
-                        Ingrese solo el número correlativo, ej: <code>2026-00093</code>. El prefijo se agrega automáticamente.<br>
-                        También puede ingresar el código completo: <code>DECL-2026-00093</code>, <code>TR-XXXXXXXX</code>, <code>EC-XXXXXXXX</code>
+                        Ingrese solo el número correlativo, ej: <code>{{ now()->year }}-00093</code>. El prefijo se agrega automáticamente.<br>
+                        También puede ingresar el código completo: <code>DECL-{{ now()->year }}-00093</code>, <code>TR-XXXXXXXX</code>, <code>EC-XXXXXXXX</code>
                     </p>
                 </div>
 

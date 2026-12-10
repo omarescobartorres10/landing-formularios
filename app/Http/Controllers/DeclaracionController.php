@@ -45,7 +45,7 @@ class DeclaracionController extends Controller
             $declaracion = DB::transaction(function () use (
                 $request, $pathPrincipal, $pathDui, $pathPoder, $pathAutorizacion
             ) {
-                $year = date('Y');
+                $year = now()->year;
                 // lockForUpdate() previene race condition en inserciones concurrentes
                 $lastDeclaracion = Declaracion::whereYear('created_at', $year)
                     ->lockForUpdate()

@@ -330,8 +330,8 @@
         const trackingConfig = {
             DECL: {
                 prefix: 'DECL-',
-                placeholder: '2026-00123',
-                hint: 'Ejemplo: <code>DECL-2026-00123</code>'
+                placeholder: '{{ now()->year }}-00123',
+                hint: 'Ejemplo: <code>DECL-{{ now()->year }}-00123</code>'
             },
             EC: {
                 prefix: 'EC-',
