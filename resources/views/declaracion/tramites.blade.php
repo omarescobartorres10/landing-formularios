@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{{ asset('img/icon.png') }}" type="image/x-icon">
     <title>Trámites Municipales - Alcaldía La Paz Este</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -411,23 +412,18 @@ function selectCategoria(cat) {
     currentTipo = null;
     document.getElementById('tipoInput').value = '';
 
-    // Update category buttons
     document.querySelectorAll('.categoria-btn').forEach(b => b.classList.remove('active'));
     document.querySelector(`[data-cat="${cat}"]`).classList.add('active');
 
-    // Show type selectors
     document.getElementById('seccionTipos').classList.add('active');
     document.querySelectorAll('#seccionTipos .tipo-selector').forEach(s => s.classList.remove('active'));
     document.getElementById('tipos_' + cat).classList.add('active');
 
-    // Reset tipo buttons
     document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
 
-    // Hide form
     document.getElementById('seccionFormulario').classList.remove('active');
     hideAllConditional();
 
-    // Steps
     document.getElementById('step1').className = 'step-dot completed';
     document.getElementById('step2').className = 'step-dot active';
     document.getElementById('step3').className = 'step-dot';
@@ -437,28 +433,23 @@ function selectTipo(tipo) {
     currentTipo = tipo;
     document.getElementById('tipoInput').value = tipo;
 
-    // Update tipo buttons - find the button by onclick attribute instead of event.target
     document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
     const targetBtn = document.querySelector(`.tipo-btn[onclick*="${tipo}"]`);
     if (targetBtn) targetBtn.classList.add('active');
 
-    // Show form
     document.getElementById('seccionFormulario').classList.add('active');
     hideAllConditional();
 
-    // Show appropriate sections
     const catastroTypes = ['acta_catastral', 'constancia_no_jurisdiccion'];
     const empresaTypes = ['licencia_funcionamiento', 'licencia_bebidas', 'licencia_tragamonedas', 'permiso_vallas', 'permiso_postes'];
 
     if (catastroTypes.includes(tipo)) {
         show('campos_catastro');
-        // Manage solvencia municipal field
         const solvenciaInput = document.querySelector('input[name="archivo_solvencia_municipal"]');
         if (tipo === 'constancia_no_jurisdiccion') {
             show('campo_solvencia_constancia');
             if (solvenciaInput) solvenciaInput.setAttribute('required', 'required');
         } else {
-            // For acta_catastral, remove required attribute
             if (solvenciaInput) solvenciaInput.removeAttribute('required');
         }
     }
@@ -480,18 +471,15 @@ function selectTipo(tipo) {
         }
     }
 
-    // Steps
     document.getElementById('step2').className = 'step-dot completed';
     document.getElementById('step3').className = 'step-dot active';
 
-    // Scroll to form
     document.getElementById('seccionFormulario').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function show(id) { 
     const section = document.getElementById(id);
     section.classList.add('active'); 
-    // Enable all form inputs in this section
     section.querySelectorAll('input, select, textarea').forEach(input => {
         input.disabled = false;
     });
@@ -503,14 +491,12 @@ function hideAllConditional() {
     ].forEach(id => {
         const section = document.getElementById(id);
         section.classList.remove('active');
-        // Disable all form inputs in hidden sections to prevent submission
         section.querySelectorAll('input, select, textarea').forEach(input => {
             input.disabled = true;
         });
     });
 }
 
-// NIT/DUI mask (applies to both empresa and catastro NIT/DUI fields)
 function applyNitMask(inputEl) {
     if (!inputEl) return;
     inputEl.addEventListener('input', function() {
@@ -523,7 +509,6 @@ function applyNitMask(inputEl) {
 applyNitMask(document.getElementById('nit_dui'));
 applyNitMask(document.getElementById('nit_dui_cat'));
 
-// Auto-calculate m² from alto x ancho
 const altoEl = document.getElementById('alto');
 const anchoEl = document.getElementById('ancho');
 const m2El = document.getElementById('metros_cuadrados');
@@ -533,7 +518,6 @@ function calcM2() {
 }
 if (altoEl && anchoEl) { altoEl.addEventListener('input', calcM2); anchoEl.addEventListener('input', calcM2); }
 
-// File upload feedback
 document.querySelectorAll('.file-upload input[type="file"]').forEach(input => {
     input.addEventListener('change', function() {
         const fn = this.parentElement.querySelector('.file-name');
@@ -542,10 +526,8 @@ document.querySelectorAll('.file-upload input[type="file"]').forEach(input => {
     });
 });
 
-// Inicializar + prevenir doble envío
 document.addEventListener('DOMContentLoaded', function() {
     let tipo = '{{ old("tipo") }}';
-    // Also check URL query parameter (?tipo=acta_catastral)
     if (!tipo) {
         const urlParams = new URLSearchParams(window.location.search);
         tipo = urlParams.get('tipo') || '';
@@ -562,7 +544,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Prevenir doble envío
     const form = document.getElementById('tramiteForm');
     const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
     if (form && submitBtn) {

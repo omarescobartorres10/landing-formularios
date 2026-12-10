@@ -4,7 +4,6 @@
 
 @push('styles')
 <style>
-    /* Specific styles for Tramites view */
     .page-header {
         display: flex;
         justify-content: space-between;
@@ -227,7 +226,6 @@
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
     .pagination-wrapper { display: flex; justify-content: center; padding: 20px; }
 
-    /* Modal */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
     .modal.active { display: flex; }
     .modal-content { background: var(--bg-secondary); border-radius: 20px; width: 100%; max-width: 600px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); max-height: 90vh; overflow-y: auto; }
@@ -246,7 +244,6 @@
     .detail-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 5px; }
     .detail-value { font-weight: 500; color: var(--text-primary); word-break: break-word; }
 
-    /* Mobile Cards */
     .mobile-cards-container { display: none; }
     .mobile-card { background: var(--bg-secondary); border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: var(--card-shadow); border-left: 4px solid var(--primary-blue); }
     .mobile-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
@@ -270,6 +267,97 @@
         .mobile-cards-container { display: block; padding: 15px; }
     }
     @media (max-width: 480px) { .page-title { font-size: 1.2rem; } .card-header { flex-direction: column; align-items: stretch; } }
+
+    .pagination-wrap{
+        padding: 12px 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .pagination-wrap nav{
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .pagination-wrap .pagination{
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        list-style: none !important;
+    }
+
+    .pagination-wrap p,
+    .pagination-wrap .small,
+    .pagination-wrap .text-sm,
+    .pagination-wrap .text-muted{
+        display: none !important;
+    }
+
+    .pagination-wrap .page-item{ margin: 0 !important; }
+
+    .pagination-wrap .page-link{
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        border-radius: 12px !important;
+        border: 1px solid var(--border-color) !important;
+
+        background: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
+
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+
+        text-decoration: none !important;
+        box-shadow: none !important;
+        line-height: 38px !important;
+    }
+
+    .pagination-wrap .page-link:hover{
+        background: var(--hover-bg) !important;
+        border-color: var(--border-color) !important;
+    }
+
+    .pagination-wrap .page-item.active .page-link{
+        background: var(--primary-blue) !important;
+        border-color: var(--primary-blue) !important;
+        color: #fff !important;
+    }
+
+    .pagination-wrap .page-item.disabled .page-link{
+        opacity: 0.55 !important;
+        pointer-events: none !important;
+    }
+
+    .pagination-wrap .page-item:nth-child(2),
+    .pagination-wrap .page-item:nth-last-child(2){
+        display: none !important;
+    }
+
+    /* móvil */
+    @media (max-width:480px){
+        .pagination-wrap .page-link{
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            line-height: 34px !important;
+            border-radius: 10px !important;
+            font-size: 0.8rem !important;
+        }
+    }
 </style>
 @endpush
 
@@ -378,7 +466,6 @@
                 </table>
             </div>
 
-            <!-- Mobile Cards -->
             <div class="mobile-cards-container">
                 @forelse($tramites as $t)
                     <div class="mobile-card">
@@ -401,12 +488,13 @@
             </div>
 
             @if($tramites->hasPages())
-                <div class="pagination-wrapper">{{ $tramites->withQueryString()->links() }}</div>
+                <div class="pagination-wrap">
+                    {{ $tramites->withQueryString()->onEachSide(1)->links('pagination::bootstrap-5') }}
+                </div>
             @endif
         </div>
     </div>
 
-    <!-- Detail Modal -->
     <div class="modal" id="detailModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -420,7 +508,6 @@
         </div>
     </div>
 
-    <!-- Status Modal -->
     <div class="modal" id="statusModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -509,7 +596,6 @@
             html += `<div class="detail-item"><div class="detail-label">Fecha</div><div class="detail-value">${new Date(t.created_at).toLocaleString('es-SV')}</div></div>`;
             html += `</div>`;
 
-            // Archivos
             const archivoCampos = Object.keys(archivoLabels);
             const archivosPresentes = archivoCampos.filter(c => t[c]);
             if (archivosPresentes.length > 0) {
@@ -528,7 +614,6 @@
                     <div style="color: var(--text-secondary);">${t.observaciones}</div></div>`;
             }
 
-            // Comprobante de pago section
             if (t.comprobante_pago) {
                 html += `<div style="margin-top: 15px; padding: 15px; background: #f0fdf4; border-radius: 10px; border: 1px solid #86efac;">
                     <div style="font-weight: 600; margin-bottom: 10px; color: #166534;">💳 Comprobante de Pago</div>
@@ -539,7 +624,6 @@
                 </div>`;
             }
 
-            // Quick status actions
             if (t.estado === 'emision_recibos' || t.estado === 'envio_recibos') {
                 html += `<div style="margin-top: 15px; padding: 15px; background: #eff6ff; border-radius: 10px; border: 1px solid #bfdbfe;">
                     <div style="font-weight: 600; margin-bottom: 10px; color: #1e40af;">⚡ Acciones Rápidas</div>
@@ -552,7 +636,6 @@
                 </div>`;
             }
 
-            // Documentos adjuntos del administrador (historial con archivo)
             const historialConArchivo = (t.historial || []).filter(h => h.archivo_adjunto);
             if (historialConArchivo.length > 0) {
                 html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
@@ -569,7 +652,6 @@
                 html += `</div></div>`;
             }
 
-            // Historial de cambios
             if (t.historial && t.historial.length > 0) {
                 html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px; border-top: 2px solid var(--border-color);">
                     <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Historial</div>
@@ -604,7 +686,11 @@
             document.getElementById('statusModal').classList.add('active');
         }
 
-        function closeStatusModal() { document.getElementById('statusModal').classList.remove('active'); }
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.remove('active');
+            const btn = document.querySelector('#statusForm button[type="submit"]');
+            if (btn) { btn.disabled = false; btn.textContent = 'Guardar Cambios'; btn.style.opacity = '1'; }
+        }
 
         function quickStatus(tramiteId, newStatus) {
             if (!confirm(`¿Cambiar estado a "${statusLabels[newStatus] || newStatus}"?`)) return;
@@ -630,6 +716,14 @@
         document.querySelectorAll('.modal').forEach(modal => {
             modal.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
         });
+
+        const statusForm = document.getElementById('statusForm');
+        if (statusForm) {
+            statusForm.addEventListener('submit', function() {
+                const btn = this.querySelector('button[type="submit"]');
+                if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; btn.style.opacity = '0.7'; }
+            });
+        }
 
         let searchTimeout;
         document.getElementById('searchInput')?.addEventListener('input', function() {

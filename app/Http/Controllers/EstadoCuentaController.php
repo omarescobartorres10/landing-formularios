@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\EstadoCuenta;
-use App\Models\Declaracion;
-use App\Models\Tramite;
 use App\Mail\EstadoCuentaSolicitado;
 use App\Http\Requests\StoreEstadoCuentaRequest;
 use App\Jobs\SendMailJob;
@@ -28,14 +26,12 @@ class EstadoCuentaController extends Controller
      */
     public function store(StoreEstadoCuentaRequest $request)
     {
-        // Validación base
         $rules = [
             'tipo_consulta' => 'required|in:empresa,inmueble',
             'distrito' => 'required|in:San Rafael Obrajuelo,San Juan Nonualco,Zacatecoluca',
             'correo' => 'required|email',
         ];
 
-        // Validación condicional según tipo
         if ($request->tipo_consulta === 'empresa') {
             $rules['nombre_contribuyente'] = 'required|string|max:255';
             $rules['tipo_persona'] = 'required|in:propietario,representante,apoderado';
@@ -43,8 +39,7 @@ class EstadoCuentaController extends Controller
             $rules['denominacion_comercial'] = 'required|string|max:255';
             $rules['nit_dui'] = 'required|string|max:20';
             $rules['matricula_inmueble'] = 'nullable|string|max:50';
-            
-            // Si es apoderado, validar archivos
+
             if ($request->tipo_persona === 'apoderado') {
                 $rules['archivo_dui'] = 'required|file|mimes:pdf,jpg,jpeg,png|max:5120';
             }
@@ -55,12 +50,10 @@ class EstadoCuentaController extends Controller
             $rules['matricula_inmueble'] = 'required|string|max:50';
         }
 
-        $validated = $request->validate($rules);
+        $request->validate($rules);
 
-        // Generar código de seguimiento
         $codigo = EstadoCuenta::generarCodigo();
 
-        // Preparar datos
         $data = [
             'tipo_consulta' => $request->tipo_consulta,
             'distrito' => $request->distrito,
@@ -69,40 +62,38 @@ class EstadoCuentaController extends Controller
             'estado' => 'pendiente',
         ];
 
-        // Agregar campos según tipo
         if ($request->tipo_consulta === 'empresa') {
             $data['nombre_contribuyente'] = $request->nombre_contribuyente;
             $data['tipo_persona'] = $request->tipo_persona;
             $data['direccion'] = $request->direccion;
             $data['denominacion_comercial'] = $request->denominacion_comercial;
             $data['nit_dui'] = $request->nit_dui;
-            $data['matricula_inmueble'] = $request->matricula_inmueble; // Opcional para empresa
+            $data['matricula_inmueble'] = $request->matricula_inmueble;
         } else {
             $data['nombre_propietario'] = $request->nombre_propietario;
             $data['dui_nit_inmueble'] = $request->dui_nit;
             $data['direccion_inmueble'] = $request->direccion_inmueble;
-            $data['matricula_inmueble'] = $request->matricula_inmueble; // Obligatorio para inmueble
+            $data['matricula_inmueble'] = $request->matricula_inmueble;
         }
 
-        // Procesar archivos de apoderado
         if ($request->hasFile('archivo_dui')) {
             $data['archivo_dui'] = $request->file('archivo_dui')->store('estados-cuenta/dui', 'public');
         }
+
         if ($request->hasFile('archivo_poder')) {
             $data['archivo_poder'] = $request->file('archivo_poder')->store('estados-cuenta/poder', 'public');
         }
+
         if ($request->hasFile('archivo_autorizacion')) {
             $data['archivo_autorizacion'] = $request->file('archivo_autorizacion')->store('estados-cuenta/autorizacion', 'public');
         }
 
-        // Crear registro
         $estadoCuenta = EstadoCuenta::create($data);
 
-        // Enviar email de confirmación (asíncrono vía queue)
         try {
             SendMailJob::dispatch(new EstadoCuentaSolicitado($estadoCuenta), $estadoCuenta->correo);
         } catch (\Exception $e) {
-            \Log::error('Error despachando job de email de estado de cuenta: ' . $e->getMessage());
+            Log::error('Error despachando job de email de estado de cuenta: ' . $e->getMessage());
         }
 
         return redirect()->route('estados-cuenta.create')
@@ -110,46 +101,51 @@ class EstadoCuentaController extends Controller
     }
 
     /**
-     * Panel admin - listar estados de cuenta (filtrado por rol)
+     * Panel admin - listar estados de cuenta
      */
     public function adminIndex(Request $request)
     {
         $user = auth()->user();
-        
-        $query = EstadoCuenta::query()->with('historial.user')->orderBy('created_at', 'desc');
 
-        // Si es delegado, filtrar por su distrito
-        if ($user->isDelegado()) {
+        $query = EstadoCuenta::with('historial.user')
+            ->orderBy('created_at', 'desc');
+
+        // Si el usuario tiene distrito asignado, solo ve su distrito
+        if (!empty($user->distrito)) {
             $query->where('distrito', $user->distrito);
         }
 
-        // Filtros adicionales
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
+
         if ($request->filled('tipo')) {
             $query->where('tipo_consulta', $request->tipo);
         }
-        if ($request->filled('distrito') && $user->isAdmin()) {
+
+        // Solo quien no tiene distrito puede filtrar por cualquier distrito
+        if ($request->filled('distrito') && empty($user->distrito)) {
             $query->where('distrito', $request->distrito);
         }
+
         if ($request->filled('buscar')) {
-            $search = $request->buscar;
-            $query->where(function($q) use ($search) {
+            $search = trim($request->buscar);
+
+            $query->where(function ($q) use ($search) {
                 $q->where('codigo_seguimiento', 'like', "%{$search}%")
-                  ->orWhere('nombre_contribuyente', 'like', "%{$search}%")
-                  ->orWhere('nombre_propietario', 'like', "%{$search}%")
-                  ->orWhere('nit_dui', 'like', "%{$search}%")
-                  ->orWhere('dui_nit_inmueble', 'like', "%{$search}%")
-                  ->orWhere('correo', 'like', "%{$search}%");
+                    ->orWhere('nombre_contribuyente', 'like', "%{$search}%")
+                    ->orWhere('nombre_propietario', 'like', "%{$search}%")
+                    ->orWhere('nit_dui', 'like', "%{$search}%")
+                    ->orWhere('dui_nit_inmueble', 'like', "%{$search}%")
+                    ->orWhere('correo', 'like', "%{$search}%");
             });
         }
 
-        $estadosCuenta = $query->paginate(15);
+        $estadosCuenta = $query->paginate(15)->appends($request->query());
 
         return view('declaracion.admin-estados-cuenta', [
             'estadosCuenta' => $estadosCuenta,
-            'user'          => $user,
+            'user' => $user,
         ])->with(NotifBadgesService::get());
     }
 
@@ -160,15 +156,15 @@ class EstadoCuentaController extends Controller
     {
         $request->validate([
             'estado' => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
-            'observaciones' => 'nullable|string|max:1000',
+            'observaciones' => 'nullable|string',
             'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
         $estadoCuenta = EstadoCuenta::findOrFail($id);
-        
-        // Verificar permisos
         $user = auth()->user();
-        if (!$user->canViewDistrito($estadoCuenta->distrito)) {
+
+        // Si el usuario tiene distrito, solo puede modificar los de su distrito
+        if (!empty($user->distrito) && $user->distrito !== $estadoCuenta->distrito) {
             abort(403, 'No tiene permisos para modificar este registro.');
         }
 
@@ -179,15 +175,14 @@ class EstadoCuentaController extends Controller
             'observaciones' => $request->observaciones,
         ]);
 
-        // Guardar archivo adjunto si existe
         $archivoPath = null;
+
         if ($request->hasFile('archivo_adjunto')) {
             $archivo = $request->file('archivo_adjunto');
             $nombreArchivo = 'adjunto_ec_' . $id . '_' . time() . '.pdf';
             $archivoPath = $archivo->storeAs('adjuntos', $nombreArchivo, 'public');
         }
 
-        // Registrar en historial
         \App\Models\HistorialEstadoCuenta::create([
             'estado_cuenta_id' => $estadoCuenta->id,
             'user_id' => auth()->id(),
@@ -197,24 +192,20 @@ class EstadoCuentaController extends Controller
             'archivo_adjunto' => $archivoPath,
         ]);
 
-        // Enviar email de notificación
         try {
             $archivoAdjunto = $archivoPath ? Storage::disk('public')->path($archivoPath) : null;
 
-            $copias = array_filter(array_map('trim', explode(',', config('mail.jefes'))));
-            $copias = array_map('trim', $copias);
-
-                $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
+            $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
 
             SendMailJob::dispatch(
                 new \App\Mail\EstadoCuentaEstadoActualizado($estadoCuenta, $archivoAdjunto),
                 $estadoCuenta->correo,
-                $copias,
+                $copias
             );
 
-            \Log::info('Job de email despachado para: ' . $estadoCuenta->correo);
+            Log::info('Job de email despachado para: ' . $estadoCuenta->correo);
         } catch (\Exception $e) {
-            \Log::error("Error enviando email de actualización de estado de cuenta: " . $e->getMessage(), [
+            Log::error("Error enviando email de actualización de estado de cuenta: " . $e->getMessage(), [
                 'exception' => $e,
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -245,7 +236,7 @@ class EstadoCuentaController extends Controller
         $mime = $extension === 'pdf' ? 'application/pdf' : 'application/octet-stream';
 
         return response()->file($fullPath, [
-            'Content-Type'        => $mime,
+            'Content-Type' => $mime,
             'Content-Disposition' => 'inline; filename="' . basename($fullPath) . '"',
         ]);
     }
@@ -256,10 +247,9 @@ class EstadoCuentaController extends Controller
     public function download($id, $tipo)
     {
         $estadoCuenta = EstadoCuenta::findOrFail($id);
-        
-        // Verificar permisos
         $user = auth()->user();
-        if (!$user->canViewDistrito($estadoCuenta->distrito)) {
+
+        if (!empty($user->distrito) && $user->distrito !== $estadoCuenta->distrito) {
             abort(403, 'No tiene permisos para ver este archivo.');
         }
 
@@ -279,52 +269,54 @@ class EstadoCuentaController extends Controller
     public function exportCsv(Request $request)
     {
         $user = auth()->user();
-        
+
         $query = EstadoCuenta::query()->orderBy('created_at', 'desc');
 
-        // Si es delegado, filtrar por su distrito
-        if ($user->isDelegado()) {
+        // Si el usuario tiene distrito, solo exporta su distrito
+        if (!empty($user->distrito)) {
             $query->where('distrito', $user->distrito);
         }
 
-        // Aplicar mismos filtros que en adminIndex
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
+
         if ($request->filled('tipo')) {
             $query->where('tipo_consulta', $request->tipo);
         }
-        if ($request->filled('distrito') && $user->isAdmin()) {
+
+        // Solo el usuario sin distrito puede filtrar por cualquier distrito
+        if ($request->filled('distrito') && empty($user->distrito)) {
             $query->where('distrito', $request->distrito);
         }
+
         if ($request->filled('buscar')) {
-            $search = $request->buscar;
-            $query->where(function($q) use ($search) {
+            $search = trim($request->buscar);
+
+            $query->where(function ($q) use ($search) {
                 $q->where('codigo_seguimiento', 'like', "%{$search}%")
-                  ->orWhere('nombre_contribuyente', 'like', "%{$search}%")
-                  ->orWhere('nombre_propietario', 'like', "%{$search}%")
-                  ->orWhere('nit_dui', 'like', "%{$search}%")
-                  ->orWhere('dui_nit_inmueble', 'like', "%{$search}%")
-                  ->orWhere('correo', 'like', "%{$search}%");
+                    ->orWhere('nombre_contribuyente', 'like', "%{$search}%")
+                    ->orWhere('nombre_propietario', 'like', "%{$search}%")
+                    ->orWhere('nit_dui', 'like', "%{$search}%")
+                    ->orWhere('dui_nit_inmueble', 'like', "%{$search}%")
+                    ->orWhere('correo', 'like', "%{$search}%");
             });
         }
 
         $estados = $query->get();
 
         $filename = 'estados_cuenta_' . date('Y-m-d_H-i-s') . '.csv';
-        
+
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ];
 
-        $callback = function() use ($estados) {
+        $callback = function () use ($estados) {
             $file = fopen('php://output', 'w');
-            
-            // BOM para UTF-8
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-            
-            // Encabezados
+
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
             fputcsv($file, [
                 'ID',
                 'Código',
@@ -353,7 +345,7 @@ class EstadoCuentaController extends Controller
                     $ec->distrito,
                     $ec->correo,
                     ucfirst(str_replace('_', ' ', $ec->estado)),
-                    $ec->created_at->format('d/m/Y H:i')
+                    $ec->created_at->format('d/m/Y H:i'),
                 ]);
             }
 

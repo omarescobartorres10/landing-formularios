@@ -161,7 +161,6 @@
             padding: 3px 0;
         }
 
-        /* Section Styles - Simple */
         .form-section {
             margin-bottom: 30px;
             padding-bottom: 25px;
@@ -269,7 +268,6 @@
             display: block;
         }
 
-        /* Hide spinners */
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -611,7 +609,7 @@
                                     class="form-control" required>
                                     <option value="">Seleccione su Distrito</option>
                                     <option value="San Rafael Obrajuelo" {{ old('municipio_residencia_fiscal') == 'San Rafael Obrajuelo' ? 'selected' : '' }}>San Rafael Obrajuelo</option>
-<option value="San Juan Nonualco" {{ old('municipio_residencia_fiscal') == 'San Juan Nonualco' ? 'selected' : '' }}>San Juan Nonualco</option>
+                                    <option value="San Juan Nonualco" {{ old('municipio_residencia_fiscal') == 'San Juan Nonualco' ? 'selected' : '' }}>San Juan Nonualco</option>
                                     <option value="Zacatecoluca" {{ old('municipio_residencia_fiscal') == 'Zacatecoluca' ? 'selected' : '' }}>Zacatecoluca</option>
                                 </select>
                                 <div class="form-hint">
@@ -719,7 +717,6 @@
     </div>
 
     <script>
-        // File upload visual feedback
         const fileInput = document.getElementById('archivo_pdf');
         const fileUpload = document.getElementById('fileUpload');
         const fileName = document.getElementById('fileName');
@@ -733,7 +730,6 @@
             }
         });
 
-        // Drag and drop effects
         fileUpload.addEventListener('dragover', function (e) {
             e.preventDefault();
             this.classList.add('dragover');
@@ -749,23 +745,19 @@
     </script>
 
     <script>
-        // Validacion y mascara para NIT/DUI
         const nitDuiInput = document.getElementById('nit_dui');
 
         nitDuiInput.addEventListener('input', function (e) {
-            let value = this.value.replace(/[^\d]/g, ''); // Solo numeros
+            let value = this.value.replace(/[^\d]/g, '');
             let formatted = '';
 
-            // Si tiene 9 o menos digitos y parece DUI (o esta escribiendo)
             if (value.length <= 9) {
-                // Formato DUI: 00000000-0
                 if (value.length > 8) {
                     formatted = value.substring(0, 8) + '-' + value.substring(8, 9);
                 } else {
                     formatted = value;
                 }
             } else {
-                // Formato NIT: 0000-000000-000-0
                 if (value.length > 14) value = value.substring(0, 14);
 
                 if (value.length > 0) formatted += value.substring(0, 4);
@@ -779,11 +771,9 @@
     </script>
 
     <script>
-        // Monto de Activo - Validación mejorada
         const montoInput = document.getElementById('monto_activo');
         const montoError = document.getElementById('monto_error');
 
-        // Formatear número con separadores de miles
         function formatNumber(num) {
             if (!num) return '';
             const parts = num.toString().split('.');
@@ -791,19 +781,15 @@
             return parts.join('.');
         }
 
-        // Parsear número eliminando comas
         function parseNumber(str) {
             return str.replace(/,/g, '');
         }
 
         montoInput.addEventListener('input', function(e) {
-            // Permitir solo números, punto y coma
             let value = this.value.replace(/[^\d.,]/g, '');
             
-            // Reemplazar comas por nada temporalmente para validación
             let numericValue = parseFloat(parseNumber(value));
             
-            // Validar que sea mayor a 0
             if (numericValue <= 0 || isNaN(numericValue)) {
                 this.classList.add('is-invalid');
                 this.classList.remove('is-valid');
@@ -815,21 +801,17 @@
             }
         });
 
-        // Formatear al salir del campo
         montoInput.addEventListener('blur', function() {
             let value = parseNumber(this.value);
             let numericValue = parseFloat(value);
             
             if (!isNaN(numericValue)) {
-                // Si es 0 o negativo, cambiar a 0.01
                 if (numericValue <= 0) {
                     numericValue = 0.01;
                 }
-                // Convertir negativo a positivo
                 if (numericValue < 0) {
                     numericValue = Math.abs(numericValue);
                 }
-                // Formatear con 2 decimales y separador de miles
                 this.value = formatNumber(numericValue.toFixed(2));
                 this.classList.remove('is-invalid');
                 this.classList.add('is-valid');
@@ -837,7 +819,6 @@
             }
         });
 
-        // Al enfocar, quitar formato de miles para editar
         montoInput.addEventListener('focus', function() {
             let value = parseNumber(this.value);
             if (value) {
@@ -845,12 +826,10 @@
             }
         });
 
-        // Al enviar formulario, asegurar formato correcto + prevenir doble envío
         const submitBtn = document.querySelector('#declaracionForm button[type="submit"]');
         document.getElementById('declaracionForm').addEventListener('submit', function(e) {
             let value = parseNumber(montoInput.value);
-            montoInput.value = value; // Enviar sin comas
-            // Deshabilitar botón para evitar doble envío
+            montoInput.value = value;
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Enviando...';
@@ -860,7 +839,6 @@
     </script>
 
     <script>
-        // Validación de Municipio
         const municipioSelect = document.getElementById('municipio_residencia_fiscal');
 
         municipioSelect.addEventListener('change', function() {
@@ -875,7 +853,6 @@
     </script>
 
     <script>
-        // Validación de Nombre Comercial vs Razón Social
         const razonSocialInput = document.getElementById('razon_social');
         const nombreComercialInput = document.getElementById('nombre_comercial');
         const nombreComercialError = document.getElementById('nombre_comercial_error');
@@ -904,21 +881,17 @@
     </script>
 
     <script>
-        // Lógica para Apoderado Legal
         const tipoSelect = document.getElementById('tipo_representante');
         const containerApoderado = document.getElementById('container_apoderado');
         
-        // Inputs
         const inputDui = document.getElementById('archivo_dui_apoderado');
         const inputPoder = document.getElementById('archivo_poder');
         const inputAutorizacion = document.getElementById('archivo_autorizacion');
 
-        // Divs Visuales
         const divDui = document.getElementById('fileUploadDui');
         const divPoder = document.getElementById('fileUploadPoder');
         const divAutorizacion = document.getElementById('fileUploadAutorizacion');
 
-        // Filenames
         const labelDui = document.getElementById('fileNameDui');
         const labelPoder = document.getElementById('fileNamePoder');
         const labelAutorizacion = document.getElementById('fileNameAutorizacion');
@@ -956,7 +929,6 @@
                 if (tipoSelect.value === 'apoderado') {
                     containerApoderado.style.display = 'grid';
                     inputDui.required = true;
-                    // Poder y Autorización son opcionales entre sí (validado en backend)
                     inputPoder.required = false;
                     inputAutorizacion.required = false;
                 } else {
@@ -964,12 +936,11 @@
                     inputDui.required = false;
                     inputPoder.required = false;
                     inputAutorizacion.required = false;
-                    // Limpiar valores si se quiere, o dejarlos
                 }
             };
             
             tipoSelect.addEventListener('change', toggleApoderado);
-            toggleApoderado(); // Init on load
+            toggleApoderado();
         }
     </script>
 

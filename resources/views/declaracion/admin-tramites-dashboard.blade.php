@@ -4,7 +4,6 @@
 
 @push('styles')
 <style>
-    /* Specific styles for Tramites Dashboard */
     .page-header {
         margin-bottom: 30px;
         display: flex;
@@ -70,7 +69,6 @@
 
     .card-body { padding: 25px; }
 
-    /* Stats Row */
     .stats-row {
         grid-column: span 12;
         display: grid;
@@ -126,14 +124,12 @@
         box-shadow: var(--hover-shadow);
     }
 
-    /* Charts */
     .chart-card { grid-column: span 4; }
     .chart-container { position: relative; height: 280px; }
 
     @media (max-width: 1200px) { .chart-card { grid-column: span 6; } }
     @media (max-width: 768px) { .chart-card { grid-column: span 12; } }
 
-    /* Generic List Item */
     .list-item {
         display: flex;
         justify-content: space-between;
@@ -154,7 +150,6 @@
     .list-count { font-weight: 600; color: var(--text-primary); }
     .list-sub { font-size: 0.8rem; color: var(--text-secondary); }
 
-    /* Recent Activity */
     .recent-item {
         display: flex;
         gap: 15px;
@@ -198,7 +193,6 @@
         gap: 4px;
     }
     
-    /* Badges */
     .badge {
         padding: 4px 10px;
         border-radius: 20px;
@@ -226,7 +220,6 @@
     [data-theme="dark"] .badge-envio_recibos { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
     [data-theme="dark"] .badge-subsanado { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
     
-    /* Type Badges Small */
     .type-badge-sm {
         display: inline-flex;
         align-items: center;
@@ -290,7 +283,6 @@
         </div>
 
         <div class="dashboard-grid">
-            <!-- Stats Row -->
             <div class="stats-row">
                 <a href="{{ route('admin.tramites') }}" class="stat-card total">
                     <div class="stat-value">{{ $stats['total'] }}</div>
@@ -318,7 +310,6 @@
                 </div>
             </div>
 
-            <!-- Charts -->
             <div class="card chart-card">
                 <div class="card-header">
                     <h3 class="card-title">Estado de Trámites</h3>
@@ -372,7 +363,6 @@
                 </div>
             </div>
 
-            <!-- Recent Activity -->
             <div class="card" style="grid-column: span 12;">
                 <div class="card-header">
                     <h3 class="card-title">Actividad Reciente</h3>
@@ -411,7 +401,6 @@
 
 @push('scripts')
     <script>
-        // Chart Data
         const chartEstadosData = {
             labels: {!! json_encode($chartEstados['labels']) !!},
             data: {!! json_encode($chartEstados['data']) !!},
@@ -423,7 +412,6 @@
             data: {!! json_encode($porMes) !!}.map(d => d.total)
         };
 
-        // Chart Instances
         let estadosChart, mensualChart;
 
         function initCharts() {
@@ -431,7 +419,6 @@
             const textColor = isDark ? '#94a3b8' : '#64748b';
             const gridColor = isDark ? '#334155' : '#e5e7eb';
 
-            // Estados Chart
             const ctxEstados = document.getElementById('estadosChart').getContext('2d');
             if (estadosChart) estadosChart.destroy();
             
@@ -457,7 +444,6 @@
                 }
             });
 
-            // Mensual Chart
             const ctxMensual = document.getElementById('mensualChart').getContext('2d');
             if (mensualChart) mensualChart.destroy();
 
@@ -496,10 +482,8 @@
             });
         }
 
-        // Initialize charts
         initCharts();
 
-        // Listen for theme changes from layout
         window.addEventListener('themeChanged', () => {
              initCharts();
         });

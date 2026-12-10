@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{{ asset('img/icon.png') }}" type="image/x-icon">
     <title>Estados de Cuenta en Línea - Alcaldía La Paz Este</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -114,7 +115,6 @@
             padding: 0;
         }
 
-        /* Section Styles */
         .form-section {
             margin-bottom: 30px;
             padding-bottom: 25px;
@@ -208,7 +208,6 @@
             }
         }
 
-        /* Tipo Selector Buttons */
         .tipo-selector {
             display: flex;
             gap: 15px;
@@ -248,7 +247,6 @@
             height: 32px;
         }
 
-        /* File Upload Styles */
         .file-upload {
             position: relative;
             border: 2px dashed #cbd5e1;
@@ -345,7 +343,6 @@
             font-size: 0.85rem;
         }
 
-        /* Conditional sections */
         .conditional-section {
             display: none;
             animation: fadeIn 0.3s ease;
@@ -684,7 +681,6 @@
     </div>
 
     <script>
-        // Función para cambiar entre tipos
         function selectTipo(tipo) {
             const btnEmpresa = document.getElementById('btnEmpresa');
             const btnInmueble = document.getElementById('btnInmueble');
@@ -709,7 +705,6 @@
             }
         }
 
-        // Gestionar campos required según la sección activa
         function toggleRequiredFields(tipo) {
             const empresaFields = document.querySelectorAll('#seccionEmpresa input, #seccionEmpresa select');
             const inmuebleFields = document.querySelectorAll('#seccionInmueble input, #seccionInmueble select');
@@ -727,7 +722,6 @@
             }
         }
 
-        // Toggle apoderado para empresa
         function toggleApoderadoEmpresa() {
             const tipoPersona = document.getElementById('tipo_persona').value;
             const container = document.getElementById('container_apoderado_empresa');
@@ -742,7 +736,6 @@
             }
         }
 
-        // Validación y máscara para NIT/DUI
         function formatNitDui(input) {
             let value = input.value.replace(/[^\d]/g, '');
             let formatted = '';
@@ -764,11 +757,9 @@
             input.value = formatted;
         }
 
-        // Event listeners para NIT/DUI
         document.getElementById('nit_dui').addEventListener('input', function() { formatNitDui(this); });
         document.getElementById('dui_nit').addEventListener('input', function() { formatNitDui(this); });
 
-        // File upload visual feedback
         function setupFileUpload(inputId, fileNameId) {
             const input = document.getElementById(inputId);
             const fileName = document.getElementById(fileNameId);
@@ -785,7 +776,6 @@
             }
         }
 
-        // Inicializar
         document.addEventListener('DOMContentLoaded', function() {
             toggleRequiredFields('empresa');
             toggleApoderadoEmpresa();
@@ -794,7 +784,6 @@
             setupFileUpload('archivo_poder', 'fileNamePoder');
             setupFileUpload('archivo_autorizacion', 'fileNameAutorizacion');
 
-            // Prevenir doble envío
             const form = document.getElementById('estadoCuentaForm');
             const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
             if (form && submitBtn) {

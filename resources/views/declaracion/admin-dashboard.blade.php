@@ -64,7 +64,6 @@
 
     .card-body { padding: 25px; }
 
-    /* Stats Row */
     .stats-row {
         grid-column: span 12;
         display: grid;
@@ -100,7 +99,6 @@
     .stat-card.denegado::before { background: #ef4444; }
     .stat-card.money::before { background: #8b5cf6; }
     
-    /* Trámites Status Colors */
     .stat-card.t-pendiente::before { background: #f59e0b; }
     .stat-card.t-proceso::before { background: #3b82f6; }
     .stat-card.t-observado::before { background: #f97316; }
@@ -129,14 +127,12 @@
         box-shadow: var(--hover-shadow);
     }
 
-    /* Charts */
     .chart-card { grid-column: span 4; }
     .chart-container { position: relative; height: 280px; }
 
     @media (max-width: 1200px) { .chart-card { grid-column: span 6; } }
     @media (max-width: 768px) { .chart-card { grid-column: span 12; } }
 
-    /* Municipio Stats */
     .municipio-item {
         display: flex;
         justify-content: space-between;
@@ -156,7 +152,6 @@
     .municipio-count { font-weight: 600; color: var(--text-primary); }
     .municipio-monto { font-size: 0.8rem; color: var(--text-secondary); }
 
-    /* Recent Activity */
     .recent-item {
         display: flex;
         gap: 15px;
@@ -198,7 +193,6 @@
         text-align: right;
     }
     
-    /* Badges */
     .badge {
         padding: 6px 12px;
         border-radius: 20px;
@@ -212,13 +206,11 @@
     .badge-denegado { background: #fef2f2; color: #991b1b; }
     .badge-en_proceso { background: #dbeafe; color: #1e40af; }
 
-    /* Dark mode badge adjustments */
     [data-theme="dark"] .badge-pendiente { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     [data-theme="dark"] .badge-aprobado, [data-theme="dark"] .badge-finalizado { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     [data-theme="dark"] .badge-observado, [data-theme="dark"] .badge-en_proceso { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     [data-theme="dark"] .badge-denegado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
     
-    /* Type Badges Small */
     .type-badge-sm {
         display: inline-flex;
         align-items: center;
@@ -233,7 +225,6 @@
     .type-representante { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
     .type-apoderado { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 
-    /* Dark mode type badge adjustments */
     [data-theme="dark"] .type-propietario { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
     [data-theme="dark"] .type-representante { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
     [data-theme="dark"] .type-apoderado { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
@@ -261,13 +252,11 @@
             <p class="page-subtitle">Resumen general de actividades y estadísticas</p>
         </div>
 
-        <!-- SECCIÓN DECLARACIONES -->
         <div class="section-divider">
             <span class="section-title">Declaraciones de Activos</span>
         </div>
 
         <div class="dashboard-grid">
-            <!-- Stats Row -->
             <div class="stats-row">
                 <a href="{{ route('admin.index') }}" class="stat-card total">
                     <div class="stat-value">{{ $stats['total'] }}</div>
@@ -296,7 +285,6 @@
                 </div>
             </div>
 
-            <!-- Charts Declaraciones -->
             <div class="card chart-card">
                 <div class="card-header">
                     <h3 class="card-title">Estado de Declaraciones</h3>
@@ -341,9 +329,7 @@
             </div>
         </div>
 
-        <!-- RESUMEN FINAL -->
         <div class="dashboard-grid">
-            <!-- Recent Activity Mixed? Or just separate? Let's keep Declaraciones Recientes for now as in code, and maybe add Tramites recent below or separate -->
              <div class="card" style="grid-column: span 6;">
                 <div class="card-header">
                     <h3 class="card-title">Últimas Declaraciones</h3>
@@ -380,7 +366,6 @@
                 </div>
             </div>
 
-            <!-- Financial Summary -->
             <div class="card" style="grid-column: span 6;">
                 <div class="card-header">
                     <h3 class="card-title">Resumen Financiero (Declaraciones)</h3>
@@ -416,13 +401,11 @@
             </div>
         </div>
 
-        <!-- SECCIÓN TRÁMITES -->
         <div class="section-divider">
             <span class="section-title">Trámites Municipales</span>
         </div>
 
         <div class="dashboard-grid">
-            <!-- Stats Row Trámites -->
             <div class="stats-row">
                 <a href="{{ route('admin.tramites') }}" class="stat-card total">
                     <div class="stat-value">{{ $tramitesStats['total'] }}</div>
@@ -450,7 +433,6 @@
                 </div>
             </div>
 
-            <!-- Charts Trámites -->
              <div class="card chart-card">
                 <div class="card-header">
                     <h3 class="card-title">Estado de Trámites</h3>
@@ -501,7 +483,6 @@
 
 @push('scripts')
     <script>
-        // Data from Controller
         const chartEstadosData = {
             labels: {!! json_encode($chartEstados['labels']) !!},
             data: {!! json_encode($chartEstados['data']) !!},
@@ -513,7 +494,6 @@
             data: {!! json_encode($porMes) !!}.map(d => d.total)
         };
 
-        // Tramites Data
         const tramitesChartEstadosData = {
             labels: {!! json_encode($tramitesChartEstados['labels']) !!},
             data: {!! json_encode($tramitesChartEstados['data']) !!},
@@ -525,7 +505,6 @@
             data: {!! json_encode($tramitesPorMes) !!}.map(d => d.total)
         };
 
-        // Chart Instances
         let estadosChart, mensualChart, tramitesEstadosChart, tramitesMensualChart;
 
         function initCharts() {
@@ -533,7 +512,6 @@
             const textColor = isDark ? '#94a3b8' : '#64748b';
             const gridColor = isDark ? '#334155' : '#e5e7eb';
 
-            // --- Declaraciones Charts ---
             const ctxEstados = document.getElementById('estadosChart').getContext('2d');
             if (estadosChart) estadosChart.destroy();
             
@@ -581,7 +559,6 @@
                 }
             });
 
-            // --- Tramites Charts ---
             const ctxTramitesEstados = document.getElementById('tramitesEstadosChart').getContext('2d');
             if (tramitesEstadosChart) tramitesEstadosChart.destroy();
             
@@ -630,10 +607,8 @@
             });
         }
 
-        // Initialize
         initCharts();
 
-        // Listen for theme changes from layout
         window.addEventListener('themeChanged', () => {
              initCharts();
         });

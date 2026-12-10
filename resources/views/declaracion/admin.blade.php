@@ -305,7 +305,6 @@
             color: #64748b;
         }
 
-        /* Recent Activity */
         .recent-card {
             grid-column: span 4;
         }
@@ -359,7 +358,6 @@
             text-align: right;
         }
 
-        /* Table Section */
         .table-section {
             grid-column: span 12;
         }
@@ -498,7 +496,6 @@
             color: var(--primary-dark);
         }
 
-        /* Type Badges */
         .type-badge {
             display: inline-flex;
             align-items: center;
@@ -514,7 +511,6 @@
         .type-representante { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
         .type-apoderado { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 
-        /* Alerts */
         .alert {
             padding: 15px 20px;
             border-radius: 12px;
@@ -536,7 +532,6 @@
             border: 1px solid #fecaca;
         }
 
-        /* Modal */
         .modal {
             display: none;
             position: fixed;
@@ -636,7 +631,6 @@
             color: var(--primary-dark);
         }
 
-        /* Empty State */
         .empty-state {
             text-align: center;
             padding: 60px 20px;
@@ -648,7 +642,6 @@
             margin-bottom: 15px;
         }
 
-        /* Responsive */
         @media (max-width: 1200px) {
             .municipio-card, .recent-card { grid-column: span 6; }
         }
@@ -704,7 +697,6 @@
             table { min-width: 1000px; }
         }
 
-        /* Print Styles */
         @media print {
             .navbar, .filter-form, .actions, .btn { display: none !important; }
             .card { box-shadow: none; border: 1px solid #e5e7eb; }
@@ -768,7 +760,6 @@
         @endif
 
         <div class="dashboard-grid">
-            <!-- Stats Row -->
             <div class="stats-row">
                 <div class="stat-card total">
                     <div class="stat-value">{{ $stats['total'] }}</div>
@@ -796,7 +787,6 @@
                 </div>
             </div>
 
-            <!-- Charts Row -->
             <div class="card chart-card">
                 <div class="card-header">
                     <h3 class="card-title">Estado de Declaraciones</h3>
@@ -840,7 +830,6 @@
                 </div>
             </div>
 
-            <!-- Recent Activity -->
             <div class="card recent-card" style="grid-column: span 4;">
                 <div class="card-header">
                     <h3 class="card-title">Actividad Reciente</h3>
@@ -867,7 +856,6 @@
                 </div>
             </div>
 
-            <!-- Financial Summary -->
             <div class="card" style="grid-column: span 4;">
                 <div class="card-header">
                     <h3 class="card-title">Resumen Financiero</h3>
@@ -902,7 +890,6 @@
                 </div>
             </div>
 
-            <!-- Table Section -->
             <div class="card table-section">
                 <div class="table-header">
                     <h3 class="card-title">Listado de Declaraciones</h3>
@@ -1032,7 +1019,6 @@
         </div>
     </div>
 
-    <!-- Modal: Detalles de Declaración -->
     <div class="modal" id="detailModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -1041,7 +1027,6 @@
             </div>
             <div class="modal-body">
                 <div class="detail-grid" id="detailContent">
-                    <!-- Content will be populated by JS -->
                 </div>
             </div>
             <div class="modal-footer">
@@ -1050,7 +1035,6 @@
         </div>
     </div>
 
-    <!-- Modal: Cambiar Estado -->
     <div class="modal" id="statusModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -1084,7 +1068,6 @@
     </div>
 
     <script>
-        // Charts
         const ctxEstados = document.getElementById('estadosChart').getContext('2d');
         new Chart(ctxEstados, {
             type: 'doughnut',
@@ -1107,7 +1090,6 @@
             }
         });
 
-        // Monthly Chart
         const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
         const porMesData = {!! json_encode($porMes) !!};
         const mensualLabels = porMesData.map(d => meses[d.mes - 1] + ' ' + d.anio);
@@ -1144,7 +1126,6 @@
             }
         });
 
-        // Modal Functions
         function openDetailModal(data) {
             const content = document.getElementById('detailContent');
             content.innerHTML = `
@@ -1239,9 +1220,10 @@
 
         function closeStatusModal() {
             document.getElementById('statusModal').classList.remove('active');
+            const btn = document.querySelector('#statusForm button[type="submit"]');
+            if (btn) { btn.disabled = false; btn.textContent = 'Guardar Cambios'; btn.style.opacity = '1'; }
         }
 
-        // Close modals on outside click
         document.querySelectorAll('.modal').forEach(modal => {
             modal.addEventListener('click', function(e) {
                 if (e.target === this) {
@@ -1250,19 +1232,16 @@
             });
         });
 
-        // Close with ESC
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
             }
         });
 
-        // Toggle mobile menu
         function toggleMenu() {
             document.getElementById('navLinks').classList.toggle('active');
         }
 
-        // Theme Toggle Functionality
         function toggleTheme() {
             const html = document.documentElement;
             const currentTheme = html.getAttribute('data-theme');
@@ -1282,11 +1261,18 @@
             }
         }
 
-        // Load theme on page load
         document.addEventListener('DOMContentLoaded', function() {
             const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
             updateThemeIcon(savedTheme);
+
+            const statusForm = document.getElementById('statusForm');
+            if (statusForm) {
+                statusForm.addEventListener('submit', function() {
+                    const btn = this.querySelector('button[type="submit"]');
+                    if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; btn.style.opacity = '0.7'; }
+                });
+            }
         });
     </script>
 

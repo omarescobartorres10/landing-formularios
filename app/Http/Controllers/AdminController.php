@@ -121,43 +121,39 @@ class AdminController extends Controller
         ))->with(NotifBadgesService::get());
     }
 
-    /**
-     * Listado de declaraciones con filtros
-     */
     public function index(Request $request)
     {
-        $query = Declaracion::with('historial.user')->orderBy('created_at', 'desc');
-
-        // Filtro por estado
+        $query = Declaracion::with(['historial.user', 'respuestas', 'correcciones'])
+            ->orderBy('created_at', 'desc');
+    
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
-
-        // Filtro por año
+    
         if ($request->filled('anio')) {
             $query->where('anio', $request->anio);
         }
-
-        // Filtro por municipio
-        if ($request->filled('municipio')) {
-            $query->where('municipio_residencia_fiscal', $request->municipio);
+    
+        // Filtro por municipio (lo mismo que muestras en tabla)
+        if ($request->filled('distrito')) {
+            $query->where('municipio_residencia_fiscal', $request->distrito);
         }
-
-        // Filtro por rango de fechas
+    
         if ($request->filled('fecha_rango')) {
             $rango = $request->fecha_rango;
-            if ($rango == '24h') {
+    
+            if ($rango === '24h') {
                 $query->where('created_at', '>=', now()->subDay());
-            } elseif ($rango == '7d') {
+            } elseif ($rango === '7d') {
                 $query->where('created_at', '>=', now()->subDays(7));
-            } elseif ($rango == '30d') {
+            } elseif ($rango === '30d') {
                 $query->where('created_at', '>=', now()->subDays(30));
             }
         }
-
-        // Búsqueda por texto
+    
         if ($request->filled('search')) {
             $search = $request->search;
+    
             $query->where(function ($q) use ($search) {
                 $q->where('nombre_contribuyente', 'like', "%{$search}%")
                     ->orWhere('razon_social', 'like', "%{$search}%")
@@ -166,21 +162,24 @@ class AdminController extends Controller
                     ->orWhere('codigo_seguimiento', 'like', "%{$search}%");
             });
         }
-
-        // Cargar respuestas y correcciones
-        $query->with(['respuestas', 'correcciones']);
-
-        // Paginación de 15 declaraciones por página
+    
         $declaraciones = $query->paginate(15)->withQueryString();
-
-        // Años disponibles para filtro
+    
         $aniosDisponibles = Declaracion::selectRaw('DISTINCT anio')
             ->orderBy('anio', 'desc')
             ->pluck('anio');
-
+    
+        $distritosDisponibles = Declaracion::whereNotNull('municipio_residencia_fiscal')
+            ->where('municipio_residencia_fiscal', '!=', '')
+            ->select('municipio_residencia_fiscal')
+            ->distinct()
+            ->orderBy('municipio_residencia_fiscal')
+            ->pluck('municipio_residencia_fiscal');
+    
         return view('declaracion.admin-list', compact(
             'declaraciones',
-            'aniosDisponibles'
+            'aniosDisponibles',
+            'distritosDisponibles'
         ))->with(NotifBadgesService::get());
     }
 
@@ -308,14 +307,12 @@ class AdminController extends Controller
     {
         $declaracion = Declaracion::findOrFail($id);
 
-        // Verificar permisos via Policy
         $this->authorize('download', $declaracion);
-
-
+    
         $type = $request->query('type', 'declaracion');
         $column = 'archivo_pdf';
         $label = 'declaracion';
-
+    
         switch ($type) {
             case 'dui':
                 $column = 'archivo_dui_apoderado';
@@ -334,18 +331,17 @@ class AdminController extends Controller
                 $label = 'declaracion';
                 break;
         }
-
+    
         $path = $declaracion->$column;
-
+    
         if (!$path || !Storage::exists($path)) {
             return back()->with('error', 'El archivo no existe.');
         }
-
-        // Sanitize filename
+    
         $safeName = preg_replace('/[^a-zA-Z0-9\s]/', '', $declaracion->nombre_contribuyente);
         $extension = pathinfo($path, PATHINFO_EXTENSION);
         $filename = "{$label} ({$safeName}) - {$declaracion->anio}.{$extension}";
-
+    
         return Storage::response($path, $filename, [
             'Content-Disposition' => 'inline; filename="' . $filename . '"',
             'Content-Type' => 'application/pdf',

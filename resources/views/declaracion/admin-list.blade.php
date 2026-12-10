@@ -5,7 +5,6 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('asset/css/admin-views.css') }}">
 <style>
-    /* Filters Layout */
     .filters-container {
         background: var(--bg-secondary);
         padding: 20px;
@@ -81,7 +80,6 @@
         appearance: none;
     }
 
-    /* Fix for select dropdown arrow in dark mode */
     select.form-control {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
@@ -185,7 +183,9 @@
         font-size: 0.75rem;
         font-weight: 500;
     }
+
     .badge-pendiente { background: #fef3c7; color: #92400e; }
+    .badge-en_revision { background: #dbeafe; color: #1e40af; }
     .badge-en_proceso { background: #dbeafe; color: #1e40af; }
     .badge-aprobado { background: #dcfce7; color: #166534; }
     .badge-rechazado { background: #fef2f2; color: #991b1b; }
@@ -197,6 +197,7 @@
     .badge-pagado { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.65rem; padding: 3px 8px; border-radius: 99px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; display: inline-block; vertical-align: middle; margin-left: 4px; }
 
     [data-theme="dark"] .badge-pendiente { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    [data-theme="dark"] .badge-en_revision { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     [data-theme="dark"] .badge-en_proceso { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     [data-theme="dark"] .badge-aprobado { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     [data-theme="dark"] .badge-rechazado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
@@ -223,11 +224,10 @@
     }
 
     .text-muted {
-        color: var(--text-secondary); /* Corrected from --text-muted which wasn't in layout */
+        color: var(--text-secondary);
         font-size: 0.85rem;
     }
 
-    /* Type Badges */
     .type-badge {
         display: inline-flex;
         align-items: center;
@@ -239,11 +239,11 @@
         text-transform: capitalize;
         white-space: nowrap;
     }
+
     .type-propietario { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
     .type-representante { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
     .type-apoderado { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 
-    /* Dark mode type badge adjustments */
     [data-theme="dark"] .type-propietario { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
     [data-theme="dark"] .type-representante { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
     [data-theme="dark"] .type-apoderado { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
@@ -275,7 +275,6 @@
         color: #9ca3af;
     }
 
-    /* Table responsive wrapper */
     .table-wrapper {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -301,7 +300,6 @@
         .filter-form .form-control { flex: 1 1 100%; min-width: 100%; }
         .filter-form .btn { width: 100%; }
         
-        /* Hide table, show cards */
         table { display: none; }
         .mobile-card { display: block; }
         
@@ -321,7 +319,6 @@
         .pagination { flex-wrap: wrap; justify-content: center; }
     }
 
-    /* Modal */
     .modal {
         display: none;
         position: fixed;
@@ -415,7 +412,6 @@
         color: var(--text-primary);
     }
     
-    /* Mobile Table Cards */
     .mobile-card {
         display: none;
         background: var(--bg-secondary);
@@ -425,17 +421,20 @@
         box-shadow: var(--card-shadow);
         border-left: 4px solid var(--primary-blue);
     }
+
     .mobile-card-header {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         margin-bottom: 12px;
     }
+
     .mobile-card-title {
         font-weight: 600;
         color: var(--text-primary);
         font-size: 0.95rem;
     }
+
     .mobile-card-row {
         display: flex;
         justify-content: space-between;
@@ -443,19 +442,145 @@
         border-bottom: 1px solid var(--border-color);
         font-size: 0.85rem;
     }
+
     .mobile-card-row:last-child { border-bottom: none; }
+
     .mobile-card-label { color: var(--text-secondary); }
     .mobile-card-value { font-weight: 500; color: var(--text-primary); }
+
     .mobile-card-actions {
         display: flex;
         gap: 8px;
         margin-top: 12px;
         flex-wrap: wrap;
     }
+
+    .pagination-wrap{
+        padding: 12px 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    .pagination-wrap nav{
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .pagination-wrap .pagination{
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        list-style: none !important;
+    }
+
+    .pagination-wrap p,
+    .pagination-wrap .small,
+    .pagination-wrap .text-sm,
+    .pagination-wrap .text-muted{
+        display: none !important;
+    }
+
+    .pagination-wrap .page-item{
+        margin: 0 !important;
+    }
+
+    .pagination-wrap .page-link{
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 12px !important;
+        border: 1px solid var(--border-color) !important;
+        background: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+        box-shadow: none !important;
+        line-height: 38px !important;
+    }
+
+    .pagination-wrap .page-link:hover{
+        background: var(--hover-bg) !important;
+        border-color: var(--border-color) !important;
+    }
+
+    .pagination-wrap .page-item.active .page-link{
+        background: var(--primary-blue) !important;
+        border-color: var(--primary-blue) !important;
+        color: #fff !important;
+    }
+
+    .pagination-wrap .page-item.disabled .page-link{
+        opacity: 0.55 !important;
+        pointer-events: none !important;
+    }
+
+    .pagination-wrap .page-link svg{
+        width: 16px !important;
+        height: 16px !important;
+    }
+
+    @media (max-width:480px){
+        .pagination-wrap .page-link{
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            line-height: 34px !important;
+            border-radius: 10px !important;
+            font-size: 0.8rem !important;
+        }
+    }
+
+    .pagination-wrap .page-item:first-child,
+    .pagination-wrap .page-item:last-child{
+        display: inline-block !important;
+    }
+
+    .pagination-wrap .page-item:nth-child(2),
+    .pagination-wrap .page-item:nth-last-child(2){
+        display: none !important;
+    }
 </style>
 @endpush
 
 @section('content')
+    @php
+        $statusLabels = [
+            'pendiente' => 'Pendiente',
+            'en_revision' => 'En Revisión',
+            'en_proceso' => 'En Proceso',
+            'aprobado' => 'Aprobado',
+            'rechazado' => 'Rechazado',
+            'observado' => 'Observado',
+            'subsanado' => 'Subsanado',
+            'emision_recibos' => 'Emisión de Recibos',
+            'envio_recibos' => 'Envío de Recibos',
+            'finalizado' => 'Finalizado',
+
+            // Compatibilidad con valores viejos
+            'Pendiente' => 'Pendiente',
+            'En Revisión' => 'En Revisión',
+            'En Proceso' => 'En Proceso',
+            'Aprobado' => 'Aprobado',
+            'Denegado' => 'Rechazado',
+            'Observado' => 'Observado',
+            'Subsanado' => 'Subsanado',
+            'Emisión de Recibos' => 'Emisión de Recibos',
+            'Envío de Recibos' => 'Envío de Recibos',
+            'Finalizado' => 'Finalizado',
+        ];
+    @endphp
+
     <div class="container">
         <div class="page-header">
             <div>
@@ -481,19 +606,27 @@
                 <h3 class="card-title">{{ $declaraciones->total() }} declaraciones encontradas</h3>
 
                 <form method="GET" action="{{ route('admin.index') }}" class="filter-form" id="filterForm">
-                    <input type="text" name="search" id="searchInput" placeholder="Buscar contribuyente, NIT..." 
-                        value="{{ request('search') }}" class="form-control" style="width: 200px;">
-
+                    <input
+                        type="text"
+                        name="search"
+                        id="searchInput"
+                        placeholder="Buscar contribuyente, NIT..."
+                        value="{{ request('search') }}"
+                        class="form-control"
+                        style="width: 200px;"
+                    >
+                
                     <select name="fecha_rango" class="form-control" onchange="document.getElementById('filterForm').submit()">
                         <option value="">Todas las Fechas</option>
                         <option value="24h" {{ request('fecha_rango') == '24h' ? 'selected' : '' }}>Últimas 24 horas</option>
                         <option value="7d" {{ request('fecha_rango') == '7d' ? 'selected' : '' }}>Últimos 7 días</option>
                         <option value="30d" {{ request('fecha_rango') == '30d' ? 'selected' : '' }}>Últimos 30 días</option>
                     </select>
-
+                
                     <select name="estado" class="form-control" onchange="document.getElementById('filterForm').submit()">
                         <option value="">Todos los Estados</option>
                         <option value="pendiente" {{ request('estado') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                        <option value="en_revision" {{ request('estado') == 'en_revision' ? 'selected' : '' }}>En Revisión</option>
                         <option value="en_proceso" {{ request('estado') == 'en_proceso' ? 'selected' : '' }}>En Proceso</option>
                         <option value="observado" {{ request('estado') == 'observado' ? 'selected' : '' }}>Observado</option>
                         <option value="subsanado" {{ request('estado') == 'subsanado' ? 'selected' : '' }}>Subsanado</option>
@@ -503,24 +636,37 @@
                         <option value="finalizado" {{ request('estado') == 'finalizado' ? 'selected' : '' }}>Finalizado</option>
                         <option value="rechazado" {{ request('estado') == 'rechazado' ? 'selected' : '' }}>Rechazado</option>
                     </select>
-
-                    {{-- Obs #10: Filtro de años como input numérico --}}
+                
+                    <select name="distrito" class="form-control" onchange="document.getElementById('filterForm').submit()">
+                        <option value="">Todos los Distritos</option>
+                        @foreach($distritosDisponibles as $distrito)
+                            <option value="{{ $distrito }}" {{ request('distrito') == $distrito ? 'selected' : '' }}>
+                                {{ $distrito }}
+                            </option>
+                        @endforeach
+                    </select>
+                
                     <div style="display:flex; align-items:center; gap:2px;">
                         <button type="button" class="btn btn-outline btn-sm" id="btnAnioMenos" title="Año anterior" style="padding:9px 12px; border-radius:8px 0 0 8px;">−</button>
-                        <input type="number" name="anio" id="anioInput"
+                        <input
+                            type="number"
+                            name="anio"
+                            id="anioInput"
                             value="{{ request('anio') }}"
-                            min="2000" max="{{ date('Y') + 1 }}"
+                            min="2000"
+                            max="{{ date('Y') + 1 }}"
                             placeholder="Año"
                             class="form-control"
                             style="width:85px; text-align:center; border-radius:0; border-left:none; border-right:none;"
-                            onchange="document.getElementById('filterForm').submit()">
+                            onchange="document.getElementById('filterForm').submit()"
+                        >
                         <button type="button" class="btn btn-outline btn-sm" id="btnAnioMas" title="Año siguiente" style="padding:9px 12px; border-radius:0 8px 8px 0;">+</button>
                     </div>
-
-                    @if(request()->anyFilled(['search', 'fecha_rango', 'estado', 'anio']))
+                
+                    @if(request()->anyFilled(['search', 'fecha_rango', 'estado', 'anio', 'distrito']))
                         <a href="{{ route('admin.index') }}" class="btn btn-outline btn-sm">Limpiar</a>
                     @endif
-                    
+                
                     <a href="{{ route('admin.export', request()->query()) }}" class="btn btn-export">
                         📊 Exportar CSV
                     </a>
@@ -535,6 +681,7 @@
                             <th>Contribuyente</th>
                             <th>Razón Social</th>
                             <th>NIT/DUI</th>
+                            <th>Monto</th>
                             <th>Distrito</th>
                             <th>Correo</th>
                             <th>Estado</th>
@@ -544,6 +691,10 @@
                     </thead>
                     <tbody>
                         @forelse($declaraciones as $declaracion)
+                            @php
+                                $estadoClass = (string) \Illuminate\Support\Str::of($declaracion->estado)->lower()->ascii()->replace(' ', '_');
+                                $estadoLabel = $statusLabels[$declaracion->estado] ?? ucfirst(str_replace('_', ' ', $estadoClass));
+                            @endphp
                             <tr>
                                 <td style="white-space: nowrap; font-weight: 500;">{{ $declaracion->codigo_seguimiento }}</td>
                                 <td>
@@ -561,14 +712,18 @@
                                     </span>
                                 </td>
                                 <td style="white-space: nowrap;">{{ $declaracion->nit_dui }}</td>
+                                <td class="monto" style="white-space: nowrap;">
+                                    ${{ number_format($declaracion->monto_activo, 2) }}
+                                </td>
                                 <td>{{ $declaracion->municipio_residencia_fiscal }}</td>
                                 <td>
                                     <span class="truncate-text" title="{{ $declaracion->correo }}">{{ $declaracion->correo }}</span>
                                 </td>
                                 <td>
-                                    <span class="badge badge-{{ $declaracion->estado }}">
-                                        {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
+                                    <span class="badge badge-{{ $estadoClass }}">
+                                        {{ $estadoLabel }}
                                     </span>
+
                                     @if($declaracion->comprobante_pago)
                                         <span class="badge badge-pagado" title="Comprobante de pago recibido">✓ Pagado</span>
                                     @endif
@@ -584,15 +739,27 @@
                                     <div class="actions">
                                         <button class="btn btn-outline btn-sm" onclick="openDetailModal({{ $declaracion->id }})" title="Ver Detalles">Ver</button>
                                         @if($declaracion->comprobante_pago)
-                                            <a href="{{ route('admin.comprobante.view', ['tipo' => 'declaracion', 'id' => $declaracion->id]) }}" target="_blank" class="btn btn-outline btn-sm" title="Ver Comprobante"
-                                                style="background: #ecfdf5; color: #047857; border-color: #a7f3d0;">💳</a>
+                                            <a
+                                                href="{{ route('admin.comprobante.view', ['tipo' => 'declaracion', 'id' => $declaracion->id]) }}"
+                                                target="_blank"
+                                                class="btn btn-outline btn-sm"
+                                                title="Ver Comprobante"
+                                                style="background: #ecfdf5; color: #047857; border-color: #a7f3d0;"
+                                            >💳</a>
                                         @endif
                                         <button class="btn btn-primary btn-sm" onclick="openStatusModal({{ $declaracion->id }})" title="Cambiar Estado">Estado</button>
-                                        <a href="{{ route('admin.download', $declaracion->id) }}" target="_blank" class="btn btn-outline btn-sm" title="Descargar PDF">PDF</a>
+                                        @can('download', $declaracion)
+                                            <a href="{{ route('admin.download', $declaracion->id) }}" target="_blank" class="btn btn-outline btn-sm" title="Descargar PDF">PDF</a>
+                                        @endcan
                                     </div>
+
                                     @if($declaracion->correcciones->count() > 0)
                                         <div style="margin-top: 5px;">
-                                            <button class="btn btn-sm" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; width: 100%; font-size: 0.75rem;" onclick="openCorreccionesModal({{ $declaracion->id }})">
+                                            <button
+                                                class="btn btn-sm"
+                                                style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; width: 100%; font-size: 0.75rem;"
+                                                onclick="openCorreccionesModal({{ $declaracion->id }})"
+                                            >
                                                 📋 Ver Correcciones
                                             </button>
                                         </div>
@@ -601,7 +768,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9">
+                                <td colspan="10">
                                     <div class="empty-state">
                                         <div style="font-size: 3rem; margin-bottom: 20px;">📂</div>
                                         <h3>No se encontraron declaraciones</h3>
@@ -614,40 +781,48 @@
                 </table>
             </div>
             
-            <!-- Mobile Cards -->
             <div class="mobile-only" style="padding: 15px; display: none;">
                 @foreach($declaraciones as $declaracion)
+                    @php
+                        $estadoClass = (string) \Illuminate\Support\Str::of($declaracion->estado)->lower()->ascii()->replace(' ', '_');
+                        $estadoLabel = $statusLabels[$declaracion->estado] ?? ucfirst(str_replace('_', ' ', $estadoClass));
+                    @endphp
                     <div class="mobile-card">
                         <div class="mobile-card-header">
                             <span class="mobile-card-title">#{{ $declaracion->id }} - {{ $declaracion->nombre_contribuyente }}</span>
-                            <span class="badge badge-{{ $declaracion->estado }}">{{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}</span>
+                            <span class="badge badge-{{ $estadoClass }}">{{ $estadoLabel }}</span>
                         </div>
+
                         <div class="mobile-card-row">
                             <span class="mobile-card-label">NIT/DUI:</span>
                             <span class="mobile-card-value">{{ $declaracion->nit_dui }}</span>
                         </div>
-                         <div class="mobile-card-row">
+
+                        <div class="mobile-card-row">
                             <span class="mobile-card-label">Municipio:</span>
                             <span class="mobile-card-value">{{ $declaracion->municipio_residencia_fiscal }}</span>
                         </div>
+
                         <div class="mobile-card-row">
                             <span class="mobile-card-label">Monto:</span>
                             <span class="mobile-card-value">${{ number_format($declaracion->monto_activo, 2) }}</span>
                         </div>
+
                         <div class="mobile-card-row">
                             <span class="mobile-card-label">Fecha:</span>
                             <span class="mobile-card-value">{{ $declaracion->created_at->format('d/m/Y') }}</span>
                         </div>
+
                         <div class="mobile-card-actions">
-                             <button onclick="openModal({{ $declaracion->id }}, '{{ $declaracion->estado }}', '{{ $declaracion->observaciones }}')" class="btn btn-primary btn-sm">
+                            <button onclick="openStatusModal({{ $declaracion->id }})" class="btn btn-primary btn-sm">
                                 Gestionar
                             </button>
-                            <a href="{{ route('admin.download', $declaracion->id) }}" target="_blank" class="btn btn-outline btn-sm">
-                                Ver PDF
-                            </a>
+                            @can('download', $declaracion)
+                                <a href="{{ route('admin.download', $declaracion->id) }}" target="_blank" class="btn btn-outline btn-sm" title="Descargar PDF">PDF</a>
+                            @endcan
                             @if($declaracion->comprobante_pago)
                                 <a href="{{ route('admin.comprobante.view', ['tipo' => 'declaracion', 'id' => $declaracion->id]) }}" target="_blank" class="btn btn-outline btn-sm">
-                                   Ver Pago
+                                    Ver Pago
                                 </a>
                             @endif
                         </div>
@@ -656,17 +831,41 @@
             </div>
 
             @if($declaraciones->hasPages())
-                <div style="padding: 15px 20px; border-top: 1px solid var(--border-color);">
-                    {{ $declaraciones->links() }}
+                <div style="padding: 20px 25px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="color: #64748b; font-size: 0.9rem;">
+                        Mostrando {{ $declaraciones->firstItem() }} a {{ $declaraciones->lastItem() }} de {{ $declaraciones->total() }} declaraciones
+                    </div>
+
+                    <div style="display: flex; gap: 5px;">
+                        @if($declaraciones->onFirstPage())
+                            <span class="btn btn-outline btn-sm" style="opacity: 0.5; cursor: not-allowed;">Anterior</span>
+                        @else
+                            <a href="{{ $declaraciones->previousPageUrl() }}" class="btn btn-outline btn-sm">Anterior</a>
+                        @endif
+
+                        @foreach($declaraciones->getUrlRange(1, $declaraciones->lastPage()) as $page => $url)
+                            @if($page == $declaraciones->currentPage())
+                                <span class="btn btn-primary btn-sm">{{ $page }}</span>
+                            @else
+                                <a href="{{ $url }}" class="btn btn-outline btn-sm">{{ $page }}</a>
+                            @endif
+                        @endforeach
+
+                        @if($declaraciones->hasMorePages())
+                            <a href="{{ $declaraciones->nextPageUrl() }}" class="btn btn-outline btn-sm">Siguiente</a>
+                        @else
+                            <span class="btn btn-outline btn-sm" style="opacity: 0.5; cursor: not-allowed;">Siguiente</span>
+                        @endif
+                    </div>
                 </div>
             @endif
 
-            {{-- Obs #11 - Leyenda de estados --}}
             <div style="padding:15px 20px; border-top:1px solid var(--border-color); background:var(--bg-tertiary);">
                 <details>
                     <summary style="cursor:pointer; font-size:0.85rem; font-weight:600; color:var(--text-secondary); user-select:none;">ℹ️ Guía de Estados</summary>
                     <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; font-size:0.8rem;">
                         <span><span class="badge badge-pendiente">Pendiente</span> — Recibida, pendiente de revisión</span>
+                        <span><span class="badge badge-en_revision">En Revisión</span> — En cola de revisión inicial</span>
                         <span><span class="badge badge-en_proceso">En Proceso</span> — Siendo revisada por el equipo</span>
                         <span><span class="badge badge-observado">Observado</span> — Requiere corrección del contribuyente</span>
                         <span><span class="badge badge-subsanado">Subsanado</span> — Contribuyente respondió/corrigió</span>
@@ -680,16 +879,30 @@
                 </details>
             </div>
 
-    <!-- Modales -->
-    @include('partials.modales.modal-detalle-declaracion')
-    @include('partials.modales.modal-estado-declaracion')
-    @include('partials.modales.modal-correcciones-declaracion')
+            @include('partials.modales.modal-detalle-declaracion')
+            @include('partials.modales.modal-estado-declaracion')
+            @include('partials.modales.modal-correcciones-declaracion')
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
 <script>
-    // Pasar datos de PHP a JS
     const declaracionesData = @json($declaraciones->items());
+
+    function normalizeEstadoKey(estado) {
+        return (estado || '')
+            .toString()
+            .trim()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/\s+/g, '_');
+    }
+
+    function normalizeEstadoClass(estado) {
+        return normalizeEstadoKey(estado);
+    }
 
     function openStatusModal(id) {
         const d = declaracionesData.find(i => i.id === id);
@@ -697,19 +910,17 @@
 
         document.getElementById('statusId').textContent = id;
         document.getElementById('statusForm').action = `/admin/${id}/status`;
-        
-        // Reset form
+
         document.getElementById('statusForm').reset();
-        
-        // Set values
+
         const estadoSelect = document.getElementById('estadoSelect');
-        estadoSelect.value = d.estado;
-        
+        estadoSelect.value = normalizeEstadoKey(d.estado);
+
         const obs = document.getElementById('observaciones');
         obs.value = d.observaciones || '';
-        
+
         toggleArchivoField();
-        
+
         document.getElementById('statusModal').classList.add('active');
         document.body.style.overflow = 'hidden';
     }
@@ -726,7 +937,7 @@
         document.getElementById('detailId').textContent = '#' + id;
         document.getElementById('detailModal').classList.add('active');
         document.body.style.overflow = 'hidden';
-        
+
         loadDetails(d);
     }
 
@@ -742,7 +953,7 @@
         document.getElementById('correccionesId').textContent = id;
         document.getElementById('correccionesModal').classList.add('active');
         document.body.style.overflow = 'hidden';
-        
+
         loadCorrecciones(d);
     }
 
@@ -754,8 +965,7 @@
     function toggleArchivoField() {
         const estado = document.getElementById('estadoSelect').value;
         const archivoField = document.getElementById('archivoField');
-        
-        // Mostrar campo de archivo para estados relevantes
+
         if (['emision_recibos', 'envio_recibos', 'finalizado', 'aprobado'].includes(estado)) {
             archivoField.style.display = 'block';
         } else {
@@ -763,9 +973,9 @@
         }
     }
 
-    // Status label mapping
     const statusLabels = {
         pendiente: 'Pendiente',
+        en_revision: 'En Revisión',
         en_proceso: 'En Proceso',
         aprobado: 'Aprobado',
         rechazado: 'Rechazado',
@@ -777,23 +987,13 @@
     };
 
     function getStatusLabel(estado) {
-        const labels = {
-            'pendiente': 'Pendiente', 
-            'en_proceso': 'En Proceso', 
-            'aprobado': 'Aprobado',
-            'rechazado': 'Rechazado', 
-            'observado': 'Observado', 
-            'subsanado': 'Subsanado',
-            'emision_recibos': 'Emisión de Recibos', 
-            'envio_recibos': 'Envío de Recibos',
-            'finalizado': 'Finalizado'
-        };
-        return labels[estado] || estado.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        const key = normalizeEstadoKey(estado);
+        return statusLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     }
 
     function loadDetails(d) {
         const container = document.getElementById('declaracionDetails');
-        
+
         let html = `
             <div class="detail-grid">
                 <div class="detail-item">
@@ -838,7 +1038,7 @@
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Monto de Activo</div>
-                    <div class="detail-value">$${parseFloat(d.monto_activo).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    <div class="detail-value">$${parseFloat(d.monto_activo).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Correo</div>
@@ -847,15 +1047,14 @@
                 <div class="detail-item">
                     <div class="detail-label">Estado</div>
                     <div class="detail-value">
-                        <span class="badge badge-${d.estado}">${getStatusLabel(d.estado)}</span>
-
+                        <span class="badge badge-${normalizeEstadoClass(d.estado)}">${getStatusLabel(d.estado)}</span>
                     </div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Tipo Solicitante</div>
                     <div class="detail-value" style="text-transform: capitalize;">${d.tipo_solicitante ?? 'Propietario'}</div>
                 </div>
-                 <div class="detail-item">
+                <div class="detail-item">
                     <div class="detail-label">Declaración y Balance</div>
                     <div class="detail-value">
                         <a href="/admin/${d.id}/download" target="_blank" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 5px;">
@@ -866,28 +1065,26 @@
             </div>
         `;
 
-        // Documentación Legal (Expanded)
         if (d.tipo_solicitante === 'apoderado' || d.tipo_solicitante === 'representante') {
             html += `
                 <div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
                     <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">Documentación Legal (${d.tipo_solicitante})</div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             `;
-            
+
             if (d.archivo_dui_apoderado) {
                 html += `<a href="/admin/${d.id}/download?type=dui" target="_blank" class="btn btn-outline btn-sm">📄 DUI Apoderado</a>`;
             }
             if (d.archivo_poder) {
                 html += `<a href="/admin/${d.id}/download?type=poder" target="_blank" class="btn btn-outline btn-sm">⚖️ Poder Legal</a>`;
             }
-             if (d.archivo_autorizacion) {
+            if (d.archivo_autorizacion) {
                 html += `<a href="/admin/${d.id}/download?type=autorizacion" target="_blank" class="btn btn-outline btn-sm">✍️ Autorización</a>`;
             }
-            
+
             html += `</div></div>`;
         }
 
-        // Comprobante de Pago (Consistent UI)
         if (d.comprobante_pago) {
             html += `
                 <div style="margin-top: 20px; padding: 15px; background: #f0fdf4; border-radius: 10px; border: 1px solid #86efac;">
@@ -903,45 +1100,55 @@
                 </div>
             `;
         }
-        
-        // Historial de documentos adjuntos del admin
+
         const historialConArchivo = (d.historial || []).filter(h => h.archivo_adjunto);
         if (historialConArchivo.length > 0) {
-            html += `<div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
-                <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">📎 Documentos del Administrador</div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">`;
+            html += `
+                <div style="margin-top: 20px; padding: 15px; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">📎 Documentos del Administrador</div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+            `;
+
             historialConArchivo.forEach(h => {
                 const fecha = formatDate(h.created_at);
-                html += `<div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-secondary); border-radius: 8px;">
-                    <div style="font-size: 0.8rem; color: var(--text-secondary);">${fecha} — <span class="badge badge-${h.estado_nuevo}" style="font-size:0.7rem;">${getStatusLabel(h.estado_nuevo)}</span></div>
-                    <a href="/admin/adjuntos/${d.id}/ver?path=${encodeURIComponent(h.archivo_adjunto)}" target="_blank" class="btn btn-outline btn-sm">📄 Ver documento</a>
-                </div>`;
+                html += `
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-secondary); border-radius: 8px;">
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                            ${fecha} — <span class="badge badge-${normalizeEstadoClass(h.estado_nuevo)}" style="font-size:0.7rem;">${getStatusLabel(h.estado_nuevo)}</span>
+                        </div>
+                        <a href="/admin/adjuntos/${d.id}/ver?path=${encodeURIComponent(h.archivo_adjunto)}" target="_blank" class="btn btn-outline btn-sm">📄 Ver documento</a>
+                    </div>
+                `;
             });
+
             html += `</div></div>`;
         }
 
-        // Historial de Respuestas del contribuyente
         if (d.respuestas && d.respuestas.length > 0) {
-             html += `<div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <h4 style="margin-bottom: 10px; color: var(--primary-blue);">Historial de Respuestas</h4>`;
-             
-             d.respuestas.forEach(resp => {
-                 html += `
+            html += `
+                <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <h4 style="margin-bottom: 10px; color: var(--primary-blue);">Historial de Respuestas</h4>
+            `;
+
+            d.respuestas.forEach(resp => {
+                html += `
                     <div style="background: var(--bg-primary); padding: 10px; border-radius: 8px; margin-bottom: 10px;">
                         <div style="font-size: 0.8rem; color: var(--text-secondary);">${new Date(resp.created_at).toLocaleString()}</div>
                         <div style="margin-top: 5px;">${resp.mensaje}</div>
                         ${resp.archivo_path ? `<a href="/storage/${resp.archivo_path}" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.85rem;">📎 Ver Archivo Adjunto</a>` : ''}
                     </div>
-                 `;
-             });
-             html += `</div>`;
+                `;
+            });
+
+            html += `</div>`;
         }
 
-        // Historial de Cambios de Estado
         if (d.historial && d.historial.length > 0) {
-            html += `<div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <h4 style="margin-bottom: 10px; color: var(--primary-blue);">📋 Historial de Cambios</h4>`;
-            
+            html += `
+                <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <h4 style="margin-bottom: 10px; color: var(--primary-blue);">📋 Historial de Cambios</h4>
+            `;
+
             d.historial.slice().reverse().forEach(h => {
                 const fecha = formatDate(h.created_at);
                 const usuario = h.user ? h.user.name : 'Sistema';
@@ -952,14 +1159,15 @@
                             <span style="font-size: 0.75rem; color: var(--text-secondary);">${fecha}</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
-                            <span class="badge badge-${h.estado_anterior}" style="font-size: 0.7rem;">${getStatusLabel(h.estado_anterior)}</span>
+                            <span class="badge badge-${normalizeEstadoClass(h.estado_anterior)}" style="font-size: 0.7rem;">${getStatusLabel(h.estado_anterior)}</span>
                             <span style="color: var(--text-secondary);">→</span>
-                            <span class="badge badge-${h.estado_nuevo}" style="font-size: 0.7rem;">${getStatusLabel(h.estado_nuevo)}</span>
+                            <span class="badge badge-${normalizeEstadoClass(h.estado_nuevo)}" style="font-size: 0.7rem;">${getStatusLabel(h.estado_nuevo)}</span>
                         </div>
                         ${h.descripcion ? `<div style="margin-top: 6px; font-size: 0.8rem; color: var(--text-secondary);">${h.descripcion}</div>` : ''}
                     </div>
                 `;
             });
+
             html += `</div>`;
         }
 
@@ -968,7 +1176,7 @@
 
     function loadCorrecciones(d) {
         const container = document.getElementById('correccionesContent');
-        
+
         if (d.correcciones && d.correcciones.length > 0) {
             const groups = {};
             d.correcciones.forEach(corr => {
@@ -980,13 +1188,7 @@
             });
 
             let html = '';
-            
-            // Sort keys descending (newest first)
-            // We use a simple strategy: since dateKey is formatted string, sorting might be tricky.
-            // But usually we want the latest corrections shown first.
-            // Since `d.correcciones` usually comes sorted from DB, we can preserve order.
-            // Let's use the order of keys appearing in the groups object.
-            
+
             for (const date of Object.keys(groups)) {
                 html += `
                     <div style="margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
@@ -1004,7 +1206,7 @@
                                 </thead>
                                 <tbody>
                 `;
-                
+
                 groups[date].forEach(item => {
                     html += `
                         <tr style="border-bottom: 1px solid var(--border-color);">
@@ -1014,10 +1216,10 @@
                         </tr>
                     `;
                 });
-                
+
                 html += `</tbody></table></div></div>`;
             }
-            
+
             container.innerHTML = html;
         } else {
             container.innerHTML = '<div class="empty-state"><p>No hay registro de correcciones.</p></div>';
@@ -1027,24 +1229,22 @@
     function formatDate(dateString) {
         let date = new Date(dateString);
         const now = new Date();
-        
-        // Si la fecha es futura (diferencia mayor a 5 minutos por si acaso), asumimos que es UTC y restamos 6 horas
+
         if (date > new Date(now.getTime() + 5 * 60000)) {
             date = new Date(date.getTime() - 6 * 60 * 60 * 1000);
         }
-        
-        return date.toLocaleString('es-SV', { 
-            year: 'numeric', 
-            month: '2-digit', 
-            day: '2-digit', 
-            hour: '2-digit', 
-            minute: '2-digit', 
+
+        return date.toLocaleString('es-SV', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
             second: '2-digit',
-            hour12: true 
+            hour12: true
         });
     }
 
-    // Close modal on click outside
     window.onclick = function(event) {
         if (event.target == document.getElementById('detailModal')) {
             closeDetailModal();
@@ -1056,20 +1256,18 @@
             closeCorreccionesModal();
         }
     }
-    
-    // Check mobile view for table
+
     function checkMobileView() {
         if (window.innerWidth <= 768) {
             document.querySelector('.mobile-only').style.display = 'block';
         } else {
-             document.querySelector('.mobile-only').style.display = 'none';
+            document.querySelector('.mobile-only').style.display = 'none';
         }
     }
-    
+
     window.addEventListener('resize', checkMobileView);
     checkMobileView();
 
-    // Botones de año +/- (Obs #10)
     const anioInput = document.getElementById('anioInput');
     if (anioInput) {
         document.getElementById('btnAnioMenos')?.addEventListener('click', function() {
@@ -1077,6 +1275,7 @@
             anioInput.value = Math.max(2000, currentVal - 1);
             document.getElementById('filterForm').submit();
         });
+
         document.getElementById('btnAnioMas')?.addEventListener('click', function() {
             const currentVal = parseInt(anioInput.value) || new Date().getFullYear() - 1;
             anioInput.value = Math.min(new Date().getFullYear() + 1, currentVal + 1);
@@ -1084,7 +1283,6 @@
         });
     }
 
-    // Debounced search (400ms) - matching Trámites
     let searchTimeout;
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
@@ -1097,4 +1295,3 @@
     }
 </script>
 @endpush
-

@@ -3,114 +3,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trámite Recibido</title>
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>Solicitud Recibida</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5;">
-    <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
-        <!-- Header -->
+<body style="margin:0; padding:0; background-color:#f3f4f6; font-family:Arial, Helvetica, sans-serif; -webkit-text-size-adjust:none; -ms-text-size-adjust:none;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f6" style="background-color:#f3f4f6; margin:0; padding:0; width:100%;">
         <tr>
-            <td style="background: linear-gradient(135deg, #02042a 0%, #191b53 50%, #195fd3 100%); padding: 35px 30px; text-align: center;">
-                <h1 style="color: #ffffff; font-size: 22px; margin: 0; font-weight: 600;">
-                    Alcaldía La Paz Este
-                </h1>
-                <p style="color: rgba(255,255,255,0.85); font-size: 14px; margin: 8px 0 0 0;">
-                    Trámite Municipal Recibido
-                </p>
-            </td>
-        </tr>
+            <td align="center" style="padding:30px 15px;">
 
-        <!-- Body -->
-        <tr>
-            <td style="padding: 35px 30px;">
-                <h2 style="color: #02042a; font-size: 18px; margin: 0 0 15px 0;">
-                    ¡Su trámite ha sido recibido!
-                </h2>
-                
-                <p style="color: #4a5568; font-size: 14px; line-height: 1.6; margin: 0 0 20px 0;">
-                    Hemos recibido su solicitud de <strong>{{ \App\Models\Tramite::TIPOS[$tramite->tipo] ?? $tramite->tipo }}</strong>. 
-                    A continuación encontrará los detalles de su trámite:
-                </p>
-
-                <!-- Código de Seguimiento -->
-                <table width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #195fd3, #191b53); border-radius: 10px; margin: 0 0 25px 0;">
+                <!-- Contenedor principal -->
+                <table role="presentation" width="720" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%; max-width:720px; background-color:#ffffff; border-collapse:collapse; margin:0 auto;">
+                    
+                    <!-- Header -->
                     <tr>
-                        <td style="padding: 20px; text-align: center;">
-                            <p style="color: rgba(255,255,255,0.8); font-size: 12px; margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 1px;">
-                                Código de Seguimiento
-                            </p>
-                            <p style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0; letter-spacing: 2px;">
-                                {{ $tramite->codigo_seguimiento }}
-                            </p>
-                        </td>
-                    </tr>
-                </table>
+                        <td align="center" bgcolor="#0b0f4f" style="background:#0b0f4f; background-color:#0b0f4f; padding:42px 25px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0f4f" style="background:#0b0f4f; background-color:#0b0f4f;">
+                                <tr>
+                                    <td align="center" bgcolor="#0b0f4f" style="background:#0b0f4f; background-color:#0b0f4f;">
+                                        <div style="font-size:30px; line-height:30px;">&nbsp;</div>
 
-                <!-- Detalles -->
-                <table width="100%" cellpadding="0" cellspacing="0" style="background: #f8fafc; border-radius: 10px; margin: 0 0 25px 0;">
-                    <tr>
-                        <td style="padding: 20px;">
-                            <h3 style="color: #02042a; font-size: 14px; margin: 0 0 15px 0; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Detalles del Trámite
-                            </h3>
-                            
-                            <table width="100%" cellpadding="0" cellspacing="0">
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; width: 40%; vertical-align: top;">Tipo:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">{{ \App\Models\Tramite::TIPOS[$tramite->tipo] ?? $tramite->tipo }}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; vertical-align: top;">Solicitante:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">{{ $tramite->nombre_solicitante }}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; vertical-align: top;">Distrito:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">{{ $tramite->distrito }}</td>
-                                </tr>
-                                @if($tramite->direccion)
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; vertical-align: top;">Dirección:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">{{ $tramite->direccion }}</td>
-                                </tr>
-                                @endif
-                                @if($tramite->nit_dui)
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; vertical-align: top;">NIT/DUI:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">{{ $tramite->nit_dui }}</td>
-                                </tr>
-                                @endif
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; vertical-align: top;">Estado:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">
-                                        <span style="background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 12px; font-size: 12px;">
-                                            Pendiente
-                                        </span>
+                                        <div style="margin:0; color:#ffffff !important; font-size:18px; line-height:1.4; font-weight:700; text-align:center;">
+                                            <span style="color:#ffffff !important;">Solicitud de Estado de Cuenta Recibida</span>
+                                        </div>
+
+                                        <div style="margin:14px 0 0 0; color:#ffffff !important; font-size:12px; line-height:1.4; font-weight:600; text-align:center;">
+                                            <span style="color:#ffffff !important;">Alcaldía La Paz Este</span>
+                                        </div>
+
+                                        <div style="font-size:10px; line-height:10px;">&nbsp;</div>
                                     </td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 8px 0; color: #718096; font-size: 13px; vertical-align: top;">Fecha:</td>
-                                    <td style="padding: 8px 0; color: #2d3748; font-size: 13px; font-weight: 500;">{{ $tramite->created_at->format('d/m/Y H:i') }}</td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
+
+                    <!-- Espacio -->
+                    <tr>
+                        <td style="height:20px; line-height:20px; font-size:0;">&nbsp;</td>
+                    </tr>
+
+                    <!-- Cuerpo -->
+                    <tr>
+                        <td style="padding:0 24px 10px 24px; color:#1f2937; font-size:14px; line-height:1.7;">
+                            <p style="margin:0 0 12px 0; color:#1f2937;">Estimado(a) solicitante,</p>
+                            <p style="margin:0; color:#1f2937;">
+                                Hemos recibido su solicitud de estado de cuenta. A continuación encontrará su código de seguimiento:
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Código -->
+                    <tr>
+                        <td style="padding:14px 24px 16px 24px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#2563eb" style="border-collapse:separate; background-color:#2563eb; border-radius:6px;">
+                                <tr>
+                                    <td align="center" bgcolor="#2563eb" style="background-color:#2563eb; color:#ffffff !important; font-size:20px; font-weight:700; padding:16px 20px; border-radius:6px;">
+                                        <span style="color:#ffffff !important;">{{ $tramite->codigo_seguimiento }}</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Caja detalles -->
+                    <tr>
+                        <td style="padding:0 24px 18px 24px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f8fafc" style="background-color:#f8fafc; border-left:4px solid #2563eb; border-radius:6px;">
+                                <tr>
+                                    <td style="padding:24px 18px;">
+                                        <div style="margin:0 0 18px 0; color:#111827; font-size:20px; line-height:1.4; font-weight:700;">
+                                            Detalles de la Solicitud
+                                        </div>
+
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px; line-height:1.7; color:#374151;">
+                                            <tr>
+                                                <td style="padding:0 0 10px 0; font-weight:700; color:#111827; width:180px; vertical-align:top;">Tipo de consulta:</td>
+                                                <td style="padding:0 0 10px 0; color:#374151;">
+                                                    {{ \App\Models\Tramite::TIPOS[$tramite->tipo] ?? $tramite->tipo }}
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="padding:0 0 10px 0; font-weight:700; color:#111827; vertical-align:top;">Distrito:</td>
+                                                <td style="padding:0 0 10px 0; color:#374151;">{{ $tramite->distrito }}</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="padding:0 0 10px 0; font-weight:700; color:#111827; vertical-align:top;">Contribuyente:</td>
+                                                <td style="padding:0 0 10px 0; color:#374151;">{{ $tramite->nombre_solicitante }}</td>
+                                            </tr>
+
+                                            @if($tramite->nit_dui)
+                                            <tr>
+                                                <td style="padding:0 0 10px 0; font-weight:700; color:#111827; vertical-align:top;">NIT/DUI:</td>
+                                                <td style="padding:0 0 10px 0; color:#374151;">{{ $tramite->nit_dui }}</td>
+                                            </tr>
+                                            @endif
+
+                                            @if($tramite->direccion)
+                                            <tr>
+                                                <td style="padding:0 0 10px 0; font-weight:700; color:#111827; vertical-align:top;">Dirección:</td>
+                                                <td style="padding:0 0 10px 0; color:#374151;">{{ $tramite->direccion }}</td>
+                                            </tr>
+                                            @endif
+
+                                            <tr>
+                                                <td style="padding:0; font-weight:700; color:#111827; vertical-align:top;">Fecha de solicitud:</td>
+                                                <td style="padding:0; color:#374151;">{{ $tramite->created_at->format('d/m/Y H:i') }}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Texto inferior -->
+                    <tr>
+                        <td style="padding:0 24px 4px 24px; color:#374151; font-size:14px; line-height:1.7;">
+                            <p style="margin:0 0 10px 0; color:#374151;">
+                                Un delegado de su distrito procesará su solicitud a la brevedad. Le notificaremos cuando su estado de cuenta esté listo.
+                            </p>
+                            <p style="margin:0 0 24px 0; color:#374151;">
+                                Guarde este código para futuras consultas sobre el estado de su solicitud.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" bgcolor="#ffffff" style="padding:18px 24px 26px 24px; background-color:#ffffff; border-top:1px solid #e5e7eb; color:#9ca3af; font-size:12px; line-height:1.6;">
+                            © {{ date('Y') }} Alcaldía La Paz Este<br>
+                            Este es un correo automático. No responda a este mensaje.
+                        </td>
+                    </tr>
+
                 </table>
-
-                <p style="color: #718096; font-size: 13px; line-height: 1.6; margin: 0;">
-                    <strong>Nota:</strong> Guarde su código de seguimiento para consultar el estado de su trámite. 
-                    Se le notificará por correo electrónico cuando su trámite sea procesado.
-                </p>
-            </td>
-        </tr>
-
-        <!-- Footer -->
-        <tr>
-            <td style="background: #f8fafc; padding: 20px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
-                <p style="color: #a0aec0; font-size: 12px; margin: 0;">
-                    © {{ date('Y') }} Alcaldía La Paz Este - Todos los derechos reservados
-                </p>
-                <p style="color: #a0aec0; font-size: 11px; margin: 5px 0 0 0;">
-                    Este es un correo automático. No responda a este mensaje.
-                </p>
             </td>
         </tr>
     </table>

@@ -4,7 +4,6 @@
 
 @push('styles')
 <style>
-    /* Specific styles for Usuarios view */
     .page-header {
         display: flex;
         justify-content: space-between;
@@ -182,7 +181,6 @@
         color: var(--text-secondary);
     }
 
-    /* Modal */
     .modal {
         display: none;
         position: fixed;
@@ -288,7 +286,6 @@
     .distrito-group { display: none; }
     .distrito-group.visible { display: block; }
 
-    /* Mobile Cards */
     .mobile-cards-container { display: none; }
 
     .mobile-card {
@@ -405,7 +402,6 @@
                 </table>
             </div>
 
-            <!-- Mobile Cards -->
             <div class="mobile-cards-container">
                 @forelse($usuarios as $u)
                     <div class="mobile-card">
@@ -433,7 +429,6 @@
         </div>
     </div>
 
-    <!-- Create Modal -->
     <div class="modal" id="createModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -486,7 +481,6 @@
         </div>
     </div>
 
-    <!-- Edit Modal -->
     <div class="modal" id="editModal">
         <div class="modal-content">
             <div class="modal-header">

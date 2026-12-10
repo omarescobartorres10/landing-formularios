@@ -7,42 +7,23 @@ use App\Models\User;
 
 class DeclaracionPolicy
 {
-    /**
-     * Ver el detalle de una declaración en el panel admin.
-     * Solo admins o delegados del mismo distrito.
-     */
     public function view(User $user, Declaracion $declaracion): bool
     {
-        return $user->isAdmin()
-            || $user->canViewDistrito($declaracion->distrito_fiscal);
+        return $user->isAdmin() || $user->isDelegado();
     }
 
-    /**
-     * Cambiar el estado de una declaración.
-     * Solo admins o delegados del mismo distrito.
-     */
     public function updateStatus(User $user, Declaracion $declaracion): bool
     {
-        return $user->isAdmin()
-            || $user->canViewDistrito($declaracion->distrito_fiscal);
+        return $user->isAdmin() || $user->isDelegado();
     }
 
-    /**
-     * Descargar documentos adjuntos de una declaración.
-     * Solo admins o delegados del mismo distrito.
-     */
     public function download(User $user, Declaracion $declaracion): bool
     {
-        return $user->isAdmin()
-            || $user->canViewDistrito($declaracion->distrito_fiscal);
+        return $user->isAdmin() || $user->isDelegado();
     }
 
-    /**
-     * Ver correcciones e historial de una declaración.
-     */
     public function viewHistory(User $user, Declaracion $declaracion): bool
     {
-        return $user->isAdmin()
-            || $user->canViewDistrito($declaracion->distrito_fiscal);
+        return $user->isAdmin() || $user->isDelegado();
     }
 }

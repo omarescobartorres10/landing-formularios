@@ -3,47 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>Envío de Documentos</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9;">
-    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-        <!-- Header -->
-        <div style="background: linear-gradient(135deg, #02042a 0%, #191b53 100%); padding: 30px; text-align: center; border-radius: 16px 16px 0 0;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Alcaldía La Paz Este</h1>
-            <p style="color: rgba(255, 255, 255, 0.8); margin: 10px 0 0 0; font-size: 14px;">Unidad de Cuentas Corrientes</p>
-        </div>
+<body style="margin:0; padding:0; background-color:#f1f5f9; font-family:Arial, Helvetica, sans-serif; -webkit-text-size-adjust:none; -ms-text-size-adjust:none;">
 
-        <!-- Content -->
-        <div style="background: #ffffff; padding: 40px 30px; border-radius: 0 0 16px 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);">
-            <h2 style="color: #02042a; margin: 0 0 20px 0; text-align: center; font-size: 22px;">
-                📄 Envío de Documentos
-            </h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1f5f9" style="background-color:#f1f5f9; margin:0; padding:0; width:100%;">
+    <tr>
+        <td align="center" style="padding:20px 10px;">
 
-            <p style="color: #64748b; line-height: 1.6; margin-bottom: 25px; text-align: center;">
-                Estimado(a) <strong style="color: #02042a;">{{ $tramite->nombre_solicitante }}</strong>,<br>
-                Adjunto a este correo encontrará la documentación solicitada (Factura / Recibo / Estado de Cuenta) relacionada con su trámite <strong>#{{ $tramite->codigo_seguimiento }}</strong>.
-            </p>
+            <!-- Contenedor principal -->
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%; max-width:600px; background-color:#ffffff; border-collapse:collapse; margin:0 auto;">
+                
+                <!-- Header -->
+                <tr>
+                    <td align="center" bgcolor="#02042a" style="background:#02042a; background-color:#02042a; padding:30px 25px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#02042a" style="background:#02042a; background-color:#02042a;">
+                            <tr>
+                                <td align="center" bgcolor="#02042a" style="background:#02042a; background-color:#02042a;">
+                                    <div style="margin:0; color:#ffffff !important; font-size:24px; line-height:1.4; font-weight:700; text-align:center;">
+                                        <span style="color:#ffffff !important;">Alcaldía La Paz Este</span>
+                                    </div>
+                                    <div style="margin:10px 0 0 0; color:#ffffff !important; font-size:14px; line-height:1.4; font-weight:500; text-align:center;">
+                                        <span style="color:#ffffff !important;">Unidad de Cuentas Corrientes</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
 
-            <div style="text-align: center; margin-bottom: 30px;">
-                <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; display: inline-block;">
-                    <span style="font-size: 40px; display: block; margin-bottom: 10px;">📎</span>
-                    <span style="color: #1e40af; font-weight: 600; display: block;">Revise los archivos adjuntos</span>
-                </div>
-            </div>
+                <!-- Content -->
+                <tr>
+                    <td style="padding:40px 30px;">
 
-            <p style="color: #64748b; font-size: 14px; text-align: center; margin-bottom: 20px; line-height: 1.6;">
-                Si tiene alguna consulta adicional, no dude en responder a este correo o visitar nuestras oficinas.
-            </p>
+                        <div style="color:#02042a; margin:0 0 20px 0; text-align:center; font-size:22px; line-height:1.4; font-weight:700;">
+                            📄 Envío de Documentos
+                        </div>
 
-            <p style="color: #9ca3af; font-size: 13px; text-align: center; margin: 0;">
-                Este es un correo automático de notificación.
-            </p>
-        </div>
+                        <p style="color:#64748b; line-height:1.6; margin:0 0 25px 0; text-align:center; font-size:15px;">
+                            Estimado(a) <strong style="color:#02042a;">{{ $tramite->nombre_solicitante }}</strong>,<br>
+                            Adjunto a este correo encontrará la documentación solicitada (Factura / Recibo / Estado de Cuenta) relacionada con su trámite <strong>#{{ $tramite->codigo_seguimiento }}</strong>.
+                        </p>
 
-        <!-- Footer -->
-        <div style="text-align: center; padding: 25px; color: #9ca3af; font-size: 12px;">
-            <p style="margin: 0;">© {{ date('Y') }} Alcaldía La Paz Este</p>
-            <p style="margin: 5px 0 0 0;">Todos los derechos reservados</p>
-        </div>
-    </div>
+                        <!-- Caja adjuntos -->
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:30px;">
+                            <tr>
+                                <td align="center">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#eff6ff" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px;">
+                                        <tr>
+                                            <td align="center" style="padding:20px 30px;">
+                                                <div style="font-size:40px; line-height:1; margin:0 0 10px 0;">📎</div>
+                                                <div style="color:#1e40af; font-weight:600; font-size:15px; line-height:1.5;">
+                                                    Revise los archivos adjuntos
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style="color:#64748b; font-size:14px; text-align:center; margin:0 0 20px 0; line-height:1.6;">
+                            Si tiene alguna consulta adicional, no dude en responder a este correo o visitar nuestras oficinas.
+                        </p>
+
+                        <p style="color:#9ca3af; font-size:13px; text-align:center; margin:0; line-height:1.6;">
+                            Este es un correo automático de notificación.
+                        </p>
+
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td align="center" bgcolor="#ffffff" style="padding:25px; color:#9ca3af; font-size:12px; line-height:1.6; border-top:1px solid #e5e7eb; background-color:#ffffff;">
+                        <p style="margin:0;">© {{ date('Y') }} Alcaldía La Paz Este</p>
+                        <p style="margin:5px 0 0 0;">Todos los derechos reservados</p>
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
 </body>
 </html>

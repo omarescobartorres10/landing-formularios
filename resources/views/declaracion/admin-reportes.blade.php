@@ -28,7 +28,6 @@
         </div>
     </div>
 
-    <!-- Stats rápidas -->
     <div class="stat-bar">
         <div class="stat-pill">
             <span class="stat-pill-value">{{ $stats['total'] }}</span>
@@ -145,7 +144,6 @@
             </table>
         </div>
 
-        <!-- Mobile cards -->
         <div class="mobile-cards-container">
             @forelse($declaraciones as $d)
             <div class="mobile-card">
@@ -190,7 +188,6 @@
 
 @push('scripts')
 <script>
-    // Botones año
     const anioInput = document.getElementById('anioInput');
     document.getElementById('btnAnioMenos')?.addEventListener('click', () => {
         const v = parseInt(anioInput.value) || new Date().getFullYear();
@@ -203,7 +200,6 @@
         document.getElementById('reporteForm').submit();
     });
 
-    // Search debounce
     let t;
     document.getElementById('searchInput')?.addEventListener('input', function() {
         clearTimeout(t);
