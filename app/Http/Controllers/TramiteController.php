@@ -8,6 +8,7 @@ use App\Mail\TramiteRecibido;
 use App\Http\Requests\StoreTramiteRequest;
 use App\Jobs\SendMailJob;
 use App\Services\NotifBadgesService;
+use App\Services\StyledSpreadsheetExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -371,12 +372,10 @@ class TramiteController extends Controller
     }
 
     /**
-     * Exportar trámites a CSV
+     * Exportar trámites a Excel
      */
-    public function exportCsv(Request $request)
+    public function exportExcel(Request $request, StyledSpreadsheetExport $spreadsheet)
     {
-        $filename = "tramites_" . date('Y-m-d_His') . ".csv";
-        
         $query = Tramite::query()->orderByDesc('created_at');
 
         if ($request->filled('tipo')) $query->where('tipo', $request->tipo);
@@ -390,26 +389,15 @@ class TramiteController extends Controller
             });
         }
 
-        $headers = [
-            "Content-type" => "text/csv",
-            "Content-Disposition" => "attachment; filename=$filename",
-            "Pragma" => "no-cache",
-            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0"
-        ];
-
         $columns = [
             'Código', 'Tipo', 'Solicitante', 'Correo', 'Teléfono', 
             'NIT/DUI', 'Distrito', 'Dirección', 'Estado', 'Fecha Creación'
         ];
 
-        $callback = function() use ($query, $columns) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
-
-            $query->chunk(100, function($tramites) use ($file) {
+        $writeRows = function (callable $appendRow) use ($query): void {
+            $query->chunk(100, function ($tramites) use ($appendRow) {
                 foreach ($tramites as $t) {
-                    fputcsv($file, [
+                    $appendRow([
                         $t->codigo_seguimiento,
                         $t->nombre_tipo,
                         $t->nombre_solicitante,
@@ -423,9 +411,13 @@ class TramiteController extends Controller
                     ]);
                 }
             });
-            fclose($file);
         };
 
-        return response()->stream($callback, 200, $headers);
+        return $spreadsheet->download(
+            'tramites_' . date('Y-m-d_His') . '.xlsx',
+            'Reporte de trámites municipales',
+            $columns,
+            $writeRows
+        );
     }
 }

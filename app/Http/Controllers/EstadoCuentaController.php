@@ -7,6 +7,7 @@ use App\Mail\EstadoCuentaSolicitado;
 use App\Http\Requests\StoreEstadoCuentaRequest;
 use App\Jobs\SendMailJob;
 use App\Services\NotifBadgesService;
+use App\Services\StyledSpreadsheetExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
@@ -264,9 +265,9 @@ class EstadoCuentaController extends Controller
     }
 
     /**
-     * Exportar estados de cuenta a CSV
+     * Exportar estados de cuenta a Excel
      */
-    public function exportCsv(Request $request)
+    public function exportExcel(Request $request, StyledSpreadsheetExport $spreadsheet)
     {
         $user = auth()->user();
 
@@ -303,55 +304,47 @@ class EstadoCuentaController extends Controller
             });
         }
 
-        $estados = $query->get();
-
-        $filename = 'estados_cuenta_' . date('Y-m-d_H-i-s') . '.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        $columns = [
+            'ID',
+            'Código',
+            'Tipo',
+            'Nombre',
+            'Razón Social/Dirección',
+            'NIT/DUI',
+            'Distrito',
+            'Correo',
+            'Estado',
+            'Fecha',
         ];
 
-        $callback = function () use ($estados) {
-            $file = fopen('php://output', 'w');
+        $writeRows = function (callable $appendRow) use ($query): void {
+            $query->chunk(200, function ($estados) use ($appendRow) {
+                foreach ($estados as $ec) {
+                    $nombre = $ec->tipo_consulta === 'empresa' ? $ec->nombre_contribuyente : $ec->nombre_propietario;
+                    $razonSocial = $ec->tipo_consulta === 'empresa' ? $ec->denominacion_comercial : $ec->direccion_inmueble;
+                    $nitDui = $ec->tipo_consulta === 'empresa' ? $ec->nit_dui : $ec->dui_nit_inmueble;
 
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-            fputcsv($file, [
-                'ID',
-                'Código',
-                'Tipo',
-                'Nombre',
-                'Razón Social/Dirección',
-                'NIT/DUI',
-                'Distrito',
-                'Correo',
-                'Estado',
-                'Fecha'
-            ]);
-
-            foreach ($estados as $ec) {
-                $nombre = $ec->tipo_consulta === 'empresa' ? $ec->nombre_contribuyente : $ec->nombre_propietario;
-                $razonSocial = $ec->tipo_consulta === 'empresa' ? $ec->denominacion_comercial : $ec->direccion_inmueble;
-                $nitDui = $ec->tipo_consulta === 'empresa' ? $ec->nit_dui : $ec->dui_nit_inmueble;
-
-                fputcsv($file, [
-                    $ec->id,
-                    $ec->codigo_seguimiento,
-                    ucfirst($ec->tipo_consulta),
-                    $nombre,
-                    $razonSocial,
-                    $nitDui,
-                    $ec->distrito,
-                    $ec->correo,
-                    ucfirst(str_replace('_', ' ', $ec->estado)),
-                    $ec->created_at->format('d/m/Y H:i'),
-                ]);
-            }
-
-            fclose($file);
+                    $appendRow([
+                        $ec->id,
+                        $ec->codigo_seguimiento,
+                        ucfirst($ec->tipo_consulta),
+                        $nombre,
+                        $razonSocial,
+                        $nitDui,
+                        $ec->distrito,
+                        $ec->correo,
+                        ucfirst(str_replace('_', ' ', $ec->estado)),
+                        $ec->created_at->format('d/m/Y H:i'),
+                    ]);
+                }
+            });
         };
 
-        return response()->stream($callback, 200, $headers);
+        return $spreadsheet->download(
+            'estados_cuenta_' . date('Y-m-d_H-i-s') . '.xlsx',
+            'Reporte de estados de cuenta',
+            $columns,
+            $writeRows
+        );
     }
 }

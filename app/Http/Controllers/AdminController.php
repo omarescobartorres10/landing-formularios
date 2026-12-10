@@ -11,6 +11,7 @@ use App\Mail\EnvioArchivosMailable;
 use App\Mail\DeclaracionFinalizadaMailable;
 use App\Jobs\SendMailJob;
 use App\Services\NotifBadgesService;
+use App\Services\StyledSpreadsheetExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -382,9 +383,9 @@ class AdminController extends Controller
     }
 
     /**
-     * Exportar declaraciones a CSV
+     * Exportar declaraciones a Excel
      */
-    public function exportCsv(Request $request)
+    public function exportExcel(Request $request, StyledSpreadsheetExport $spreadsheet)
     {
         $query = Declaracion::orderBy('created_at', 'desc');
 
@@ -398,27 +399,10 @@ class AdminController extends Controller
             $query->where('municipio_residencia_fiscal', $request->municipio);
         }
 
-        $declaraciones = $query->get();
-        $filename = 'declaraciones_' . date('Y-m-d_H-i-s') . '.csv';
-
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"$filename\"",
-        ];
-
-        $callback = function () use ($query) {
-            $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-
-            fputcsv($file, [
-                'ID', 'Código', 'Contribuyente', 'Razón Social', 'NIT/DUI', 'NRC',
-                'Municipio', 'Año', 'Monto', 'Estado', 'Fecha',
-            ]);
-
-            // chunk evita cargar todos los registros en memoria
-            $query->chunk(200, function ($declaraciones) use ($file) {
+        $writeRows = function (callable $appendRow) use ($query): void {
+            $query->chunk(200, function ($declaraciones) use ($appendRow) {
                 foreach ($declaraciones as $d) {
-                    fputcsv($file, [
+                    $appendRow([
                         $d->id, $d->codigo_seguimiento, $d->nombre_contribuyente,
                         $d->razon_social, $d->nit_dui, $d->nrc,
                         $d->municipio_residencia_fiscal, $d->anio, $d->monto_activo,
@@ -426,10 +410,17 @@ class AdminController extends Controller
                     ]);
                 }
             });
-
-            fclose($file);
         };
 
-        return response()->stream($callback, 200, $headers);
+        return $spreadsheet->download(
+            'declaraciones_' . date('Y-m-d_H-i-s') . '.xlsx',
+            'Reporte de declaraciones municipales',
+            [
+                'ID', 'Código', 'Contribuyente', 'Razón Social', 'NIT/DUI', 'NRC',
+                'Municipio', 'Año', 'Monto', 'Estado', 'Fecha',
+            ],
+            $writeRows,
+            [9]
+        );
     }
 }

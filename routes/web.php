@@ -53,7 +53,7 @@ Route::middleware(['auth', \App\Http\Middleware\NoCacheAuth::class])->group(func
     Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/declaraciones', [AdminController::class, 'index'])->name('admin.index');
     Route::get('/admin/reportes', [AdminController::class, 'reportes'])->name('admin.reportes');
-    Route::get('/admin/exportar', [AdminController::class, 'exportCsv'])->name('admin.export');
+    Route::get('/admin/exportar', [AdminController::class, 'exportExcel'])->name('admin.export');
     Route::patch('/admin/{id}/status', [AdminController::class, 'updateStatus'])->name('admin.status');
     Route::get('/admin/{id}/download', [AdminController::class, 'download'])->name('admin.download');
     Route::get('/admin/{id}/respuesta', [AdminController::class, 'verRespuesta'])->name('admin.respuesta');
@@ -64,14 +64,14 @@ Route::middleware(['auth', \App\Http\Middleware\NoCacheAuth::class])->group(func
     
     // Estados de Cuenta - Panel Admin
     Route::get('/admin/estados-cuenta', [EstadoCuentaController::class, 'adminIndex'])->name('admin.estados-cuenta');
-    Route::get('/admin/estados-cuenta/exportar', [EstadoCuentaController::class, 'exportCsv'])->name('admin.estados-cuenta.export');
+    Route::get('/admin/estados-cuenta/exportar', [EstadoCuentaController::class, 'exportExcel'])->name('admin.estados-cuenta.export');
     Route::patch('/admin/estados-cuenta/{id}/status', [EstadoCuentaController::class, 'updateStatus'])->name('admin.estados-cuenta.update-status');
     Route::get('/admin/estados-cuenta/{id}/download/{tipo}', [EstadoCuentaController::class, 'download'])->name('admin.estados-cuenta.download');
 
     // Trámites Municipales - Panel Admin
     Route::get('/admin/tramites/dashboard', [TramiteController::class, 'dashboard'])->name('admin.tramites.dashboard');
     Route::get('/admin/tramites', [TramiteController::class, 'adminIndex'])->name('admin.tramites');
-    Route::get('/admin/tramites/exportar', [TramiteController::class, 'exportCsv'])->name('admin.tramites.export');
+    Route::get('/admin/tramites/exportar', [TramiteController::class, 'exportExcel'])->name('admin.tramites.export');
     Route::patch('/admin/tramites/{id}/status', [TramiteController::class, 'updateStatus'])->name('admin.tramites.update-status');
     Route::get('/admin/tramites/{id}/download/{tipo}', [TramiteController::class, 'download'])->name('admin.tramites.download');
     Route::post('/admin/tramites/{id}/reenviar-recibo', [TramiteController::class, 'reenviarRecibo'])->name('admin.tramites.reenviar-recibo');

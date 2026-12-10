@@ -87,7 +87,7 @@
                 @endif
 
                 <a href="{{ route('admin.export', request()->query()) }}" class="export-btn">
-                    📥 Exportar CSV
+                    📥 Exportar Excel
                 </a>
             </form>
         </div>

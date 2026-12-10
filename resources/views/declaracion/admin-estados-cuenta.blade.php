@@ -620,7 +620,7 @@
                     @endif
 
                     <a href="{{ route('admin.estados-cuenta.export', request()->query()) }}" class="btn btn-export">
-                        📊 Exportar CSV
+                        📊 Exportar Excel
                     </a>
                 </form>
             </div>

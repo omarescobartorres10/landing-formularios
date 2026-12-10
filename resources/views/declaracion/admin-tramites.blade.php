@@ -403,7 +403,7 @@
                     @if(request()->hasAny(['buscar', 'estado', 'tipo']))
                         <a href="{{ route('admin.tramites') }}" class="btn btn-outline">Limpiar</a>
                     @endif
-                    <a href="{{ route('admin.tramites.export', request()->query()) }}" class="btn btn-export">📊 Exportar CSV</a>
+                    <a href="{{ route('admin.tramites.export', request()->query()) }}" class="btn btn-export">📊 Exportar Excel</a>
                 </form>
             </div>
 

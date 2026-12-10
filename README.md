@@ -31,7 +31,7 @@ Funciona como una ventanilla única virtual donde se pueden presentar declaracio
 - Adjuntar documentos como mandamientos de pago
 - Revisar el historial completo de quién cambió qué y cuándo
 - Administrar usuarios y permisos por distrito
-- Generar reportes y exportar datos a CSV
+- Generar reportes y exportar datos a Excel con formato
 
 ---
 
@@ -48,63 +48,69 @@ El proyecto está armado con herramientas modernas pero probadas:
 
 ## Cómo levantar el proyecto en local
 
-Vas a necesitar tener instalado PHP 8.2 o superior, Composer, Node.js con npm y un servidor MySQL o MariaDB.
+Necesitás PHP 8.2 o superior (con las extensiones `pdo_mysql`, `zip` y `xmlwriter` habilitadas), Composer, Node.js con npm y MySQL o MariaDB. El proyecto espera una base MySQL: algunas migraciones usan instrucciones específicas de ese motor.
 
-Una vez que tengas todo eso, los pasos son:
+### Instalación inicial
 
-**1. Clonar el repositorio**
+1. Cloná el repositorio y entrá a la carpeta del proyecto:
 
-```bash
-git clone <url-del-repositorio>
-cd landing-formularios-master
-```
+   ```text
+   git clone <url-del-repositorio>
+   cd <carpeta-del-repositorio>
+   ```
 
-**2. Instalar dependencias de PHP**
+2. Iniciá MySQL/MariaDB (por ejemplo, desde el panel de XAMPP) y creá una base de datos llamada `declaraciones`. También podés crearla desde phpMyAdmin. Si usás la consola de MySQL:
 
-```bash
-composer install
-```
+   ```sql
+   CREATE DATABASE declaraciones CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-**3. Configuración automatizada**
+3. Creá `.env` a partir de `.env.example` (en PowerShell, desde la raíz del proyecto):
 
-El proyecto incluye un script que se encarga de crear el archivo `.env`, generar la llave de aplicación, ejecutar las migraciones y dejar todo listo:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-```bash
-composer run setup
-```
+   Hacelo solo si todavía no existe `.env`, para no sobrescribir tu configuración local. Revisá en ese archivo `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` para que coincidan con tu servidor. Los valores de ejemplo apuntan a `127.0.0.1:3306`, base `declaraciones` y usuario `root` sin contraseña; ajustalos si tu instalación usa otros datos. Antes de sembrar la base, configurá también `ADMIN_EMAIL` y `ADMIN_PASSWORD` con credenciales locales propias.
 
-Si preferís hacerlo manual, copiá `.env.example` a `.env`, configurá las credenciales de tu base de datos y ejecutá:
+4. Instalá las dependencias, generá la clave de la aplicación, creá las tablas y los usuarios de desarrollo:
 
-```bash
-php artisan key:generate
-php artisan migrate
-npm install && npm run build
-```
+   ```text
+   composer install
+   php artisan key:generate
+   php artisan migrate --seed
+   ```
 
-En la raíz del proyecto vas a encontrar un archivo `declaraciones.sql` con datos de prueba que podés importar directamente si no querés usar las migraciones.
+5. Instalá las dependencias del frontend:
 
-**4. Arrancar el entorno de desarrollo**
+   ```text
+   npm install
+   ```
 
-Este comando levanta el servidor PHP, Vite y las colas de trabajo todo junto:
+### Iniciar el entorno
 
-```bash
+Desde la raíz del proyecto, ejecutá:
+
+```text
 composer run dev
 ```
 
-**5. Acceder**
+Esto inicia el servidor Laravel, Vite, el proceso de cola y los logs de desarrollo. Dejá esa terminal abierta mientras usás la aplicación; para detener los procesos, presioná `Ctrl+C`.
 
 - Portal público: `http://localhost:8000`
 - Panel de administración: `http://localhost:8000/login`
+
+El correo SMTP no es necesario para iniciar el sitio, pero las funciones que envían correo requieren configurar las variables `MAIL_*` del `.env`.
+
+### Instalación automatizada opcional
+
+También existe `composer run setup`. El script instala dependencias, crea `.env` si falta, genera la clave, ejecuta `php artisan migrate --force` e instala/compila el frontend. La base de datos debe existir y la conexión debe estar configurada antes de ejecutarlo; el script no ejecuta los seeders ni inicia el servidor. Para crear el usuario administrador, ejecutá `php artisan db:seed` después de configurar las credenciales en `.env`.
 
 ---
 
 ## Datos de acceso para pruebas
 
-Si usaste el volcado SQL `declaraciones.sql`, el administrador general tiene este correo:
-
-- **Email:** `admin@lapazeste.gob.sv`
-
-La contraseña depende de lo que se haya configurado en los seeders o en el archivo `.env`. Revisá la tabla `users` de la base de datos para ver otros perfiles de prueba.
+El comando `php artisan db:seed` crea el administrador con los valores `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`. En `.env.example` los valores iniciales son `admin@lapazeste.gob.sv` y `ChangeMe123!`; cambialos antes de sembrar la base. Los seeders incluyen cuentas de desarrollo y no deben usarse en producción.
 
 ---
 
