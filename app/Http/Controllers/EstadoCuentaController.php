@@ -120,6 +120,11 @@ class EstadoCuentaController extends Controller
             $query->where('estado', $request->estado);
         }
 
+        $year = $request->input('anio');
+        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
+            $query->whereYear('created_at', (int) $year);
+        }
+
         if ($request->filled('tipo')) {
             $query->where('tipo_consulta', $request->tipo);
         }
@@ -280,6 +285,11 @@ class EstadoCuentaController extends Controller
 
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
+        }
+
+        $year = $request->input('anio');
+        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
+            $query->whereYear('created_at', (int) $year);
         }
 
         if ($request->filled('tipo')) {

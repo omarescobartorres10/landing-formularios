@@ -119,6 +119,11 @@ class TramiteController extends Controller
             $query->where('estado', $request->estado);
         }
 
+        $year = $request->input('anio');
+        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
+            $query->whereYear('created_at', (int) $year);
+        }
+
         // Filtro por búsqueda
         if ($request->filled('buscar')) {
             $search = $request->buscar;
@@ -380,6 +385,10 @@ class TramiteController extends Controller
 
         if ($request->filled('tipo')) $query->where('tipo', $request->tipo);
         if ($request->filled('estado')) $query->where('estado', $request->estado);
+        $year = $request->input('anio');
+        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
+            $query->whereYear('created_at', (int) $year);
+        }
         if ($request->filled('buscar')) {
             $search = $request->buscar;
             $query->where(function ($q) use ($search) {

@@ -646,22 +646,7 @@
                         @endforeach
                     </select>
                 
-                    <div style="display:flex; align-items:center; gap:2px;">
-                        <button type="button" class="btn btn-outline btn-sm" id="btnAnioMenos" title="Año anterior" style="padding:9px 12px; border-radius:8px 0 0 8px;">−</button>
-                        <input
-                            type="number"
-                            name="anio"
-                            id="anioInput"
-                            value="{{ request('anio') }}"
-                            min="2000"
-                            max="{{ date('Y') + 1 }}"
-                            placeholder="Año"
-                            class="form-control"
-                            style="width:85px; text-align:center; border-radius:0; border-left:none; border-right:none;"
-                            onchange="document.getElementById('filterForm').submit()"
-                        >
-                        <button type="button" class="btn btn-outline btn-sm" id="btnAnioMas" title="Año siguiente" style="padding:9px 12px; border-radius:0 8px 8px 0;">+</button>
-                    </div>
+                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año declarado" value="{{ request('anio') }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
                 
                     @if(request()->anyFilled(['search', 'fecha_rango', 'estado', 'anio', 'distrito']))
                         <a href="{{ route('admin.index') }}" class="btn btn-outline btn-sm">Limpiar</a>
@@ -1267,21 +1252,6 @@
 
     window.addEventListener('resize', checkMobileView);
     checkMobileView();
-
-    const anioInput = document.getElementById('anioInput');
-    if (anioInput) {
-        document.getElementById('btnAnioMenos')?.addEventListener('click', function() {
-            const currentVal = parseInt(anioInput.value) || new Date().getFullYear();
-            anioInput.value = Math.max(2000, currentVal - 1);
-            document.getElementById('filterForm').submit();
-        });
-
-        document.getElementById('btnAnioMas')?.addEventListener('click', function() {
-            const currentVal = parseInt(anioInput.value) || new Date().getFullYear() - 1;
-            anioInput.value = Math.min(new Date().getFullYear() + 1, currentVal + 1);
-            document.getElementById('filterForm').submit();
-        });
-    }
 
     let searchTimeout;
     const searchInput = document.getElementById('searchInput');

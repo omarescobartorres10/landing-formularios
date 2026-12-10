@@ -569,7 +569,7 @@
             <div class="card-header">
                 <div>
                     <h3 class="card-title">{{ $estadosCuenta->total() }} solicitudes encontradas</h3>
-                    @if(request()->hasAny(['buscar', 'estado', 'tipo', 'distrito']))
+                    @if(request()->hasAny(['buscar', 'estado', 'tipo', 'distrito', 'anio']))
                         <div style="margin-top: 6px; font-size: 0.85rem; color: var(--text-secondary);">
                             Listado filtrado actualmente
                         </div>
@@ -600,6 +600,8 @@
                         <option value="rechazado" {{ request('estado') == 'rechazado' ? 'selected' : '' }}>Rechazado</option>
                     </select>
 
+                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año de creación" value="{{ request('anio') }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
+
                     <select name="tipo" class="form-control" onchange="document.getElementById('filterForm').submit()">
                         <option value="">Todos los Tipos</option>
                         <option value="empresa" {{ request('tipo') == 'empresa' ? 'selected' : '' }}>Empresa</option>
@@ -615,7 +617,7 @@
                         </select>
                     @endif
 
-                    @if(request()->hasAny(['buscar', 'estado', 'tipo', 'distrito']))
+                    @if(request()->hasAny(['buscar', 'estado', 'tipo', 'distrito', 'anio']))
                         <a href="{{ route('admin.estados-cuenta') }}" class="btn btn-outline">Limpiar</a>
                     @endif
 
@@ -625,7 +627,7 @@
                 </form>
             </div>
 
-            @if(request()->hasAny(['buscar', 'estado', 'tipo', 'distrito']))
+            @if(request()->hasAny(['buscar', 'estado', 'tipo', 'distrito', 'anio']))
                 <div style="padding: 12px 25px 0 25px;">
                     <div class="alert alert-error" style="margin-bottom: 0;">
                         Hay filtros aplicados. Si no ves registros, presiona "Limpiar".
