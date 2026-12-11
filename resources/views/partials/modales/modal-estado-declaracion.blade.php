@@ -17,6 +17,8 @@
                     <label for="estadoSelect">Nuevo Estado</label>
                     <select name="estado" id="estadoSelect" class="form-control" required onchange="toggleArchivoField()">
                         <option value="pendiente">Pendiente</option>
+                        <option value="en_revision">En Revisión</option>
+                        <option value="fiscalizacion">Fiscalización</option>
                         <option value="en_proceso">En Proceso</option>
                         <option value="aprobado">Aprobado</option>
                         <option value="rechazado">Rechazado</option>

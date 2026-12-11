@@ -63,6 +63,8 @@
                     <option value="envio_recibos"   {{ request('estado')=='envio_recibos'   ? 'selected':'' }}>Envío Recibos</option>
                     <option value="finalizado" {{ request('estado')=='finalizado' ? 'selected':'' }}>Finalizado</option>
                     <option value="pendiente"  {{ request('estado')=='pendiente'  ? 'selected':'' }}>Pendiente</option>
+                    <option value="en_revision" {{ request('estado')=='en_revision' ? 'selected':'' }}>En Revisión</option>
+                    <option value="fiscalizacion" {{ request('estado')=='fiscalizacion' ? 'selected':'' }}>Fiscalización</option>
                     <option value="en_proceso" {{ request('estado')=='en_proceso' ? 'selected':'' }}>En Proceso</option>
                     <option value="observado"  {{ request('estado')=='observado'  ? 'selected':'' }}>Observado</option>
                     <option value="rechazado"  {{ request('estado')=='rechazado'  ? 'selected':'' }}>Rechazado</option>
@@ -122,8 +124,9 @@
                         <td style="text-align:center;font-weight:600;">{{ $d->anio }}</td>
                         <td style="font-weight:600;color:var(--text-primary);">${{ number_format($d->monto_activo, 2) }}</td>
                         <td>
+                            @php $estadoLabel = \App\Enums\EstadoSolicitud::tryFrom($d->estado)?->label() ?? ucfirst(str_replace('_', ' ', $d->estado)); @endphp
                             <span class="badge badge-{{ $d->estado }}">
-                                {{ ucfirst(str_replace('_', ' ', $d->estado)) }}
+                                {{ $estadoLabel }}
                             </span>
                         </td>
                         <td class="text-muted" style="white-space:nowrap;">{{ $d->created_at->format('d/m/Y') }}</td>
@@ -149,7 +152,8 @@
             <div class="mobile-card">
                 <div class="mobile-card-header">
                     <span class="mobile-card-title">{{ $d->nombre_contribuyente }}</span>
-                    <span class="badge badge-{{ $d->estado }}">{{ ucfirst(str_replace('_',' ',$d->estado)) }}</span>
+                    @php $estadoLabel = \App\Enums\EstadoSolicitud::tryFrom($d->estado)?->label() ?? ucfirst(str_replace('_', ' ', $d->estado)); @endphp
+                    <span class="badge badge-{{ $d->estado }}">{{ $estadoLabel }}</span>
                 </div>
                 <div class="mobile-card-row">
                     <span class="mobile-card-label">Código</span>

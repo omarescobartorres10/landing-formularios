@@ -237,7 +237,7 @@ class AdminController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'estado'          => 'required|in:pendiente,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
+            'estado'          => 'required|in:pendiente,en_revision,fiscalizacion,en_proceso,aprobado,rechazado,observado,subsanado,emision_recibos,envio_recibos,finalizado',
             'observaciones'   => 'nullable|string|max:1000',
             'archivo_adjunto' => 'nullable|file|mimes:pdf|max:10240',
         ]);

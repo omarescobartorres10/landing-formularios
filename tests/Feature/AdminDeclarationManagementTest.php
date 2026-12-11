@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Declaracion;
 use App\Models\HistorialDeclaracion;
+use App\Enums\EstadoSolicitud;
 use App\Mail\EstadoActualizado;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -81,6 +82,40 @@ class AdminDeclarationManagementTest extends TestCase
         Mail::assertSent(EstadoActualizado::class, function ($mail) use ($declaracion) {
             return $mail->declaracion->id === $declaracion->id &&
                    $mail->hasTo('test@test.com');
+        });
+    }
+
+    /** @test */
+    public function fiscalizacion_es_un_estado_intermedio_y_notifica_al_contribuyente()
+    {
+        Mail::fake();
+        $user = User::factory()->create(['rol' => 'admin']);
+        $declaracion = Declaracion::factory()->create([
+            'estado' => 'en_revision',
+            'correo' => 'contribuyente@test.com',
+        ]);
+
+        $response = $this->actingAs($user)->patch(route('admin.status', $declaracion->id), [
+            'estado' => 'fiscalizacion',
+            'observaciones' => 'La declaración pasa a fiscalización.',
+        ]);
+
+        $response->assertRedirect();
+        $this->actingAs($user)
+            ->get(route('admin.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['En Revisión', 'Fiscalización', 'En Proceso']);
+        $this->assertDatabaseHas('declaraciones', [
+            'id' => $declaracion->id,
+            'estado' => 'fiscalizacion',
+        ]);
+        $this->assertTrue(EstadoSolicitud::EnRevision->puedeTransicionarA(EstadoSolicitud::Fiscalizacion));
+        $this->assertTrue(EstadoSolicitud::Fiscalizacion->puedeTransicionarA(EstadoSolicitud::EnProceso));
+
+        Mail::assertQueued(EstadoActualizado::class, function ($mail) use ($declaracion) {
+            return $mail->declaracion->id === $declaracion->id
+                && $mail->hasTo('contribuyente@test.com')
+                && str_contains($mail->render(), 'FISCALIZACIÓN');
         });
     }
 

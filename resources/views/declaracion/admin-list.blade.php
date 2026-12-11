@@ -186,6 +186,7 @@
 
     .badge-pendiente { background: #fef3c7; color: #92400e; }
     .badge-en_revision { background: #dbeafe; color: #1e40af; }
+    .badge-fiscalizacion { background: #ede9fe; color: #5b21b6; }
     .badge-en_proceso { background: #dbeafe; color: #1e40af; }
     .badge-aprobado { background: #dcfce7; color: #166534; }
     .badge-rechazado { background: #fef2f2; color: #991b1b; }
@@ -198,6 +199,7 @@
 
     [data-theme="dark"] .badge-pendiente { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     [data-theme="dark"] .badge-en_revision { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    [data-theme="dark"] .badge-fiscalizacion { background: rgba(124, 58, 237, 0.2); color: #c4b5fd; }
     [data-theme="dark"] .badge-en_proceso { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     [data-theme="dark"] .badge-aprobado { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     [data-theme="dark"] .badge-rechazado { background: rgba(239, 68, 68, 0.2); color: #f87171; }
@@ -558,6 +560,7 @@
         $statusLabels = [
             'pendiente' => 'Pendiente',
             'en_revision' => 'En Revisión',
+            'fiscalizacion' => 'Fiscalización',
             'en_proceso' => 'En Proceso',
             'aprobado' => 'Aprobado',
             'rechazado' => 'Rechazado',
@@ -627,6 +630,7 @@
                         <option value="">Todos los Estados</option>
                         <option value="pendiente" {{ request('estado') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
                         <option value="en_revision" {{ request('estado') == 'en_revision' ? 'selected' : '' }}>En Revisión</option>
+                        <option value="fiscalizacion" {{ request('estado') == 'fiscalizacion' ? 'selected' : '' }}>Fiscalización</option>
                         <option value="en_proceso" {{ request('estado') == 'en_proceso' ? 'selected' : '' }}>En Proceso</option>
                         <option value="observado" {{ request('estado') == 'observado' ? 'selected' : '' }}>Observado</option>
                         <option value="subsanado" {{ request('estado') == 'subsanado' ? 'selected' : '' }}>Subsanado</option>
@@ -851,6 +855,7 @@
                     <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; font-size:0.8rem;">
                         <span><span class="badge badge-pendiente">Pendiente</span> — Recibida, pendiente de revisión</span>
                         <span><span class="badge badge-en_revision">En Revisión</span> — En cola de revisión inicial</span>
+                        <span><span class="badge badge-fiscalizacion">Fiscalización</span> — En proceso de fiscalización</span>
                         <span><span class="badge badge-en_proceso">En Proceso</span> — Siendo revisada por el equipo</span>
                         <span><span class="badge badge-observado">Observado</span> — Requiere corrección del contribuyente</span>
                         <span><span class="badge badge-subsanado">Subsanado</span> — Contribuyente respondió/corrigió</span>
@@ -961,6 +966,7 @@
     const statusLabels = {
         pendiente: 'Pendiente',
         en_revision: 'En Revisión',
+        fiscalizacion: 'Fiscalización',
         en_proceso: 'En Proceso',
         aprobado: 'Aprobado',
         rechazado: 'Rechazado',

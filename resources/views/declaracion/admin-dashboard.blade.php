@@ -355,7 +355,8 @@
                             </div>
                             <div>
                                 <div class="recent-amount">${{ number_format($rec->monto_activo, 2) }}</div>
-                                <span class="badge badge-{{ strtolower($rec->estado) }}">{{ $rec->estado }}</span>
+                                @php $estadoLabel = \App\Enums\EstadoSolicitud::tryFrom($rec->estado)?->label() ?? $rec->estado; @endphp
+                                <span class="badge badge-{{ strtolower($rec->estado) }}">{{ $estadoLabel }}</span>
                             </div>
                         </div>
                     @empty

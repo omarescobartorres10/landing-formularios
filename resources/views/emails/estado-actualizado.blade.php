@@ -58,6 +58,10 @@
                                         <span style="display:inline-block; background:#dbeafe; color:#1e40af; padding:12px 30px; border:1px solid #93c5fd; border-radius:30px; font-size:18px; font-weight:700;">
                                             ! OBSERVADO
                                         </span>
+                                    @elseif($declaracion->estado === 'fiscalizacion')
+                                        <span style="display:inline-block; background:#ede9fe; color:#5b21b6; padding:12px 30px; border:1px solid #c4b5fd; border-radius:30px; font-size:18px; font-weight:700;">
+                                            ⏳ FISCALIZACIÓN
+                                        </span>
                                     @elseif($declaracion->estado === 'rechazado')
                                         <span style="display:inline-block; background:#fef2f2; color:#991b1b; padding:12px 30px; border:1px solid #fca5a5; border-radius:30px; font-size:18px; font-weight:700;">
                                             ✕ RECHAZADO

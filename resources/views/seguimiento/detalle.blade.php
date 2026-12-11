@@ -82,6 +82,8 @@
         }
 
         .badge-pendiente { background: #fef3c7; color: #92400e; }
+        .badge-en_revision { background: #dbeafe; color: #1e40af; }
+        .badge-fiscalizacion { background: #ede9fe; color: #5b21b6; }
         .badge-en_proceso { background: #dbeafe; color: #1e40af; }
         .badge-aprobado { background: #dcfce7; color: #166534; }
         .badge-rechazado { background: #fef2f2; color: #991b1b; }
@@ -319,6 +321,10 @@
     </style>
 </head>
 <body>
+    @php
+        $estadoLabel = \App\Enums\EstadoSolicitud::tryFrom($declaracion->estado)?->label()
+            ?? ucfirst(str_replace('_', ' ', $declaracion->estado));
+    @endphp
 
     <div class="container">
         <div class="header">
@@ -330,7 +336,7 @@
             {{-- Obs #12 — Estado visible en el header desde el primer momento --}}
             <div style="margin-top:15px;">
                 <span class="status-badge badge-{{ $declaracion->estado }}" style="font-size:1rem;">
-                    Estado actual: {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
+                    Estado actual: {{ $estadoLabel }}
                 </span>
             </div>
         </div>
@@ -352,7 +358,7 @@
         <div class="card">
             <h2 class="card-title">Estado Actual</h2>
             <span class="status-badge badge-{{ $declaracion->estado }}">
-                {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}
+                {{ $estadoLabel }}
             </span>
 
             <div class="info-grid">
@@ -390,7 +396,7 @@
                 @if($declaracion->updated_at != $declaracion->created_at)
                     <div class="timeline-item">
                         <div class="timeline-date">{{ $declaracion->updated_at->format('d/m/Y H:i') }}</div>
-                        <div class="timeline-content">Estado actualizado a: {{ ucfirst(str_replace('_', ' ', $declaracion->estado)) }}</div>
+                        <div class="timeline-content">Estado actualizado a: {{ $estadoLabel }}</div>
                     </div>
                 @endif
             </div>
