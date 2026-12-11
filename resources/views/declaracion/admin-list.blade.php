@@ -646,7 +646,7 @@
                         @endforeach
                     </select>
                 
-                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año declarado" value="{{ request('anio') }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
+                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año declarado" value="{{ $year }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
                 
                     @if(request()->anyFilled(['search', 'fecha_rango', 'estado', 'anio', 'distrito']))
                         <a href="{{ route('admin.index') }}" class="btn btn-outline btn-sm">Limpiar</a>

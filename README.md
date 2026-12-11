@@ -100,7 +100,9 @@ Esto inicia el servidor Laravel, Vite, el proceso de cola y los logs de desarrol
 - Portal público: `http://localhost:8000`
 - Panel de administración: `http://localhost:8000/login`
 
-El correo SMTP no es necesario para iniciar el sitio, pero las funciones que envían correo requieren configurar las variables `MAIL_*` del `.env`.
+El correo SMTP no es necesario para iniciar el sitio, pero las funciones que envían correo requieren configurar las variables `MAIL_*` del `.env`. En desarrollo local, `MAIL_REDIRECT_TO` fuerza que todas las notificaciones lleguen solo a esa dirección y elimina destinatarios `CC`/`BCC`; esta protección se activa únicamente con `APP_ENV=local`, sin cambiar los envíos en producción.
+
+El `.env` local incluido usa `MAIL_MAILER=log`, que guarda los mensajes en los logs y no los entrega. Para recibirlos, configura un servidor SMTP y sus credenciales en el `.env` local; conserva `MAIL_REDIRECT_TO` para que las pruebas no envíen correos a usuarios reales. No configures esa variable en producción.
 
 ### Instalación automatizada opcional
 

@@ -24,14 +24,21 @@
 
         <div class="services">
             {{-- 1. Declaraciones --}}
-            <a href="{{ route('declaracion.create') }}" class="service-card">
+            <div class="service-card dropdown-card">
                 <div class="service-icon icon-blue">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
                 </div>
                 <div class="service-title">Declaraciones</div>
                 <div class="service-desc">Declaración de impuestos municipales sobre activos</div>
-                <div class="service-arrow"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-            </a>
+                <div class="dropdown-items">
+                    <a href="{{ route('declaracion.create') }}" class="dropdown-item">
+                        <span class="item-num">1</span> Declaración de Impuestos
+                    </a>
+                    <a href="{{ route('declaracion.correccion') }}" class="dropdown-item">
+                        <span class="item-num">2</span> Corrección de procesos
+                    </a>
+                </div>
+            </div>
 
             {{-- 2. Estado de Cuenta --}}
             <a href="{{ route('estados-cuenta.create') }}" class="service-card">

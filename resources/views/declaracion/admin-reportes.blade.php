@@ -72,7 +72,7 @@
                     <button type="button" id="btnAnioMenos" class="btn btn-outline btn-sm"
                         style="padding:9px 12px;border-radius:8px 0 0 8px;">−</button>
                     <input type="number" name="anio" id="anioInput"
-                        value="{{ request('anio') }}"
+                        value="{{ $year }}"
                         min="2000" max="{{ date('Y')+1 }}"
                         placeholder="Año"
                         class="form-control"

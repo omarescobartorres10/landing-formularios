@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Consultar Seguimiento - Alcaldía La Paz Este</title>
+    <title>{{ ($correccion ?? false) ? 'Corrección de procesos' : 'Consultar Seguimiento' }} - Alcaldía La Paz Este</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -64,6 +64,18 @@
             background: #fef2f2;
             color: #991b1b;
             border: 1px solid #fecaca;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
         }
     
         .form-group { margin-bottom: 25px; }
@@ -236,28 +248,38 @@
 <body>
     <div class="tracking-card">
         <div class="card-header">
-            <h1>🔍 Consultar Seguimiento</h1>
-            <p>Ingrese sus datos para ver el estado de su declaración, trámite o estado de cuenta</p>
+            <h1>{{ ($correccion ?? false) ? '✏️ Corrección de procesos' : '🔍 Consultar Seguimiento' }}</h1>
+            <p>{{ ($correccion ?? false) ? 'Ingrese su código de seguimiento y DUI para continuar con la corrección de su declaración.' : 'Ingrese sus datos para ver el estado de su declaración, trámite o estado de cuenta' }}</p>
         </div>
 
         <div class="card-body">
+            @if($correccion ?? false)
+                <div class="alert alert-warning">
+                    <strong>Importante:</strong> El proceso de corrección solo se puede realizar una vez y únicamente para declaraciones en estado observado.
+                </div>
+            @endif
+
+            @if(session('info'))
+                <div class="alert alert-info">{{ session('info') }}</div>
+            @endif
+
             @if($errors->any())
                 <div class="alert alert-error">
                     {{ $errors->first() }}
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('seguimiento.verificar') }}" id="seguimientoForm">
+            <form method="POST" action="{{ ($correccion ?? false) ? route('declaracion.correccion.verificar') : route('seguimiento.verificar') }}" id="seguimientoForm">
                 @csrf
 
                 <div class="form-group">
-                    <label for="nit_dui">NIT / DUI <span style="color:#ef4444;">*</span></label>
+                    <label for="nit_dui">{{ ($correccion ?? false) ? 'DUI' : 'NIT / DUI' }} <span style="color:#ef4444;">*</span></label>
                     <input
                         type="text"
                         id="nit_dui"
                         name="nit_dui"
                         class="form-control"
-                        placeholder="0614-250896-101-2  ó  00000000-7"
+                        placeholder="{{ ($correccion ?? false) ? '00000000-0' : '0614-250896-101-2  ó  00000000-7' }}"
                         value="{{ old('nit_dui') }}"
                         required
                         autofocus
@@ -270,6 +292,9 @@
                     </p>
                 </div>
 
+                @if($correccion ?? false)
+                    <input type="hidden" id="tipo_seguimiento" value="DECL">
+                @else
                 <div class="form-group">
                     <label for="tipo_seguimiento">Tipo de Consulta <span style="color:#ef4444;">*</span></label>
                     <select
@@ -283,31 +308,51 @@
                         <option value="TR">TRAMITES DE CONSTANCIAS O LICENCIAS</option>
                     </select>
                 </div>
+                @endif
 
-                <div class="form-group">
-                    <label>Código de Seguimiento <span style="color:#ef4444;">*</span></label>
-                    <div class="input-prefix-group disabled" id="codigoGroup">
-                        <span class="input-prefix" id="prefixDisplay">---</span>
+                @if($correccion ?? false)
+                    <div class="form-group">
+                        <label for="codigo_seguimiento">Código de Seguimiento <span style="color:#ef4444;">*</span></label>
                         <input
                             type="text"
-                            id="codigo_correlativo"
-                            class="input-prefix-field"
-                            placeholder="Seleccione primero el tipo de consulta"
+                            id="codigo_seguimiento"
+                            name="codigo_seguimiento"
+                            class="form-control"
+                            placeholder="DECL-{{ now()->year }}-00002"
+                            value="{{ old('codigo_seguimiento') }}"
+                            required
                             autocomplete="off"
                             maxlength="30"
-                            disabled
+                            style="font-family: monospace; letter-spacing: 0.05em;"
                         >
+                        <p class="help-text">Ingrese el código completo, incluyendo el prefijo DECL-.</p>
                     </div>
+                @else
+                    <div class="form-group">
+                        <label>Código de Seguimiento <span style="color:#ef4444;">*</span></label>
+                        <div class="input-prefix-group disabled" id="codigoGroup">
+                            <span class="input-prefix" id="prefixDisplay">---</span>
+                            <input
+                                type="text"
+                                id="codigo_correlativo"
+                                class="input-prefix-field"
+                                placeholder="Seleccione primero el tipo de consulta"
+                                autocomplete="off"
+                                maxlength="30"
+                                disabled
+                            >
+                        </div>
 
-                    <input type="hidden" name="codigo_seguimiento" id="codigo_seguimiento">
+                        <input type="hidden" name="codigo_seguimiento" id="codigo_seguimiento">
 
-                    <p class="prefix-hint" id="codigoHint">
-                        Seleccione primero el tipo de consulta para habilitar el código de seguimiento.
-                    </p>
-                </div>
+                        <p class="prefix-hint" id="codigoHint">
+                            Seleccione primero el tipo de consulta para habilitar el código de seguimiento.
+                        </p>
+                    </div>
+                @endif
 
                 <button type="submit" class="btn btn-primary">
-                    🔍 Consultar Estado
+                    {{ ($correccion ?? false) ? 'Continuar con la corrección' : '🔍 Consultar Estado' }}
                 </button>
             </form>
 
@@ -408,6 +453,11 @@
             codigoHint.innerHTML = 'Ingrese solo el correlativo. ' + config.hint;
         }
 
+        @if($correccion ?? false)
+        seguimientoForm.addEventListener('submit', function () {
+            codigoHidden.value = codigoHidden.value.trim().toUpperCase();
+        });
+        @else
         tipoSelect.addEventListener('change', function () {
             codigoInput.value = '';
             codigoHidden.value = '';
@@ -465,6 +515,7 @@
                 codigoHidden.value = oldVal;
             }
         })();
+        @endif
         @endif
     </script>
 </body>

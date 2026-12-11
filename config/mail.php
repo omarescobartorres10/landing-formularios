@@ -115,6 +115,8 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    'redirect_to' => env('MAIL_REDIRECT_TO'),
+
     /*
     |--------------------------------------------------------------------------
     | Destinatarios de notificación de la Alcaldía

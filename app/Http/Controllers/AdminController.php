@@ -126,14 +126,19 @@ class AdminController extends Controller
     {
         $query = Declaracion::with(['historial.user', 'respuestas', 'correcciones'])
             ->orderBy('created_at', 'desc');
+
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
     
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
     
-        if ($request->filled('anio')) {
-            $query->where('anio', $request->anio);
-        }
+        $query->where('anio', $year);
     
         // Filtro por municipio (lo mismo que muestras en tabla)
         if ($request->filled('distrito')) {
@@ -164,7 +169,7 @@ class AdminController extends Controller
             });
         }
     
-        $declaraciones = $query->paginate(15)->withQueryString();
+        $declaraciones = $query->paginate(15)->withQueryString()->appends(['anio' => $year]);
     
         $aniosDisponibles = Declaracion::selectRaw('DISTINCT anio')
             ->orderBy('anio', 'desc')
@@ -180,7 +185,8 @@ class AdminController extends Controller
         return view('declaracion.admin-list', compact(
             'declaraciones',
             'aniosDisponibles',
-            'distritosDisponibles'
+            'distritosDisponibles',
+            'year'
         ))->with(NotifBadgesService::get());
     }
 
@@ -191,6 +197,13 @@ class AdminController extends Controller
     public function reportes(Request $request)
     {
         $query = Declaracion::query();
+
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
 
         if ($request->filled('search')) {
             $s = $request->search;
@@ -206,11 +219,9 @@ class AdminController extends Controller
             $query->where('estado', $request->estado);
         }
 
-        if ($request->filled('anio')) {
-            $query->where('anio', $request->anio);
-        }
+        $query->where('anio', $year);
 
-        $declaraciones = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        $declaraciones = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString()->appends(['anio' => $year]);
 
         $stats = [
             'total'       => Declaracion::count(),
@@ -219,7 +230,7 @@ class AdminController extends Controller
             'monto_total' => Declaracion::sum('monto_activo'),
         ];
 
-        return view('declaracion.admin-reportes', compact('declaraciones', 'stats'))
+        return view('declaracion.admin-reportes', compact('declaraciones', 'stats', 'year'))
             ->with(NotifBadgesService::get());
     }
 
@@ -389,12 +400,17 @@ class AdminController extends Controller
     {
         $query = Declaracion::orderBy('created_at', 'desc');
 
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
+
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
-        if ($request->filled('anio')) {
-            $query->where('anio', $request->anio);
-        }
+        $query->where('anio', $year);
         if ($request->filled('municipio')) {
             $query->where('municipio_residencia_fiscal', $request->municipio);
         }

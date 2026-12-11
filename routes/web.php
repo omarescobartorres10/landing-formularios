@@ -17,6 +17,10 @@ Route::get('/', function () {
 // Rutas públicas (usuario externo)
 Route::get('/declaracion', [DeclaracionController::class, 'create'])->name('declaracion.create');
 Route::post('/declaracion', [DeclaracionController::class, 'store'])->name('declaracion.store');
+Route::get('/declaracion/correccion', [SeguimientoController::class, 'formularioCorreccion'])->name('declaracion.correccion');
+Route::post('/declaracion/correccion', [SeguimientoController::class, 'verificarCorreccion'])
+    ->middleware('throttle:5,1')
+    ->name('declaracion.correccion.verificar');
 
 // Estados de Cuenta en Línea (público)
 Route::get('/estados-cuenta', [EstadoCuentaController::class, 'create'])->name('estados-cuenta.create');
@@ -88,6 +92,6 @@ Route::middleware(['auth', \App\Http\Middleware\NoCacheAuth::class])->group(func
 });
 
 // Test de correos (solo en entornos no productivos)
-if (app()->environment('local', 'staging')) {
+if (app()->environment('local', 'staging', 'testing')) {
     require __DIR__ . '/test-email.php';
 }

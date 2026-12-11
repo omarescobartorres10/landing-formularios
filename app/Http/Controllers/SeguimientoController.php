@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Declaracion;
+use App\Models\CorreccionDeclaracion;
 use App\Models\Tramite;
 use App\Models\EstadoCuenta;
 use App\Models\RespuestaDeclaracion;
@@ -10,6 +11,7 @@ use App\Models\RespuestaTramite;
 use App\Models\RespuestaEstadoCuenta;
 use App\Services\SolicitudResolver;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class SeguimientoController extends Controller
@@ -20,6 +22,54 @@ class SeguimientoController extends Controller
     public function index()
     {
         return view('seguimiento.consulta');
+    }
+
+    public function formularioCorreccion()
+    {
+        return view('seguimiento.consulta', ['correccion' => true]);
+    }
+
+    public function verificarCorreccion(Request $request)
+    {
+        $request->validate([
+            'nit_dui' => 'required|string|max:20',
+            'codigo_seguimiento' => 'required|string|max:30',
+        ], [
+            'nit_dui.required' => 'El DUI es obligatorio.',
+            'codigo_seguimiento.required' => 'El código de seguimiento es obligatorio.',
+        ]);
+
+        $codigo = strtoupper(trim($request->codigo_seguimiento));
+        $nitDui = trim($request->nit_dui);
+        $declaracion = Declaracion::where('codigo_seguimiento', $codigo)
+            ->where('nit_dui', $nitDui)
+            ->first();
+
+        if (!$declaracion) {
+            return back()->withErrors([
+                'error' => 'No se encontró una declaración con el código de seguimiento y DUI proporcionados.',
+            ])->withInput();
+        }
+
+        if ($declaracion->estado !== 'observado') {
+            return back()->withErrors([
+                'error' => 'La corrección solo está disponible cuando la declaración se encuentra observada.',
+            ])->withInput();
+        }
+
+        if ($declaracion->correcciones()->exists()) {
+            return back()->withErrors([
+                'error' => 'El proceso de corrección ya fue utilizado y solo se permite una vez.',
+            ])->withInput();
+        }
+
+        $autorizados = session('seguimiento_autorizado', []);
+        if (!in_array($codigo, $autorizados, true)) {
+            $autorizados[] = $codigo;
+        }
+        session(['seguimiento_autorizado' => $autorizados]);
+
+        return redirect()->route('seguimiento.editar', ['codigo' => $codigo]);
     }
 
     /**
@@ -175,10 +225,15 @@ class SeguimientoController extends Controller
     public function editar($codigo)
     {
         if (str_starts_with($codigo, 'DECL-')) {
+            if (!in_array($codigo, session('seguimiento_autorizado', []), true)) {
+                return redirect()->route('seguimiento.index')
+                    ->with('info', 'Ingresa tu DUI y código de seguimiento para continuar.');
+            }
+
             $declaracion = Declaracion::where('codigo_seguimiento', $codigo)->firstOrFail();
-            if ($declaracion->estado !== 'observado') { // Changed to lowercase for consistency
+            if ($declaracion->estado !== 'observado' || $declaracion->correcciones()->exists()) {
                 return redirect()->route('seguimiento.detalle', $codigo)
-                    ->withErrors(['error' => 'Solo puede editar declaraciones que han sido observadas.']);
+                    ->withErrors(['error' => 'La declaración debe estar observada y no haber utilizado antes el proceso de corrección.']);
             }
             return view('seguimiento.editar', compact('declaracion'));
         }
@@ -220,15 +275,11 @@ class SeguimientoController extends Controller
             return $this->actualizarTramite($request, $codigo);
         }
 
-        $declaracion = Declaracion::where('codigo_seguimiento', $codigo)->firstOrFail();
-
-        // Validar que esté Observado
-        if ($declaracion->estado !== 'observado') {
-             return redirect()->route('seguimiento.detalle', $codigo)
-                ->withErrors(['error' => 'Solo puede editar declaraciones que han sido observadas.']);
+        if (!in_array($codigo, session('seguimiento_autorizado', []), true)) {
+            return redirect()->route('seguimiento.index')
+                ->with('info', 'Ingresa tu DUI y código de seguimiento para continuar.');
         }
 
-        // Validación
         $request->validate([
             'nombre_contribuyente' => 'required|string|max:255',
             'direccion_establecimiento' => 'required|string|max:500',
@@ -244,76 +295,78 @@ class SeguimientoController extends Controller
             'archivo_pdf' => 'nullable|file|mimes:pdf|max:5120',
         ]);
 
-        // Guardar el estado anterior para comparar
-        $valoresAnteriores = $declaracion->getOriginal();
+        return DB::transaction(function () use ($request, $codigo) {
+            $declaracion = Declaracion::where('codigo_seguimiento', $codigo)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        // Actualizar datos
-        $declaracion->nombre_contribuyente = $request->nombre_contribuyente;
-        $declaracion->direccion_establecimiento = $request->direccion_establecimiento;
-        $declaracion->razon_social = $request->razon_social;
-        $declaracion->nombre_comercial = $request->nombre_comercial;
-        $declaracion->nit_dui = $request->nit_dui;
-        $declaracion->nrc = $request->nrc;
-        $declaracion->distrito_fiscal = $request->distrito_fiscal;
-        $declaracion->municipio_residencia_fiscal = $request->municipio_residencia_fiscal;
-        $declaracion->anio = $request->anio;
-        $declaracion->monto_activo = $request->monto_activo;
-        $declaracion->correo = $request->correo;
-
-        // Si hay nuevo PDF, reemplazar el anterior
-        if ($request->hasFile('archivo_pdf')) {
-            if ($declaracion->archivo_pdf && Storage::exists($declaracion->archivo_pdf)) {
-                Storage::delete($declaracion->archivo_pdf);
+            if ($declaracion->estado !== 'observado' || $declaracion->correcciones()->exists()) {
+                return redirect()->route('seguimiento.detalle', $codigo)
+                    ->withErrors(['error' => 'La declaración debe estar observada y no haber utilizado antes el proceso de corrección.']);
             }
-            $path = $request->file('archivo_pdf')->store('declaraciones');
-            $declaracion->archivo_pdf = $path;
-        }
 
-        // Registrar los campos que cambiaron
-        $camposModificados = [
-            'nombre_contribuyente' => 'Nombre del Contribuyente',
-            'direccion_establecimiento' => 'Dirección del Establecimiento',
-            'razon_social' => 'Razón Social',
-            'nombre_comercial' => 'Nombre Comercial',
-            'nit_dui' => 'NIT/DUI',
-            'nrc' => 'NRC',
-            'distrito_fiscal' => 'Distrito Fiscal',
-            'municipio_residencia_fiscal' => 'Municipio',
-            'anio' => 'Año',
-            'monto_activo' => 'Monto del Activo',
-            'correo' => 'Correo Electrónico',
-        ];
+            $valoresAnteriores = $declaracion->getOriginal();
+            $camposModificados = [
+                'nombre_contribuyente' => 'Nombre del Contribuyente',
+                'direccion_establecimiento' => 'Dirección del Establecimiento',
+                'razon_social' => 'Razón Social',
+                'nombre_comercial' => 'Nombre Comercial',
+                'nit_dui' => 'NIT/DUI',
+                'nrc' => 'NRC',
+                'distrito_fiscal' => 'Distrito Fiscal',
+                'municipio_residencia_fiscal' => 'Municipio',
+                'anio' => 'Año',
+                'monto_activo' => 'Monto del Activo',
+                'correo' => 'Correo Electrónico',
+            ];
 
-        foreach ($camposModificados as $campo => $etiqueta) {
-            $valorAnterior = $valoresAnteriores[$campo] ?? null;
-            $valorNuevo = $declaracion->$campo;
+            foreach ($camposModificados as $campo => $etiqueta) {
+                $declaracion->$campo = $request->$campo;
+            }
 
-            if ($valorAnterior != $valorNuevo) {
-                \App\Models\CorreccionDeclaracion::create([
+            if ($request->hasFile('archivo_pdf')) {
+                if ($declaracion->archivo_pdf && Storage::exists($declaracion->archivo_pdf)) {
+                    Storage::delete($declaracion->archivo_pdf);
+                }
+                $declaracion->archivo_pdf = $request->file('archivo_pdf')->store('declaraciones');
+            }
+
+            foreach ($camposModificados as $campo => $etiqueta) {
+                $valorAnterior = $valoresAnteriores[$campo] ?? null;
+                $valorNuevo = $declaracion->$campo;
+
+                if ($valorAnterior != $valorNuevo) {
+                    CorreccionDeclaracion::create([
+                        'declaracion_id' => $declaracion->id,
+                        'campo' => $etiqueta,
+                        'valor_anterior' => $valorAnterior,
+                        'valor_nuevo' => $valorNuevo,
+                    ]);
+                }
+            }
+
+            if ($request->hasFile('archivo_pdf')) {
+                CorreccionDeclaracion::create([
                     'declaracion_id' => $declaracion->id,
-                    'campo' => $etiqueta,
-                    'valor_anterior' => $valorAnterior,
-                    'valor_nuevo' => $valorNuevo,
+                    'campo' => 'Archivo PDF',
+                    'valor_anterior' => 'PDF anterior',
+                    'valor_nuevo' => 'PDF actualizado',
                 ]);
             }
-        }
 
-        // Registrar cambio de PDF si hubo
-        if ($request->hasFile('archivo_pdf')) {
-            \App\Models\CorreccionDeclaracion::create([
+            $declaracion->estado = 'subsanado';
+            $declaracion->save();
+
+            CorreccionDeclaracion::create([
                 'declaracion_id' => $declaracion->id,
-                'campo' => 'Archivo PDF',
-                'valor_anterior' => 'PDF anterior',
-                'valor_nuevo' => 'PDF actualizado',
+                'campo' => 'Proceso de corrección',
+                'valor_anterior' => 'observado',
+                'valor_nuevo' => 'subsanado',
             ]);
-        }
 
-        // Cambiar estado a Subsanado
-        $declaracion->estado = 'subsanado';
-        $declaracion->save();
-
-        return redirect()->route('seguimiento.detalle', $codigo)
-            ->with('success', 'Declaración actualizada correctamente. Su trámite será revisado nuevamente por el equipo administrativo.');
+            return redirect()->route('seguimiento.detalle', $codigo)
+                ->with('success', 'Declaración actualizada correctamente. Su trámite será revisado nuevamente por el equipo administrativo.');
+        });
     }
 
     /**

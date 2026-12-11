@@ -400,7 +400,7 @@
                         <option value="finalizado" {{ request('estado') == 'finalizado' ? 'selected' : '' }}>Finalizado</option>
                         <option value="rechazado" {{ request('estado') == 'rechazado' ? 'selected' : '' }}>Rechazado</option>
                     </select>
-                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año de creación" value="{{ request('anio') }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
+                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año de creación" value="{{ $year }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
                     @if(request()->hasAny(['buscar', 'estado', 'tipo', 'anio']))
                         <a href="{{ route('admin.tramites') }}" class="btn btn-outline">Limpiar</a>
                     @endif

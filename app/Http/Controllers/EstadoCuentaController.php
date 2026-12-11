@@ -111,6 +111,13 @@ class EstadoCuentaController extends Controller
         $query = EstadoCuenta::with('historial.user')
             ->orderBy('created_at', 'desc');
 
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
+
         // Si el usuario tiene distrito asignado, solo ve su distrito
         if (!empty($user->distrito)) {
             $query->where('distrito', $user->distrito);
@@ -120,10 +127,7 @@ class EstadoCuentaController extends Controller
             $query->where('estado', $request->estado);
         }
 
-        $year = $request->input('anio');
-        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
-            $query->whereYear('created_at', (int) $year);
-        }
+        $query->whereYear('created_at', $year);
 
         if ($request->filled('tipo')) {
             $query->where('tipo_consulta', $request->tipo);
@@ -147,11 +151,12 @@ class EstadoCuentaController extends Controller
             });
         }
 
-        $estadosCuenta = $query->paginate(15)->appends($request->query());
+        $estadosCuenta = $query->paginate(15)->appends(array_merge($request->query(), ['anio' => $year]));
 
         return view('declaracion.admin-estados-cuenta', [
             'estadosCuenta' => $estadosCuenta,
             'user' => $user,
+            'year' => $year,
         ])->with(NotifBadgesService::get());
     }
 
@@ -278,6 +283,13 @@ class EstadoCuentaController extends Controller
 
         $query = EstadoCuenta::query()->orderBy('created_at', 'desc');
 
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
+
         // Si el usuario tiene distrito, solo exporta su distrito
         if (!empty($user->distrito)) {
             $query->where('distrito', $user->distrito);
@@ -287,10 +299,7 @@ class EstadoCuentaController extends Controller
             $query->where('estado', $request->estado);
         }
 
-        $year = $request->input('anio');
-        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
-            $query->whereYear('created_at', (int) $year);
-        }
+        $query->whereYear('created_at', $year);
 
         if ($request->filled('tipo')) {
             $query->where('tipo_consulta', $request->tipo);

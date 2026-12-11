@@ -600,7 +600,7 @@
                         <option value="rechazado" {{ request('estado') == 'rechazado' ? 'selected' : '' }}>Rechazado</option>
                     </select>
 
-                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año de creación" value="{{ request('anio') }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
+                    <input type="number" name="anio" id="yearFilter" placeholder="Año" aria-label="Filtrar por año de creación" value="{{ $year }}" min="2000" max="{{ now()->year + 1 }}" class="form-control" style="width: 105px;" onchange="document.getElementById('filterForm').submit()">
 
                     <select name="tipo" class="form-control" onchange="document.getElementById('filterForm').submit()">
                         <option value="">Todos los Tipos</option>

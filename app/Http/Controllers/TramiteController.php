@@ -109,6 +109,13 @@ class TramiteController extends Controller
     {
         $query = Tramite::query()->with('historial.user')->orderByDesc('created_at');
 
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
+
         // Filtro por tipo
         if ($request->filled('tipo')) {
             $query->where('tipo', $request->tipo);
@@ -119,10 +126,7 @@ class TramiteController extends Controller
             $query->where('estado', $request->estado);
         }
 
-        $year = $request->input('anio');
-        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
-            $query->whereYear('created_at', (int) $year);
-        }
+        $query->whereYear('created_at', $year);
 
         // Filtro por búsqueda
         if ($request->filled('buscar')) {
@@ -141,10 +145,10 @@ class TramiteController extends Controller
             $query->where('distrito', $user->distrito);
         }
 
-        $tramites = $query->paginate(20);
+        $tramites = $query->paginate(20)->appends(array_merge($request->query(), ['anio' => $year]));
         $tipos = Tramite::TIPOS;
 
-        return view('declaracion.admin-tramites', compact('tramites', 'tipos'))
+        return view('declaracion.admin-tramites', compact('tramites', 'tipos', 'year'))
             ->with(NotifBadgesService::get());
     }
 
@@ -383,12 +387,16 @@ class TramiteController extends Controller
     {
         $query = Tramite::query()->orderByDesc('created_at');
 
+        $year = $request->input('anio');
+        if (!is_scalar($year) || filter_var($year, FILTER_VALIDATE_INT) === false) {
+            $year = now()->year;
+        } else {
+            $year = (int) $year;
+        }
+
         if ($request->filled('tipo')) $query->where('tipo', $request->tipo);
         if ($request->filled('estado')) $query->where('estado', $request->estado);
-        $year = $request->input('anio');
-        if (is_scalar($year) && filter_var($year, FILTER_VALIDATE_INT) !== false) {
-            $query->whereYear('created_at', (int) $year);
-        }
+        $query->whereYear('created_at', $year);
         if ($request->filled('buscar')) {
             $search = $request->buscar;
             $query->where(function ($q) use ($search) {
