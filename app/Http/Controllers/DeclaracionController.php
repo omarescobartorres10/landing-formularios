@@ -8,12 +8,23 @@ use App\Http\Requests\StoreDeclaracionRequest;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class DeclaracionController extends Controller
 {
     public function create()
     {
         return view('declaracion.create');
+    }
+
+    public function success(string $token)
+    {
+        $declaracionId = session()->get('declaracion_success.' . $token);
+        abort_unless($declaracionId, 404);
+
+        $declaracion = Declaracion::findOrFail($declaracionId);
+
+        return view('declaracion.success', compact('declaracion'));
     }
 
     public function store(StoreDeclaracionRequest $request)
@@ -88,7 +99,10 @@ class DeclaracionController extends Controller
                 Log::error("Fallo encolando correo DeclaracionRecibida: " . $e->getMessage());
             }
 
-            return view('declaracion.success', compact('declaracion'));
+            $confirmationToken = Str::random(64);
+            $request->session()->put('declaracion_success.' . $confirmationToken, $declaracion->id);
+
+            return redirect()->route('declaracion.success', ['token' => $confirmationToken]);
 
         } catch (\Exception $e) {
             Log::error("Error crítico guardando declaración: " . $e->getMessage());

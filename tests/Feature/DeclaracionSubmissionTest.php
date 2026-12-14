@@ -82,10 +82,20 @@ class DeclaracionSubmissionTest extends TestCase
 
         $response = $this->post(route('declaracion.store'), $data);
 
-        // Controller returns a view directly, not a redirect
-        $response->assertStatus(200);
-        $response->assertViewIs('declaracion.success');
-        $response->assertViewHas('declaracion');
+        $response->assertRedirect();
+        $successUrl = $response->headers->get('Location');
+        $this->assertDatabaseCount('declaraciones', 1);
+
+        $this->get($successUrl)
+            ->assertStatus(200)
+            ->assertViewIs('declaracion.success')
+            ->assertViewHas('declaracion');
+
+        $codigoSeguimiento = Declaracion::firstOrFail()->codigo_seguimiento;
+        $this->get($successUrl)
+            ->assertStatus(200)
+            ->assertSee($codigoSeguimiento);
+        $this->assertDatabaseCount('declaraciones', 1);
 
         // Verify Database
         $this->assertDatabaseHas('declaraciones', [

@@ -17,6 +17,7 @@ Route::get('/', function () {
 // Rutas públicas (usuario externo)
 Route::get('/declaracion', [DeclaracionController::class, 'create'])->name('declaracion.create');
 Route::post('/declaracion', [DeclaracionController::class, 'store'])->name('declaracion.store');
+Route::get('/declaracion/enviada/{token}', [DeclaracionController::class, 'success'])->name('declaracion.success');
 Route::get('/declaracion/correccion', [SeguimientoController::class, 'formularioCorreccion'])->name('declaracion.correccion');
 Route::post('/declaracion/correccion', [SeguimientoController::class, 'verificarCorreccion'])
     ->middleware('throttle:5,1')
