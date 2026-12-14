@@ -445,10 +445,10 @@
                     id="declaracionForm">
                     @csrf
 
-                    {{-- SECCIÓN: DATOS PERSONALES --}}
+                    {{-- SECCIÓN: DATOS EMPRESARIALES --}}
                     <div class="form-section">
                         <div class="form-section-header">
-                            <h2 class="form-section-title">Datos Personales</h2>
+                            <h2 class="form-section-title">Datos Empresariales</h2>
                         </div>
 
                         <div class="form-group">
@@ -517,10 +517,6 @@
 
                     {{-- SECCIÓN: DATOS EMPRESARIALES --}}
                     <div class="form-section">
-                        <div class="form-section-header">
-                            <h2 class="form-section-title">Datos Empresariales</h2>
-                        </div>
-
                         <div class="form-group">
                             <label for="razon_social">
                                 Razón Social de la Empresa <span class="required">*</span>
@@ -536,17 +532,17 @@
 
                         <div class="form-group">
                             <label for="nombre_comercial">
-                                Nombre Comercial de la Empresa
+                                Nombre Comercial de la Empresa <span class="required">*</span>
                             </label>
                             <input type="text" id="nombre_comercial" name="nombre_comercial" class="form-control"
-                                placeholder="Ingrese el nombre público de la empresa (si aplica)" 
+                                placeholder="Ingrese el nombre público de la empresa"
                                 value="{{ old('nombre_comercial') }}"
-                                maxlength="150">
+                                maxlength="150" required>
                             <div class="form-hint">
-                                Ej: "Cafetería El Aroma" (si la razón social es "Distribuidora Gastronómica S.A. de C.V.")
+                                Solo letras, números y espacios. Máximo 150 caracteres.
                             </div>
                             <div class="error-message" id="nombre_comercial_error">
-                                El nombre comercial no puede ser igual a la razón social
+                                El nombre comercial solo puede contener letras, números y espacios.
                             </div>
                         </div>
                     </div>
@@ -860,10 +856,19 @@
         function validateNombreComercial() {
             const razonSocial = razonSocialInput.value.trim().toLowerCase();
             const nombreComercial = nombreComercialInput.value.trim().toLowerCase();
-            
+
+            if (nombreComercial && !/^[\p{L}\p{N} ]+$/u.test(nombreComercial)) {
+                nombreComercialInput.classList.add('is-invalid');
+                nombreComercialInput.classList.remove('is-valid');
+                nombreComercialError.textContent = 'El nombre comercial solo puede contener letras, números y espacios.';
+                nombreComercialError.classList.add('show');
+                return false;
+            }
+
             if (nombreComercial && razonSocial && nombreComercial === razonSocial) {
                 nombreComercialInput.classList.add('is-invalid');
                 nombreComercialInput.classList.remove('is-valid');
+                nombreComercialError.textContent = 'El nombre comercial no puede ser igual a la razón social.';
                 nombreComercialError.classList.add('show');
                 return false;
             } else {

@@ -35,7 +35,7 @@
                         <span class="item-num">1</span> Declaración de Impuestos
                     </a>
                     <a href="{{ route('declaracion.correccion') }}" class="dropdown-item">
-                        <span class="item-num">2</span> Corrección de procesos
+                        <span class="item-num">2</span> Corrección de declaraciones
                     </a>
                 </div>
             </div>

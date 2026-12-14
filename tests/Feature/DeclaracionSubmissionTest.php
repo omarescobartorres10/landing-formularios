@@ -32,9 +32,20 @@ class DeclaracionSubmissionTest extends TestCase
 
         $response->assertSessionHasErrors([
             'nombre_contribuyente',
+            'nombre_comercial',
             'nit_dui',
             'archivo_pdf'
         ]);
+    }
+
+    /** @test */
+    public function nombre_comercial_no_acepta_signos_de_puntuacion()
+    {
+        $response = $this->post(route('declaracion.store'), [
+            'nombre_comercial' => 'Café-24',
+        ]);
+
+        $response->assertSessionHasErrors(['nombre_comercial']);
     }
 
     /** @test */
@@ -70,6 +81,7 @@ class DeclaracionSubmissionTest extends TestCase
             'distrito_fiscal' => 'Zacatecoluca',
             'nombre_contribuyente' => 'Empresa Ficticia SA de CV',
             'razon_social' => 'Empresa Ficticia',
+            'nombre_comercial' => 'Cafetería 24',
             'direccion_establecimiento' => 'Calle Falsa 123',
             'nit_dui' => '0614-241287-102-5', // Matches regex (\d{4}-\d{6}-\d{3}-\d{1})
             'nrc' => '123456-7',
