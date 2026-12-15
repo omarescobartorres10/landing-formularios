@@ -251,6 +251,138 @@
             padding-right: 45px;
         }
 
+        .activity-select-hidden {
+            display: none !important;
+        }
+
+        .activity-combobox {
+            position: relative;
+        }
+
+        .activity-search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-search-input {
+            padding-right: 76px;
+        }
+
+        .activity-search-clear,
+        .activity-search-toggle {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 6px;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+        .activity-search-clear {
+            right: 40px;
+            width: 26px;
+            height: 26px;
+            font-size: 1.2rem;
+            line-height: 1;
+            display: none;
+        }
+
+        .activity-search-toggle {
+            right: 10px;
+            width: 28px;
+            height: 28px;
+        }
+
+        .activity-search-clear:hover,
+        .activity-search-toggle:hover {
+            color: var(--primary-dark);
+            background: #f3f4f6;
+        }
+
+        .activity-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 18px 36px rgba(2, 4, 42, 0.14);
+            z-index: 50;
+            display: none;
+            overflow: hidden;
+        }
+
+        .activity-dropdown.open {
+            display: block;
+        }
+
+        .activity-dropdown-status {
+            padding: 8px 14px;
+            font-size: 0.78rem;
+            color: #64748b;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .activity-options {
+            max-height: 260px;
+            overflow-y: auto;
+            list-style: none;
+            margin: 0;
+            padding: 6px;
+        }
+
+        .activity-option {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            color: var(--primary-dark);
+            cursor: pointer;
+            display: block;
+            line-height: 1.4;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+
+        .activity-option:hover,
+        .activity-option.is-active {
+            background: rgba(25, 95, 211, 0.09);
+            color: var(--primary-blue);
+        }
+
+        .activity-option.is-selected {
+            background: rgba(25, 95, 211, 0.14);
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .activity-option mark {
+            background: #fef08a;
+            color: inherit;
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        .activity-empty {
+            padding: 16px 14px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
         .form-hint {
             font-size: 0.8rem;
             color: #64748b;
@@ -566,7 +698,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="actividad_economica">
+                            <label for="actividad_economica" id="actividad_economica_label">
                                 Actividad Económica <span class="required">*</span>
                             </label>
                             <select id="actividad_economica" name="actividad_economica" class="form-control" required>
@@ -577,6 +709,43 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <div class="activity-combobox" id="actividad_economica_combobox" style="display: none;">
+                                <div class="activity-search-wrapper">
+                                    <input type="text"
+                                        id="actividad_economica_search"
+                                        class="form-control activity-search-input"
+                                        placeholder="Busque por código o nombre de la actividad económica..."
+                                        autocomplete="off"
+                                        role="combobox"
+                                        aria-autocomplete="list"
+                                        aria-expanded="false"
+                                        aria-controls="actividad_economica_listbox">
+                                    <button type="button"
+                                        class="activity-search-clear"
+                                        id="actividad_economica_clear"
+                                        aria-label="Limpiar actividad económica"
+                                        title="Limpiar selección">&times;</button>
+                                    <button type="button"
+                                        class="activity-search-toggle"
+                                        id="actividad_economica_toggle"
+                                        aria-label="Mostrar lista de actividades económicas"
+                                        tabindex="-1">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="activity-dropdown" id="actividad_economica_dropdown">
+                                    <div class="activity-dropdown-status" id="actividad_economica_status"></div>
+                                    <ul class="activity-options" id="actividad_economica_listbox" role="listbox"></ul>
+                                </div>
+                            </div>
+                            <div class="form-hint">
+                                Escriba el código o palabras clave para filtrar y seleccione una opción de la lista.
+                            </div>
+                            <div class="error-message" id="actividad_economica_error">
+                                Seleccione una actividad económica válida de la lista.
+                            </div>
                         </div>
                     </div>
 
@@ -1006,6 +1175,373 @@
             tipoSelect.addEventListener('change', toggleApoderado);
             toggleApoderado();
         }
+    </script>
+
+    <script>
+        (function () {
+            const select = document.getElementById('actividad_economica');
+            const label = document.getElementById('actividad_economica_label');
+            const combobox = document.getElementById('actividad_economica_combobox');
+            const searchInput = document.getElementById('actividad_economica_search');
+            const clearBtn = document.getElementById('actividad_economica_clear');
+            const toggleBtn = document.getElementById('actividad_economica_toggle');
+            const dropdown = document.getElementById('actividad_economica_dropdown');
+            const statusEl = document.getElementById('actividad_economica_status');
+            const listbox = document.getElementById('actividad_economica_listbox');
+            const errorEl = document.getElementById('actividad_economica_error');
+
+            if (!select || !combobox || !searchInput || !dropdown || !listbox) {
+                return;
+            }
+
+            const normalizeText = function (value) {
+                return value
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+            };
+
+            const activities = Array.from(select.options)
+                .filter(function (option) {
+                    return option.value !== '';
+                })
+                .map(function (option) {
+                    return {
+                        value: option.value,
+                        normalized: normalizeText(option.value)
+                    };
+                });
+
+            let filteredActivities = activities.slice();
+            let activeIndex = -1;
+            let isOpen = false;
+
+            select.classList.add('activity-select-hidden');
+            select.removeAttribute('required');
+            select.tabIndex = -1;
+            combobox.style.display = 'block';
+            if (label) {
+                label.setAttribute('for', 'actividad_economica_search');
+            }
+            searchInput.required = true;
+
+            function buildHighlightedFragment(text, terms) {
+                const fragment = document.createDocumentFragment();
+                if (!terms.length) {
+                    fragment.appendChild(document.createTextNode(text));
+                    return fragment;
+                }
+
+                const chars = Array.from(text);
+                const normChars = chars.map(function (ch) {
+                    return normalizeText(ch);
+                });
+                const normText = normChars.join('');
+                const offsets = [];
+                for (let i = 0; i < chars.length; i++) {
+                    for (let j = 0; j < normChars[i].length; j++) {
+                        offsets.push(i);
+                    }
+                }
+
+                const ranges = [];
+                terms.forEach(function (term) {
+                    if (!term) return;
+                    let idx = normText.indexOf(term);
+                    while (idx !== -1) {
+                        const startChar = offsets[idx];
+                        const endChar = offsets[idx + term.length - 1] + 1;
+                        ranges.push([startChar, endChar]);
+                        idx = normText.indexOf(term, idx + term.length);
+                    }
+                });
+
+                if (!ranges.length) {
+                    fragment.appendChild(document.createTextNode(text));
+                    return fragment;
+                }
+
+                ranges.sort(function (a, b) {
+                    return a[0] - b[0];
+                });
+
+                const merged = [ranges[0]];
+                for (let i = 1; i < ranges.length; i++) {
+                    const prev = merged[merged.length - 1];
+                    if (ranges[i][0] <= prev[1]) {
+                        prev[1] = Math.max(prev[1], ranges[i][1]);
+                    } else {
+                        merged.push(ranges[i]);
+                    }
+                }
+
+                let cursor = 0;
+                merged.forEach(function (range) {
+                    const start = range[0];
+                    const end = range[1];
+                    if (start > cursor) {
+                        fragment.appendChild(document.createTextNode(chars.slice(cursor, start).join('')));
+                    }
+                    const mark = document.createElement('mark');
+                    mark.textContent = chars.slice(start, end).join('');
+                    fragment.appendChild(mark);
+                    cursor = end;
+                });
+
+                if (cursor < chars.length) {
+                    fragment.appendChild(document.createTextNode(chars.slice(cursor).join('')));
+                }
+
+                return fragment;
+            }
+
+            function updateClearButton() {
+                if (clearBtn) {
+                    clearBtn.style.display = searchInput.value.length > 0 ? 'flex' : 'none';
+                }
+            }
+
+            function updateActiveItem() {
+                const buttons = listbox.querySelectorAll('.activity-option');
+                buttons.forEach(function (btn, index) {
+                    const isActive = index === activeIndex;
+                    btn.classList.toggle('is-active', isActive);
+                    if (isActive) {
+                        btn.scrollIntoView({ block: 'nearest' });
+                    }
+                });
+            }
+
+            function renderOptions(query) {
+                const trimmed = query.trim();
+                const terms = trimmed ? normalizeText(trimmed).split(/\s+/).filter(Boolean) : [];
+
+                filteredActivities = terms.length
+                    ? activities.filter(function (item) {
+                        return terms.every(function (term) {
+                            return item.normalized.includes(term);
+                        });
+                    })
+                    : activities.slice();
+
+                listbox.innerHTML = '';
+
+                if (terms.length === 0) {
+                    statusEl.textContent = activities.length + ' actividades económicas disponibles';
+                } else if (filteredActivities.length === 0) {
+                    statusEl.textContent = 'Sin resultados para "' + trimmed + '"';
+                } else {
+                    statusEl.textContent = 'Mostrando ' + filteredActivities.length + ' de ' + activities.length + ' actividades';
+                }
+
+                if (filteredActivities.length === 0) {
+                    const emptyItem = document.createElement('li');
+                    emptyItem.className = 'activity-empty';
+                    emptyItem.textContent = 'No se encontraron actividades económicas con ese criterio.';
+                    listbox.appendChild(emptyItem);
+                    activeIndex = -1;
+                    return;
+                }
+
+                const fragment = document.createDocumentFragment();
+                filteredActivities.forEach(function (item, index) {
+                    const li = document.createElement('li');
+                    li.setAttribute('role', 'presentation');
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'activity-option';
+                    btn.setAttribute('role', 'option');
+                    btn.dataset.value = item.value;
+
+                    const isSelected = select.value === item.value;
+                    if (isSelected) {
+                        btn.classList.add('is-selected');
+                        btn.setAttribute('aria-selected', 'true');
+                    } else {
+                        btn.setAttribute('aria-selected', 'false');
+                    }
+
+                    btn.appendChild(buildHighlightedFragment(item.value, terms));
+                    btn.addEventListener('click', function () {
+                        selectActivity(item.value);
+                    });
+
+                    li.appendChild(btn);
+                    fragment.appendChild(li);
+
+                    if (isSelected && terms.length === 0) {
+                        activeIndex = index;
+                    }
+                });
+
+                listbox.appendChild(fragment);
+
+                if (terms.length > 0) {
+                    activeIndex = 0;
+                }
+                updateActiveItem();
+            }
+
+            function openDropdown(showAllIfSelected) {
+                const query = showAllIfSelected && select.value && searchInput.value === select.value
+                    ? ''
+                    : searchInput.value;
+                activeIndex = -1;
+                renderOptions(query);
+                dropdown.classList.add('open');
+                searchInput.setAttribute('aria-expanded', 'true');
+                isOpen = true;
+            }
+
+            function closeDropdown() {
+                dropdown.classList.remove('open');
+                searchInput.setAttribute('aria-expanded', 'false');
+                isOpen = false;
+            }
+
+            function selectActivity(value) {
+                select.value = value;
+                searchInput.value = value;
+                searchInput.setCustomValidity('');
+                searchInput.classList.remove('is-invalid');
+                searchInput.classList.add('is-valid');
+                if (errorEl) {
+                    errorEl.classList.remove('show');
+                }
+                updateClearButton();
+                closeDropdown();
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            function syncSelectionFromInput() {
+                const raw = searchInput.value;
+                const trimmed = raw.trim();
+
+                if (!trimmed) {
+                    select.value = '';
+                    searchInput.setCustomValidity('');
+                    searchInput.classList.remove('is-valid', 'is-invalid');
+                    if (errorEl) {
+                        errorEl.classList.remove('show');
+                    }
+                    return;
+                }
+
+                const normalizedQuery = normalizeText(trimmed);
+                const exactMatch = activities.find(function (item) {
+                    return item.value === trimmed || item.normalized === normalizedQuery;
+                });
+
+                if (exactMatch) {
+                    select.value = exactMatch.value;
+                    searchInput.setCustomValidity('');
+                    searchInput.classList.remove('is-invalid');
+                    searchInput.classList.add('is-valid');
+                    if (errorEl) {
+                        errorEl.classList.remove('show');
+                    }
+                } else {
+                    select.value = '';
+                    searchInput.setCustomValidity('Seleccione una actividad económica válida de la lista.');
+                    searchInput.classList.remove('is-valid');
+                }
+            }
+
+            if (select.value) {
+                searchInput.value = select.value;
+                searchInput.classList.add('is-valid');
+            }
+            updateClearButton();
+
+            searchInput.addEventListener('focus', function () {
+                openDropdown(true);
+            });
+
+            searchInput.addEventListener('input', function () {
+                updateClearButton();
+                syncSelectionFromInput();
+                if (errorEl) {
+                    errorEl.classList.remove('show');
+                }
+                searchInput.classList.remove('is-invalid');
+                openDropdown(false);
+            });
+
+            searchInput.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (!isOpen) {
+                        openDropdown(true);
+                        return;
+                    }
+                    if (filteredActivities.length > 0) {
+                        activeIndex = activeIndex < filteredActivities.length - 1 ? activeIndex + 1 : 0;
+                        updateActiveItem();
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (!isOpen) {
+                        openDropdown(true);
+                        return;
+                    }
+                    if (filteredActivities.length > 0) {
+                        activeIndex = activeIndex > 0 ? activeIndex - 1 : filteredActivities.length - 1;
+                        updateActiveItem();
+                    }
+                } else if (e.key === 'Enter') {
+                    if (isOpen && activeIndex >= 0 && filteredActivities[activeIndex]) {
+                        e.preventDefault();
+                        selectActivity(filteredActivities[activeIndex].value);
+                    } else if (!isOpen && select.value === '' && searchInput.value.trim() !== '') {
+                        e.preventDefault();
+                        openDropdown(false);
+                    }
+                } else if (e.key === 'Escape') {
+                    closeDropdown();
+                }
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    syncSelectionFromInput();
+                    updateClearButton();
+                    openDropdown(false);
+                    searchInput.focus();
+                });
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    if (isOpen) {
+                        closeDropdown();
+                    } else {
+                        searchInput.focus();
+                        openDropdown(true);
+                    }
+                });
+            }
+
+            combobox.addEventListener('focusout', function (e) {
+                if (!combobox.contains(e.relatedTarget)) {
+                    closeDropdown();
+                    syncSelectionFromInput();
+                    if (searchInput.value.trim() !== '' && select.value === '') {
+                        searchInput.classList.add('is-invalid');
+                        if (errorEl) {
+                            errorEl.classList.add('show');
+                        }
+                    }
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!combobox.contains(e.target)) {
+                    closeDropdown();
+                }
+            });
+        })();
     </script>
 
 </body>

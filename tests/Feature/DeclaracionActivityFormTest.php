@@ -17,6 +17,15 @@ class DeclaracionActivityFormTest extends TestCase
             ->assertSee('01111 - Cultivo de cereales excepto arroz y para forrajes');
     }
 
+    public function test_form_includes_searchable_activity_combobox(): void
+    {
+        $this->get(route('declaracion.create'))
+            ->assertOk()
+            ->assertSee('id="actividad_economica_search"', false)
+            ->assertSee('id="actividad_economica_listbox"', false)
+            ->assertSee('id="actividad_economica_clear"', false);
+    }
+
     public function test_form_explains_browser_validation_and_accepts_dropped_files(): void
     {
         $this->get(route('declaracion.create'))
