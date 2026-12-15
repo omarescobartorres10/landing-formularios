@@ -16,7 +16,7 @@ class StoreDeclaracionRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'nombre_contribuyente'        => 'required|string|max:255',
+            'nombre_contribuyente'        => 'nullable|string|max:255',
             'direccion_establecimiento'   => 'required|string|max:255',
             'razon_social'                => 'required|string|min:5|max:200',
             'nombre_comercial'            => ['required', 'string', 'max:150', 'regex:/^[\pL\pN ]+$/u', 'different:razon_social'],
@@ -48,13 +48,12 @@ class StoreDeclaracionRequest extends FormRequest
     {
         return [
             'nit_dui.regex'                         => 'El formato del NIT (0000-000000-000-0) o DUI (00000000-0) es inválido.',
-            'nombre_contribuyente.required'          => 'El nombre del contribuyente es obligatorio.',
             'direccion_establecimiento.required'     => 'La dirección del establecimiento es obligatoria.',
-            'razon_social.required'                  => 'La razón social es obligatoria.',
-            'razon_social.min'                       => 'La razón social debe tener al menos 5 caracteres.',
+            'razon_social.required'                  => 'El nombre del contribuyente o razón social es obligatorio.',
+            'razon_social.min'                       => 'El nombre del contribuyente o razón social debe tener al menos 5 caracteres.',
             'nombre_comercial.required'              => 'El nombre comercial es obligatorio.',
             'nombre_comercial.regex'                 => 'El nombre comercial solo puede contener letras, números y espacios.',
-            'nombre_comercial.different'             => 'El nombre comercial debe ser diferente a la razón social.',
+            'nombre_comercial.different'             => 'El nombre comercial debe ser diferente al nombre del contribuyente o razón social.',
             'actividad_economica.required'           => 'Debe seleccionar una actividad económica.',
             'actividad_economica.in'                 => 'Seleccione una actividad económica válida del listado.',
             'tipo_contribuyente.required'             => 'Debe seleccionar el tipo de contribuyente.',

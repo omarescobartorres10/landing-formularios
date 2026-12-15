@@ -281,7 +281,7 @@ class SeguimientoController extends Controller
         }
 
         $request->validate([
-            'nombre_contribuyente' => 'required|string|max:255',
+            'nombre_contribuyente' => 'nullable|string|max:255',
             'direccion_establecimiento' => 'required|string|max:500',
             'razon_social' => 'required|string|min:5|max:200',
             'nombre_comercial' => 'nullable|string|max:150',
@@ -309,7 +309,7 @@ class SeguimientoController extends Controller
             $camposModificados = [
                 'nombre_contribuyente' => 'Nombre del Contribuyente',
                 'direccion_establecimiento' => 'Dirección del Establecimiento',
-                'razon_social' => 'Razón Social',
+                'razon_social' => 'Nombre del contribuyente/razón social de la empresa',
                 'nombre_comercial' => 'Nombre Comercial',
                 'nit_dui' => 'NIT/DUI',
                 'nrc' => 'NRC',
@@ -321,6 +321,13 @@ class SeguimientoController extends Controller
             ];
 
             foreach ($camposModificados as $campo => $etiqueta) {
+                if ($campo === 'nombre_contribuyente' && !$request->filled('nombre_contribuyente')) {
+                    if (blank($declaracion->nombre_contribuyente) || $declaracion->nombre_contribuyente === ($valoresAnteriores['razon_social'] ?? null)) {
+                        $declaracion->nombre_contribuyente = $request->razon_social;
+                    }
+                    continue;
+                }
+
                 $declaracion->$campo = $request->$campo;
             }
 

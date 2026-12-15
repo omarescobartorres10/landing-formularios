@@ -25,6 +25,8 @@ class DeclaracionSubmissionTest extends TestCase
         $response->assertSee('nit_dui'); 
         $response->assertSee('Persona natural');
         $response->assertSee('Persona jurídica');
+        $response->assertSee('Nombre del contribuyente/razón social de la empresa');
+        $response->assertDontSee('name="nombre_contribuyente"', false);
         $response->assertSeeInOrder(['Nombre Comercial de la Empresa', 'Actividad Económica']);
         $response->assertSee('01111 - Cultivo de cereales excepto arroz y para forrajes');
     }
@@ -35,12 +37,13 @@ class DeclaracionSubmissionTest extends TestCase
         $response = $this->post(route('declaracion.store'), []);
 
         $response->assertSessionHasErrors([
-            'nombre_contribuyente',
+            'razon_social',
             'nombre_comercial',
             'tipo_contribuyente',
             'nit_dui',
             'archivo_pdf'
         ]);
+        $response->assertSessionDoesntHaveErrors(['nombre_contribuyente']);
     }
 
     /** @test */
@@ -71,7 +74,7 @@ class DeclaracionSubmissionTest extends TestCase
         $file = UploadedFile::fake()->create('documento.txt', 100); // Not PDF
 
         $response = $this->post(route('declaracion.store'), [
-             'nombre_contribuyente' => 'Juan Perez',
+             'razon_social' => 'Juan Perez',
              'archivo_pdf' => $file,
              'municipio_residencia_fiscal' => 'Zacatecoluca', // Valid
              'anio' => 2025,
@@ -94,8 +97,7 @@ class DeclaracionSubmissionTest extends TestCase
         $data = [
             'municipio_residencia_fiscal' => 'Zacatecoluca',
             'distrito_fiscal' => 'Zacatecoluca',
-            'nombre_contribuyente' => 'Empresa Ficticia SA de CV',
-            'razon_social' => 'Empresa Ficticia',
+            'razon_social' => 'Empresa Ficticia SA de CV',
             'nombre_comercial' => 'Cafetería 24',
             'actividad_economica' => '01111 - Cultivo de cereales excepto arroz y para forrajes',
             'tipo_contribuyente' => 'persona_juridica',
@@ -105,6 +107,7 @@ class DeclaracionSubmissionTest extends TestCase
             'anio' => 2025,
             'monto_activo' => 50000.00,
             'correo' => 'contacto@ficticia.com',
+            'correo_confirmation' => 'contacto@ficticia.com',
             'archivo_pdf' => $file,
             'tipo_solicitante' => 'propietario',
         ];
@@ -129,6 +132,7 @@ class DeclaracionSubmissionTest extends TestCase
         // Verify Database
         $this->assertDatabaseHas('declaraciones', [
             'nombre_contribuyente' => 'Empresa Ficticia SA de CV',
+            'razon_social' => 'Empresa Ficticia SA de CV',
             'tipo_contribuyente' => 'persona_juridica',
             'actividad_economica' => '01111 - Cultivo de cereales excepto arroz y para forrajes',
             'correo' => 'contacto@ficticia.com',

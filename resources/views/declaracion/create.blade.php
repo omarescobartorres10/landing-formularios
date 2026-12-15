@@ -592,14 +592,6 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="nombre_contribuyente">
-                                Nombre del Contribuyente <span class="required">*</span>
-                            </label>
-                            <input type="text" id="nombre_contribuyente" name="nombre_contribuyente" class="form-control"
-                                placeholder="Ingrese el nombre completo" value="{{ old('nombre_contribuyente') }}" required>
-                        </div>
-
-                        <div class="form-group">
                             <label for="tipo_representante">
                                 Identificación de persona jurídica
                             </label>
@@ -670,14 +662,14 @@
 
                         <div class="form-group">
                             <label for="razon_social">
-                                Razón Social de la Empresa <span class="required">*</span>
+                                Nombre del contribuyente/razón social de la empresa <span class="required">*</span>
                             </label>
                             <input type="text" id="razon_social" name="razon_social" class="form-control"
-                                placeholder="Ingrese la razón social legal registrada" 
+                                placeholder="Ingrese el nombre del contribuyente o razón social de la empresa" 
                                 value="{{ old('razon_social') }}" 
                                 minlength="5" maxlength="200" required>
                             <div class="form-hint">
-                                Nombre legal registrado en el Ministerio de Hacienda
+                                Nombre completo del contribuyente o razón social registrada en el Ministerio de Hacienda
                             </div>
                         </div>
 
@@ -1090,7 +1082,7 @@
             if (nombreComercial && razonSocial && nombreComercial === razonSocial) {
                 nombreComercialInput.classList.add('is-invalid');
                 nombreComercialInput.classList.remove('is-valid');
-                nombreComercialError.textContent = 'El nombre comercial no puede ser igual a la razón social.';
+                nombreComercialError.textContent = 'El nombre comercial no puede ser igual al nombre del contribuyente o razón social.';
                 nombreComercialError.classList.add('show');
                 return false;
             } else {

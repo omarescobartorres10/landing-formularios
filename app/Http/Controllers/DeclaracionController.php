@@ -68,9 +68,13 @@ class DeclaracionController extends Controller
                 $sequence = $lastDeclaracion ? ($lastDeclaracion->id + 1) : 1;
                 $codigoSeguimiento = sprintf('DECL-%s-%05d', $year, $sequence);
 
+                $nombreContribuyente = $request->filled('nombre_contribuyente')
+                    ? $request->nombre_contribuyente
+                    : $request->razon_social;
+
                 return Declaracion::create([
                     'codigo_seguimiento'   => $codigoSeguimiento,
-                    'nombre_contribuyente' => $request->nombre_contribuyente,
+                    'nombre_contribuyente' => $nombreContribuyente,
                     'direccion_establecimiento' => $request->direccion_establecimiento,
                     'razon_social'         => $request->razon_social,
                     'nombre_comercial'     => $request->nombre_comercial,

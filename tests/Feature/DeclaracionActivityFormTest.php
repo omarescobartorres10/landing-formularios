@@ -13,7 +13,9 @@ class DeclaracionActivityFormTest extends TestCase
     {
         $this->get(route('declaracion.create'))
             ->assertOk()
-            ->assertSeeInOrder(['Nombre Comercial de la Empresa', 'Actividad Económica'])
+            ->assertSee('Nombre del contribuyente/razón social de la empresa')
+            ->assertDontSee('name="nombre_contribuyente"', false)
+            ->assertSeeInOrder(['Nombre del contribuyente/razón social de la empresa', 'Nombre Comercial de la Empresa', 'Actividad Económica'])
             ->assertSee('01111 - Cultivo de cereales excepto arroz y para forrajes');
     }
 
@@ -46,7 +48,6 @@ class DeclaracionActivityFormTest extends TestCase
         $response = $this->followingRedirects()
             ->from(route('declaracion.create'))
             ->post(route('declaracion.store'), [
-                'nombre_contribuyente' => 'Empresa de Prueba',
                 'direccion_establecimiento' => 'Calle Principal 123',
                 'razon_social' => 'Empresa de Prueba SA',
                 'nombre_comercial' => 'Empresa Prueba',
@@ -75,5 +76,37 @@ class DeclaracionActivityFormTest extends TestCase
                     && ($context['exception'] ?? null) instanceof \RuntimeException
                     && $context['exception']->getMessage() === 'Database unavailable';
             });
+    }
+
+    public function test_empty_submission_requires_unified_razon_social_and_not_nombre_contribuyente(): void
+    {
+        $response = $this->post(route('declaracion.store'), []);
+
+        $response->assertSessionHasErrors(['razon_social', 'nombre_comercial', 'actividad_economica'])
+            ->assertSessionDoesntHaveErrors(['nombre_contribuyente']);
+    }
+
+    public function test_correction_edit_view_uses_unified_label_and_preserves_legacy_fallback(): void
+    {
+        $legacyDeclaracion = new \App\Models\Declaracion([
+            'codigo_seguimiento' => 'DECL-2026-99999',
+            'nombre_contribuyente' => 'Juan Perez Legacy',
+            'razon_social' => '',
+            'direccion_establecimiento' => 'Calle Central 1',
+            'nit_dui' => '0614-241287-102-5',
+            'municipio_residencia_fiscal' => 'Zacatecoluca',
+            'anio' => 2026,
+            'monto_activo' => 1000,
+            'correo' => 'juan@example.com',
+            'estado' => 'observado',
+        ]);
+
+        $html = $this->withViewErrors([])
+            ->view('seguimiento.editar', ['declaracion' => $legacyDeclaracion])
+            ->__toString();
+
+        $this->assertStringContainsString('Nombre del contribuyente/razón social de la empresa', $html);
+        $this->assertStringNotContainsString('name="nombre_contribuyente"', $html);
+        $this->assertStringContainsString('value="Juan Perez Legacy"', $html);
     }
 }

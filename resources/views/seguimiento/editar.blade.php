@@ -200,13 +200,7 @@
 
                 {{-- DATOS PERSONALES --}}
                 <div class="form-section">
-                    <h2 class="form-section-title">Datos Personales</h2>
-
-                    <div class="form-group">
-                        <label for="nombre_contribuyente">Nombre del Contribuyente <span class="required">*</span></label>
-                        <input type="text" id="nombre_contribuyente" name="nombre_contribuyente" class="form-control"
-                            value="{{ old('nombre_contribuyente', $declaracion->nombre_contribuyente) }}" required>
-                    </div>
+                    <h2 class="form-section-title">Datos del Establecimiento</h2>
 
                     <div class="form-group">
                         <label for="direccion_establecimiento">Dirección del Establecimiento <span class="required">*</span></label>
@@ -220,9 +214,9 @@
                     <h2 class="form-section-title">Datos Empresariales</h2>
 
                     <div class="form-group">
-                        <label for="razon_social">Razón Social de la Empresa <span class="required">*</span></label>
+                        <label for="razon_social">Nombre del contribuyente/razón social de la empresa <span class="required">*</span></label>
                         <input type="text" id="razon_social" name="razon_social" class="form-control"
-                            value="{{ old('razon_social', $declaracion->razon_social) }}" required>
+                            value="{{ old('razon_social', $declaracion->razon_social ?: $declaracion->nombre_contribuyente) }}" required>
                     </div>
 
                     <div class="form-group">
