@@ -18,6 +18,8 @@ class Declaracion extends Model
         'direccion_establecimiento',
         'razon_social',
         'nombre_comercial',
+        'actividad_economica',
+        'tipo_contribuyente',
         'nit_dui',
         'nrc',
         'distrito_fiscal',

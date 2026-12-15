@@ -420,7 +420,8 @@ class AdminController extends Controller
                 foreach ($declaraciones as $d) {
                     $appendRow([
                         $d->id, $d->codigo_seguimiento, $d->nombre_contribuyente,
-                        $d->razon_social, $d->nit_dui, $d->nrc,
+                        $d->razon_social, $d->nombre_comercial, $d->actividad_economica,
+                        $d->nit_dui, $d->nrc,
                         $d->municipio_residencia_fiscal, $d->anio, $d->monto_activo,
                         $d->estado, $d->created_at->format('d/m/Y H:i'),
                     ]);
@@ -432,11 +433,11 @@ class AdminController extends Controller
             'declaraciones_' . date('Y-m-d_H-i-s') . '.xlsx',
             'Reporte de declaraciones municipales',
             [
-                'ID', 'Código', 'Contribuyente', 'Razón Social', 'NIT/DUI', 'NRC',
+                'ID', 'Código', 'Contribuyente', 'Razón Social', 'Nombre Comercial', 'Actividad Económica', 'NIT/DUI', 'NRC',
                 'Municipio', 'Año', 'Monto', 'Estado', 'Fecha',
             ],
             $writeRows,
-            [9]
+            [11]
         );
     }
 }

@@ -106,7 +106,7 @@ El `.env` local incluido usa `MAIL_MAILER=log`, que guarda los mensajes en los l
 
 ### Instalación automatizada opcional
 
-También existe `composer run setup`. El script instala dependencias, crea `.env` si falta, genera la clave, ejecuta `php artisan migrate --force` e instala/compila el frontend. La base de datos debe existir y la conexión debe estar configurada antes de ejecutarlo; el script no ejecuta los seeders ni inicia el servidor. Para crear el usuario administrador, ejecutá `php artisan db:seed` después de configurar las credenciales en `.env`.
+También existe `composer run setup`. El script instala dependencias, crea `.env` si falta, genera la clave, ejecuta `php artisan migrate --force` e instala/compila el frontend. La base de datos debe existir y la conexión debe estar configurada antes de ejecutarlo; el script no ejecuta los seeders ni inicia el servidor. Para crear el usuario administrador, ejecutá `php artisan db:seed` después de configurar las credenciales en `.env`. 
 
 ---
 

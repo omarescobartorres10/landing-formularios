@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Services\ActividadEconomicaCatalog;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreDeclaracionRequest extends FormRequest
 {
@@ -18,6 +20,8 @@ class StoreDeclaracionRequest extends FormRequest
             'direccion_establecimiento'   => 'required|string|max:255',
             'razon_social'                => 'required|string|min:5|max:200',
             'nombre_comercial'            => ['required', 'string', 'max:150', 'regex:/^[\pL\pN ]+$/u', 'different:razon_social'],
+            'actividad_economica'         => ['required', 'string', 'max:255', Rule::in(app(ActividadEconomicaCatalog::class)->all())],
+            'tipo_contribuyente'          => 'required|in:persona_natural,persona_juridica',
             'nit_dui'                     => ['required', 'string', 'regex:/^(\d{4}-\d{6}-\d{3}-\d{1})|(\d{8}-\d{1})$/'],
             'nrc'                         => 'nullable|string|max:50',
             'distrito_fiscal'             => 'required|string',
@@ -51,6 +55,10 @@ class StoreDeclaracionRequest extends FormRequest
             'nombre_comercial.required'              => 'El nombre comercial es obligatorio.',
             'nombre_comercial.regex'                 => 'El nombre comercial solo puede contener letras, números y espacios.',
             'nombre_comercial.different'             => 'El nombre comercial debe ser diferente a la razón social.',
+            'actividad_economica.required'           => 'Debe seleccionar una actividad económica.',
+            'actividad_economica.in'                 => 'Seleccione una actividad económica válida del listado.',
+            'tipo_contribuyente.required'             => 'Debe seleccionar el tipo de contribuyente.',
+            'tipo_contribuyente.in'                   => 'Seleccione un tipo de contribuyente válido.',
             'municipio_residencia_fiscal.required'   => 'Debe seleccionar un municipio.',
             'municipio_residencia_fiscal.in'         => 'Seleccione un municipio válido.',
             'anio.required'                          => 'El año es obligatorio.',

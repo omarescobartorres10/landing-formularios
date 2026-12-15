@@ -1142,6 +1142,10 @@
                     <div class="detail-value">${data.nombre_comercial || '-'}</div>
                 </div>
                 <div class="detail-item">
+                    <div class="detail-label">Actividad Económica</div>
+                    <div class="detail-value">${data.actividad_economica || '-'}</div>
+                </div>
+                <div class="detail-item">
                     <div class="detail-label">NIT/DUI</div>
                     <div class="detail-value">${data.nit_dui}</div>
                 </div>

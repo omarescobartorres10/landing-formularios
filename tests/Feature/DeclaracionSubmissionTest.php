@@ -23,6 +23,10 @@ class DeclaracionSubmissionTest extends TestCase
         $response->assertStatus(200);
         // We verify some specific text to ensure it's the right page
         $response->assertSee('nit_dui'); 
+        $response->assertSee('Persona natural');
+        $response->assertSee('Persona jurídica');
+        $response->assertSeeInOrder(['Nombre Comercial de la Empresa', 'Actividad Económica']);
+        $response->assertSee('01111 - Cultivo de cereales excepto arroz y para forrajes');
     }
 
     /** @test */
@@ -33,9 +37,20 @@ class DeclaracionSubmissionTest extends TestCase
         $response->assertSessionHasErrors([
             'nombre_contribuyente',
             'nombre_comercial',
+            'tipo_contribuyente',
             'nit_dui',
             'archivo_pdf'
         ]);
+    }
+
+    /** @test */
+    public function tipo_contribuyente_solo_acepta_persona_natural_o_juridica()
+    {
+        $response = $this->post(route('declaracion.store'), [
+            'tipo_contribuyente' => 'otra_categoria',
+        ]);
+
+        $response->assertSessionHasErrors(['tipo_contribuyente']);
     }
 
     /** @test */
@@ -82,6 +97,8 @@ class DeclaracionSubmissionTest extends TestCase
             'nombre_contribuyente' => 'Empresa Ficticia SA de CV',
             'razon_social' => 'Empresa Ficticia',
             'nombre_comercial' => 'Cafetería 24',
+            'actividad_economica' => '01111 - Cultivo de cereales excepto arroz y para forrajes',
+            'tipo_contribuyente' => 'persona_juridica',
             'direccion_establecimiento' => 'Calle Falsa 123',
             'nit_dui' => '0614-241287-102-5', // Matches regex (\d{4}-\d{6}-\d{3}-\d{1})
             'nrc' => '123456-7',
@@ -112,6 +129,8 @@ class DeclaracionSubmissionTest extends TestCase
         // Verify Database
         $this->assertDatabaseHas('declaraciones', [
             'nombre_contribuyente' => 'Empresa Ficticia SA de CV',
+            'tipo_contribuyente' => 'persona_juridica',
+            'actividad_economica' => '01111 - Cultivo de cereales excepto arroz y para forrajes',
             'correo' => 'contacto@ficticia.com',
             'estado' => 'Pendiente', // Default
         ]);

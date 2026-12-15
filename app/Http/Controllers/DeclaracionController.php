@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Declaracion;
 use App\Mail\DeclaracionRecibida;
 use App\Http\Requests\StoreDeclaracionRequest;
+use App\Services\ActividadEconomicaCatalog;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -12,9 +13,11 @@ use Illuminate\Support\Str;
 
 class DeclaracionController extends Controller
 {
-    public function create()
+    public function create(ActividadEconomicaCatalog $catalog)
     {
-        return view('declaracion.create');
+        return view('declaracion.create', [
+            'actividadesEconomicas' => $catalog->all(),
+        ]);
     }
 
     public function success(string $token)
@@ -71,6 +74,8 @@ class DeclaracionController extends Controller
                     'direccion_establecimiento' => $request->direccion_establecimiento,
                     'razon_social'         => $request->razon_social,
                     'nombre_comercial'     => $request->nombre_comercial,
+                    'actividad_economica'  => $request->actividad_economica,
+                    'tipo_contribuyente'   => $request->tipo_contribuyente,
                     'nit_dui'              => $request->nit_dui,
                     'nrc'                  => $request->nrc,
                     'distrito_fiscal'      => $request->distrito_fiscal,
@@ -105,7 +110,9 @@ class DeclaracionController extends Controller
             return redirect()->route('declaracion.success', ['token' => $confirmationToken]);
 
         } catch (\Exception $e) {
-            Log::error("Error crítico guardando declaración: " . $e->getMessage());
+            Log::error('Error crítico guardando declaración.', [
+                'exception' => $e,
+            ]);
             return back()->withInput()->with('error',
                 'Ocurrió un error interno al procesar su declaración. Por favor inténtelo nuevamente o contacte al administrador.'
             );

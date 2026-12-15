@@ -441,6 +441,14 @@
                     </div>
                 @endif
 
+                @if(session('error'))
+                    <div class="alert alert-error" role="alert">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                <div id="client-validation-alert" class="alert alert-error" role="alert" aria-live="polite" style="display: none;"></div>
+
                 <form method="POST" action="{{ route('declaracion.store') }}" enctype="multipart/form-data"
                     id="declaracionForm">
                     @csrf
@@ -518,6 +526,17 @@
                     {{-- SECCIÓN: DATOS EMPRESARIALES --}}
                     <div class="form-section">
                         <div class="form-group">
+                            <label for="tipo_contribuyente">
+                                Tipo de contribuyente <span class="required">*</span>
+                            </label>
+                            <select id="tipo_contribuyente" name="tipo_contribuyente" class="form-control" required>
+                                <option value="">Seleccione el tipo de contribuyente</option>
+                                <option value="persona_natural" {{ old('tipo_contribuyente') == 'persona_natural' ? 'selected' : '' }}>Persona natural</option>
+                                <option value="persona_juridica" {{ old('tipo_contribuyente') == 'persona_juridica' ? 'selected' : '' }}>Persona jurídica</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
                             <label for="razon_social">
                                 Razón Social de la Empresa <span class="required">*</span>
                             </label>
@@ -544,6 +563,20 @@
                             <div class="error-message" id="nombre_comercial_error">
                                 El nombre comercial solo puede contener letras, números y espacios.
                             </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="actividad_economica">
+                                Actividad Económica <span class="required">*</span>
+                            </label>
+                            <select id="actividad_economica" name="actividad_economica" class="form-control" required>
+                                <option value="">Seleccione la actividad económica</option>
+                                @foreach ($actividadesEconomicas as $actividadEconomica)
+                                    <option value="{{ $actividadEconomica }}" {{ old('actividad_economica') === $actividadEconomica ? 'selected' : '' }}>
+                                        {{ $actividadEconomica }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
 
@@ -735,9 +768,29 @@
             this.classList.remove('dragover');
         });
 
-        fileUpload.addEventListener('drop', function () {
+        fileUpload.addEventListener('drop', function (event) {
+            event.preventDefault();
             this.classList.remove('dragover');
+
+            if (event.dataTransfer.files.length > 0) {
+                fileInput.files = event.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         });
+
+        const declarationForm = document.getElementById('declaracionForm');
+        const validationAlert = document.getElementById('client-validation-alert');
+
+        declarationForm.addEventListener('invalid', function () {
+            const invalidFields = Array.from(declarationForm.querySelectorAll(':invalid'));
+            const fieldLabels = invalidFields.map(function (field) {
+                const label = field.labels && field.labels.length > 0 ? field.labels[0].textContent : field.name;
+                return label.replace('*', '').trim();
+            });
+
+            validationAlert.textContent = 'Complete o corrija estos campos antes de enviar: ' + fieldLabels.join(', ') + '.';
+            validationAlert.style.display = 'block';
+        }, true);
     </script>
 
     <script>
@@ -920,8 +973,14 @@
             div.addEventListener('dragleave', function () {
                 this.classList.remove('dragover');
             });
-            div.addEventListener('drop', function () {
+            div.addEventListener('drop', function (event) {
+                event.preventDefault();
                 this.classList.remove('dragover');
+
+                if (event.dataTransfer.files.length > 0) {
+                    input.files = event.dataTransfer.files;
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
             });
         }
 

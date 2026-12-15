@@ -1004,6 +1004,14 @@
                     <div class="detail-value">${d.nombre_comercial || '-'}</div>
                 </div>
                 <div class="detail-item">
+                    <div class="detail-label">Actividad Económica</div>
+                    <div class="detail-value">${d.actividad_economica || '-'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Tipo de contribuyente</div>
+                    <div class="detail-value">${d.tipo_contribuyente === 'persona_natural' ? 'Persona natural' : d.tipo_contribuyente === 'persona_juridica' ? 'Persona jurídica' : '-'}</div>
+                </div>
+                <div class="detail-item">
                     <div class="detail-label">NIT / DUI</div>
                     <div class="detail-value">${d.nit_dui}</div>
                 </div>

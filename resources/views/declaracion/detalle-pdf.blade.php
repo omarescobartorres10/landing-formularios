@@ -19,6 +19,7 @@
         <tr><td class="label">Contribuyente</td><td>{{ $data['nombre_contribuyente'] }}</td></tr>
         <tr><td class="label">Razón Social</td><td>{{ $data['razon_social'] ?? '-' }}</td></tr>
         <tr><td class="label">Nombre Comercial</td><td>{{ $data['nombre_comercial'] ?? '-' }}</td></tr>
+        <tr><td class="label">Actividad Económica</td><td>{{ $data['actividad_economica'] ?? '-' }}</td></tr>
         <tr><td class="label">NIT / DUI</td><td>{{ $data['nit_dui'] }}</td></tr>
         <tr><td class="label">NRC</td><td>{{ $data['nrc'] ?? '-' }}</td></tr>
         <tr><td class="label">Municipio</td><td>{{ $data['municipio_residencia_fiscal'] ?? '-' }}</td></tr>
