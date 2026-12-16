@@ -9,6 +9,12 @@
     .report-filters .form-control { min-width: 140px; }
     .export-btn { background: #10b981; color: white; border: none; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.3s; }
     .export-btn:hover { background: #059669; }
+    .export-modal { width: min(420px, calc(100% - 32px)); box-sizing: border-box; border: 0; border-radius: 16px; padding: 24px; background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); }
+    .export-modal::backdrop { background: rgba(15, 23, 42, 0.55); }
+    .export-modal h3 { margin-bottom: 18px; }
+    .export-modal label { display: block; margin-bottom: 8px; color: var(--text-secondary); }
+    .export-modal select { width: 100%; margin-bottom: 20px; }
+    .export-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
     .stat-bar { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
     .stat-pill { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 20px; display: flex; flex-direction: column; gap: 4px; }
     .stat-pill-value { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
@@ -87,11 +93,9 @@
                 @if(request()->anyFilled(['search','estado','anio']))
                     <a href="{{ route('admin.reportes') }}" class="btn btn-outline btn-sm">Limpiar</a>
                 @endif
-
-                <a href="{{ route('admin.export', request()->query()) }}" class="export-btn">
-                    📥 Exportar Excel
-                </a>
             </form>
+
+            <button type="button" class="export-btn" id="openExportModal">📥 Descargar</button>
         </div>
 
         <div class="table-wrapper">
@@ -187,6 +191,25 @@
         </div>
         @endif
     </div>
+
+    <dialog class="export-modal" id="exportModal" aria-labelledby="exportModalTitle">
+        <form method="GET" action="{{ route('admin.export') }}">
+            <input type="hidden" name="search" value="{{ request('search') }}">
+            <input type="hidden" name="estado" value="{{ request('estado') }}">
+            <input type="hidden" name="anio" value="{{ $year }}">
+
+            <h3 id="exportModalTitle">¿En qué formato prefieres descargar?</h3>
+            <label for="exportFormat">Formato</label>
+            <select name="formato" id="exportFormat" class="form-control">
+                <option value="excel">Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+            </select>
+            <div class="export-modal-actions">
+                <button type="button" class="btn btn-outline" id="closeExportModal">Cancelar</button>
+                <button type="submit" class="export-btn">Descargar</button>
+            </div>
+        </form>
+    </dialog>
 </div>
 @endsection
 
@@ -208,6 +231,13 @@
     document.getElementById('searchInput')?.addEventListener('input', function() {
         clearTimeout(t);
         t = setTimeout(() => document.getElementById('reporteForm').submit(), 400);
+    });
+
+    const exportModal = document.getElementById('exportModal');
+    document.getElementById('openExportModal')?.addEventListener('click', () => exportModal.showModal());
+    document.getElementById('closeExportModal')?.addEventListener('click', () => exportModal.close());
+    exportModal?.addEventListener('click', event => {
+        if (event.target === exportModal) exportModal.close();
     });
 </script>
 @endpush

@@ -394,10 +394,15 @@ class AdminController extends Controller
     }
 
     /**
-     * Exportar declaraciones a Excel
+     * Exportar declaraciones a Excel o CSV
      */
     public function exportExcel(Request $request, StyledSpreadsheetExport $spreadsheet)
     {
+        $request->validate([
+            'formato' => 'sometimes|in:excel,csv',
+        ]);
+
+        $format = $request->query('formato', 'excel');
         $query = Declaracion::orderBy('created_at', 'desc');
 
         $year = $request->input('anio');
@@ -407,12 +412,35 @@ class AdminController extends Controller
             $year = (int) $year;
         }
 
+        $search = $request->query('search');
+        if (is_string($search) && $search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nombre_contribuyente', 'like', "%{$search}%")
+                    ->orWhere('razon_social', 'like', "%{$search}%")
+                    ->orWhere('nit_dui', 'like', "%{$search}%")
+                    ->orWhere('nrc', 'like', "%{$search}%")
+                    ->orWhere('codigo_seguimiento', 'like', "%{$search}%");
+            });
+        }
+
         if ($request->filled('estado')) {
             $query->where('estado', $request->estado);
         }
         $query->where('anio', $year);
-        if ($request->filled('municipio')) {
-            $query->where('municipio_residencia_fiscal', $request->municipio);
+
+        $municipio = $request->query('distrito', $request->query('municipio'));
+        if (is_string($municipio) && $municipio !== '') {
+            $query->where('municipio_residencia_fiscal', $municipio);
+        }
+
+        $dateRange = $request->query('fecha_rango');
+        if (in_array($dateRange, ['24h', '7d', '30d'], true)) {
+            $days = match ($dateRange) {
+                '24h' => 1,
+                '7d' => 7,
+                '30d' => 30,
+            };
+            $query->where('created_at', '>=', now()->subDays($days));
         }
 
         $writeRows = function (callable $appendRow) use ($query): void {
@@ -429,13 +457,39 @@ class AdminController extends Controller
             });
         };
 
+        $headings = [
+            'ID', 'Código', 'Contribuyente', 'Razón Social', 'Nombre Comercial', 'Actividad Económica', 'NIT/DUI', 'NRC',
+            'Municipio', 'Año', 'Monto', 'Estado', 'Fecha',
+        ];
+
+        if ($format === 'csv') {
+            return response()->streamDownload(function () use ($headings, $writeRows): void {
+                $output = fopen('php://output', 'wb');
+                fwrite($output, "\xEF\xBB\xBF");
+                fputcsv($output, $headings, ',', '"', '');
+
+                $writeRows(static function (array $row) use ($output): void {
+                    $safeRow = array_map(static function ($value): string {
+                        $value = (string) $value;
+
+                        return preg_match('/^[\t\r ]*[=+\-@]/', $value) === 1
+                            ? "'" . $value
+                            : $value;
+                    }, $row);
+
+                    fputcsv($output, $safeRow, ',', '"', '');
+                });
+
+                fclose($output);
+            }, 'declaraciones_' . date('Y-m-d_H-i-s') . '.csv', [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+            ]);
+        }
+
         return $spreadsheet->download(
             'declaraciones_' . date('Y-m-d_H-i-s') . '.xlsx',
             'Reporte de declaraciones municipales',
-            [
-                'ID', 'Código', 'Contribuyente', 'Razón Social', 'Nombre Comercial', 'Actividad Económica', 'NIT/DUI', 'NRC',
-                'Municipio', 'Año', 'Monto', 'Estado', 'Fecha',
-            ],
+            $headings,
             $writeRows,
             [11]
         );

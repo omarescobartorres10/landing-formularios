@@ -41,4 +41,56 @@ class AdminDeclarationExportTest extends TestCase
             @unlink($path);
         }
     }
+
+    public function test_csv_declaraciones_descarga_los_resultados_filtrados(): void
+    {
+        Declaracion::factory()->create([
+            'anio' => now()->year,
+            'nombre_contribuyente' => 'Contribuyente buscado',
+        ]);
+        Declaracion::factory()->create([
+            'anio' => now()->year,
+            'nombre_contribuyente' => 'Otro contribuyente',
+        ]);
+
+        $response = $this->actingAs(User::factory()->create())
+            ->get(route('admin.export', [
+                'anio' => now()->year,
+                'search' => 'buscado',
+                'formato' => 'csv',
+            ]));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Contribuyente buscado', $csv);
+        $this->assertStringNotContainsString('Otro contribuyente', $csv);
+    }
+
+    public function test_panel_y_reporteria_muestran_la_eleccion_de_formato_en_una_modal(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.index'))
+            ->assertOk()
+            ->assertSee('<dialog class="export-modal" id="exportModal"', false)
+            ->assertSee('id="openExportModal"', false)
+            ->assertSee('¿En qué formato prefieres descargar?')
+            ->assertSee('Excel (.xlsx)')
+            ->assertSee('CSV (.csv)')
+            ->assertSee('Descargar');
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.reportes'));
+
+        $response->assertOk()
+            ->assertSee('<dialog class="export-modal" id="exportModal"', false)
+            ->assertSee('id="openExportModal"', false)
+            ->assertSee('¿En qué formato prefieres descargar?')
+            ->assertSee('Excel (.xlsx)')
+            ->assertSee('CSV (.csv)')
+            ->assertSee('Descargar');
+    }
 }

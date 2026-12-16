@@ -66,6 +66,23 @@
         flex-wrap: wrap;
     }
 
+    .export-modal {
+        width: min(420px, calc(100% - 32px));
+        box-sizing: border-box;
+        border: 0;
+        border-radius: 16px;
+        padding: 24px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .export-modal::backdrop { background: rgba(15, 23, 42, 0.55); }
+    .export-modal h3 { margin-bottom: 18px; }
+    .export-modal label { display: block; margin-bottom: 8px; color: var(--text-secondary); }
+    .export-modal select { width: 100%; margin-bottom: 20px; }
+    .export-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
     .form-control {
         padding: 10px 14px;
         border: 2px solid var(--border-color);
@@ -655,11 +672,9 @@
                     @if(request()->anyFilled(['search', 'fecha_rango', 'estado', 'anio', 'distrito']))
                         <a href="{{ route('admin.index') }}" class="btn btn-outline btn-sm">Limpiar</a>
                     @endif
-                
-                    <a href="{{ route('admin.export', request()->query()) }}" class="btn btn-export">
-                        📊 Exportar Excel
-                    </a>
                 </form>
+
+                <button type="button" class="btn btn-export" id="openExportModal">📥 Descargar</button>
             </div>
 
             <div class="table-wrapper">
@@ -874,6 +889,27 @@
             @include('partials.modales.modal-correcciones-declaracion')
         </div>
     </div>
+
+    <dialog class="export-modal" id="exportModal" aria-labelledby="exportModalTitle">
+        <form method="GET" action="{{ route('admin.export') }}">
+            <input type="hidden" name="search" value="{{ request('search') }}">
+            <input type="hidden" name="fecha_rango" value="{{ request('fecha_rango') }}">
+            <input type="hidden" name="estado" value="{{ request('estado') }}">
+            <input type="hidden" name="distrito" value="{{ request('distrito') }}">
+            <input type="hidden" name="anio" value="{{ $year }}">
+
+            <h3 id="exportModalTitle">¿En qué formato prefieres descargar?</h3>
+            <label for="exportFormat">Formato</label>
+            <select name="formato" id="exportFormat" class="form-control">
+                <option value="excel">Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+            </select>
+            <div class="export-modal-actions">
+                <button type="button" class="btn btn-outline" id="closeExportModal">Cancelar</button>
+                <button type="submit" class="btn btn-export">Descargar</button>
+            </div>
+        </form>
+    </dialog>
 @endsection
 
 @push('scripts')
@@ -1277,5 +1313,12 @@
             }, 400);
         });
     }
+
+    const exportModal = document.getElementById('exportModal');
+    document.getElementById('openExportModal')?.addEventListener('click', () => exportModal.showModal());
+    document.getElementById('closeExportModal')?.addEventListener('click', () => exportModal.close());
+    exportModal?.addEventListener('click', event => {
+        if (event.target === exportModal) exportModal.close();
+    });
 </script>
 @endpush
