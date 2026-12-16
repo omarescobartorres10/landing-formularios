@@ -481,7 +481,7 @@
 
                             <div class="form-group">
                                 <label for="tipo_persona">
-                                    Identificación de persona jurídica
+                                    Identificación de Personería Jurídica
                                 </label>
                                 <select id="tipo_persona" name="tipo_persona" class="form-control" onchange="toggleApoderadoEmpresa()">
                                     <option value="propietario" {{ old('tipo_persona') == 'propietario' ? 'selected' : '' }}>Propietario</option>

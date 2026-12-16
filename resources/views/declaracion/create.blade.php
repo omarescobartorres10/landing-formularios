@@ -592,8 +592,19 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="tipo_contribuyente">
+                                Tipo de contribuyente <span class="required">*</span>
+                            </label>
+                            <select id="tipo_contribuyente" name="tipo_contribuyente" class="form-control" required>
+                                <option value="">Seleccione el tipo de contribuyente</option>
+                                <option value="persona_natural" {{ old('tipo_contribuyente') == 'persona_natural' ? 'selected' : '' }}>Persona natural</option>
+                                <option value="persona_juridica" {{ old('tipo_contribuyente') == 'persona_juridica' ? 'selected' : '' }}>Persona jurídica</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
                             <label for="tipo_representante">
-                                Identificación de persona jurídica
+                                Identificación de Personería Jurídica
                             </label>
                             <select id="tipo_representante" name="tipo_solicitante" class="form-control">
                                 <option value="propietario" selected>Propietario</option>
@@ -649,17 +660,6 @@
 
                     {{-- SECCIÓN: DATOS EMPRESARIALES --}}
                     <div class="form-section">
-                        <div class="form-group">
-                            <label for="tipo_contribuyente">
-                                Tipo de contribuyente <span class="required">*</span>
-                            </label>
-                            <select id="tipo_contribuyente" name="tipo_contribuyente" class="form-control" required>
-                                <option value="">Seleccione el tipo de contribuyente</option>
-                                <option value="persona_natural" {{ old('tipo_contribuyente') == 'persona_natural' ? 'selected' : '' }}>Persona natural</option>
-                                <option value="persona_juridica" {{ old('tipo_contribuyente') == 'persona_juridica' ? 'selected' : '' }}>Persona jurídica</option>
-                            </select>
-                        </div>
-
                         <div class="form-group">
                             <label for="razon_social">
                                 Nombre del contribuyente/razón social de la empresa <span class="required">*</span>
