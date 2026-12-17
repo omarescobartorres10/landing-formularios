@@ -10,10 +10,14 @@ class ActividadEconomicaCatalog
 {
     public function all(): array
     {
-        $path = base_path('ACTIVIDADES-ECONÓMICAS-1.xlsx');
+        $path = collect([
+            resource_path('data/actividades-economicas.xlsx'),
+            base_path('ACTIVIDADES-ECONÓMICAS-1.xlsx'),
+        ])->first(fn (string $candidate): bool => is_file($candidate));
+
         $archive = new ZipArchive();
 
-        if (!is_file($path) || $archive->open($path) !== true) {
+        if (!is_string($path) || $archive->open($path) !== true) {
             throw new RuntimeException('No se pudo abrir el catálogo de actividades económicas.');
         }
 

@@ -191,7 +191,7 @@
                 </div>
                 <div class="info-item">
                     <label>NRC</label>
-                    <span>{{ $declaracion->nrc }}</span>
+                    <span>{{ $declaracion->nrc ?: 'N/A' }}</span>
                 </div>
                 <div class="info-item">
                     <label>Municipio</label>

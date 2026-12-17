@@ -109,4 +109,52 @@ class DeclaracionActivityFormTest extends TestCase
         $this->assertStringNotContainsString('name="nombre_contribuyente"', $html);
         $this->assertStringContainsString('value="Juan Perez Legacy"', $html);
     }
+
+    public function test_optional_nrc_is_accepted_by_declaration_validation(): void
+    {
+        $request = new \App\Http\Requests\StoreDeclaracionRequest();
+        $validator = \Illuminate\Support\Facades\Validator::make([
+            'direccion_establecimiento' => 'Calle Principal 123',
+            'razon_social' => 'Empresa Sin NRC SA',
+            'nombre_comercial' => 'Comercio Sin NRC',
+            'actividad_economica' => '01111 - Cultivo de cereales excepto arroz y para forrajes',
+            'tipo_contribuyente' => 'persona_natural',
+            'nit_dui' => '0614-241287-102-5',
+            'nrc' => null,
+            'distrito_fiscal' => 'La Paz Este',
+            'municipio_residencia_fiscal' => 'Zacatecoluca',
+            'anio' => 2026,
+            'monto_activo' => 1500,
+            'correo' => 'sin.nrc@example.com',
+            'correo_confirmation' => 'sin.nrc@example.com',
+            'archivo_pdf' => UploadedFile::fake()->create('declaracion.pdf', 100, 'application/pdf'),
+            'tipo_solicitante' => 'propietario',
+        ], $request->rules(), $request->messages());
+
+        $this->assertFalse($validator->fails());
+    }
+
+    public function test_comprobante_view_renders_na_when_nrc_is_null(): void
+    {
+        $declaracion = new \App\Models\Declaracion([
+            'codigo_seguimiento' => 'DECL-2026-00001',
+            'nombre_contribuyente' => 'Contribuyente Prueba',
+            'razon_social' => 'Contribuyente Prueba',
+            'nit_dui' => '0614-241287-102-5',
+            'nrc' => null,
+            'municipio_residencia_fiscal' => 'Zacatecoluca',
+            'anio' => 2026,
+            'monto_activo' => 500,
+            'correo' => 'test@example.com',
+            'estado' => 'pendiente',
+        ]);
+        $declaracion->created_at = now();
+
+        $html = $this->withViewErrors([])
+            ->view('declaracion.comprobante', ['declaracion' => $declaracion])
+            ->__toString();
+
+        $this->assertStringContainsString('<label>NRC</label>', $html);
+        $this->assertStringContainsString('<span>N/A</span>', $html);
+    }
 }

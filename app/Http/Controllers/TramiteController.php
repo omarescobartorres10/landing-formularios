@@ -218,9 +218,6 @@ class TramiteController extends Controller
         try {
             $comprobantePath = storage_path('app/public/' . $tramite->comprobante_pago);
 
-            $copias = array_filter(array_map('trim', explode(',', config('mail.jefes'))));
-            $copias = array_map('trim', $copias);
-
             // Update status to envio_recibos
             $estadoAnterior = $tramite->estado;
             $tramite->estado = 'envio_recibos';
@@ -237,7 +234,7 @@ class TramiteController extends Controller
 
             // Send email (async via queue)
             try {
-                $copias = array_filter(array_map('trim', explode(',', config('mail.notificaciones_admin'))));
+                $copias = array_filter(array_map('trim', explode(',', (string) config('mail.notificaciones_admin', ''))));
                 SendMailJob::dispatch(
                     new \App\Mail\TramiteEstadoActualizado($tramite, file_exists($comprobantePath) ? $comprobantePath : null),
                     $tramite->correo,

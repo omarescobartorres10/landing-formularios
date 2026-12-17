@@ -99,11 +99,13 @@ class DeclaracionController extends Controller
 
             // Enviar correo asincronamente (queued)
             try {
-                $copias = array_filter(array_map('trim', explode(',', config('mail.jefes'))));
+                $copias = array_filter(array_map('trim', explode(',', (string) config('mail.notificaciones_admin', ''))));
 
-                Mail::to($declaracion->correo)
-                    ->bcc($copias)
-                    ->queue(new DeclaracionRecibida($declaracion));
+                $mail = Mail::to($declaracion->correo);
+                if ($copias !== []) {
+                    $mail->bcc($copias);
+                }
+                $mail->queue(new DeclaracionRecibida($declaracion));
             } catch (\Exception $e) {
                 Log::error("Fallo encolando correo DeclaracionRecibida: " . $e->getMessage());
             }
